@@ -13,9 +13,12 @@ const STORAGE_KEY = `codifico-demo:layout-dashboard:${DASHBOARD_LAYOUT.demoUser}
 const defaultState = (): LayoutState => ({ order: [...DASHBOARD_LAYOUT.defaultOrder], hidden: [], compact: [] });
 
 /**
- * Layout della dashboard scelto dall'utente con "Personalizza" (2.1). Le schede di sintesi in alto
+ * Layout della dashboard scelto dall'utente con "Personalizza". Le schede di sintesi in alto
  * restano fisse; qui c'è solo l'ordine dei riquadri sotto, quali sono compattati e quali nascosti.
  * Si salva per utente: in produzione nel profilo, nel prototipo in localStorage.
+ *
+ * Con DASHBOARD_LAYOUT.customizable a false (2.1, layout fisso) vale sempre il layout predefinito:
+ * un layout salvato in precedenza non si legge.
  */
 @Injectable({ providedIn: 'root' })
 export class DashboardLayout {
@@ -76,6 +79,7 @@ function toggle(list: BoxId[], id: BoxId): BoxId[] {
 
 /** Stato salvato, ripulito da riquadri sconosciuti; i riquadri nuovi vanno in fondo. */
 function load(): LayoutState {
+  if (!DASHBOARD_LAYOUT.customizable) return defaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {

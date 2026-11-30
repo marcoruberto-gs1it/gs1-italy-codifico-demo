@@ -1,6 +1,7 @@
 /*
- * 2.1 Dashboard personalizzabile: barra "Personalizza", comandi dei riquadri, riquadri compattati
- * e nascosti. Nel CSS globale, limitato alla dashboard, per restare entro il budget per componente.
+ * Dashboard personalizzabile (sviluppo futuro, spento nel prototipo: DASHBOARD_LAYOUT.customizable):
+ * barra "Personalizza", comandi dei riquadri, riquadri compattati e nascosti. Più sotto, completezza
+ * (2.3) e primo accesso (2.4). Nel CSS globale, limitato alla dashboard, per il budget per componente.
  */
 app-dashboard-page {
   .boxes-bar {
@@ -170,7 +171,7 @@ app-dashboard-page {
     font-size: 12.5px;
   }
 
-  /* 2.2 Legenda e icone della completezza (le regole della griglia sono in dashboard-page.css). */
+  /* 2.3 Legenda e icone della completezza (le regole della griglia sono in dashboard-page.css). */
   .q-legend {
     display: flex;
     flex-wrap: wrap;
@@ -206,7 +207,7 @@ app-dashboard-page {
     align-self: center;
   }
 
-  /* 2.3 Primo accesso: primi passi e tutorial. */
+  /* 2.4 Primo accesso: welcome box. */
   .welcome {
     grid-template-columns: minmax(0, 1fr);
   }

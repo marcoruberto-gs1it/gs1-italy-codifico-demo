@@ -310,7 +310,11 @@
       </article>
     </section>
 
-    <!-- 2.1 Personalizza: i riquadri sotto la sintesi si spostano, si compattano o si nascondono. -->
+    <!--
+      Personalizza (sviluppo futuro): i riquadri sotto la sintesi si spostano, si compattano o si
+      nascondono. Nel prototipo è spento (2.1, layout fisso): vedi DASHBOARD_LAYOUT.customizable.
+    -->
+    @if (lt.customizable) {
     <div class="boxes-bar" [class.on]="customizing()">
       @if (customizing()) {
         <p class="boxes-hint">{{ lt.customizeHint }}</p>
@@ -326,6 +330,7 @@
       }
     </div>
     <p class="visually-hidden" aria-live="polite">{{ announce() }}</p>
+    }
 
     <div class="boxes" id="boxes" [class.customizing]="customizing()">
       @for (id of boxes(); track id) {

@@ -136,18 +136,23 @@ export const GLN_DASHBOARD = {
   recentTabFrom: 2,
 } as const;
 
-/* ---- 2.1 Dashboard: layout personalizzabile -------------------------------------------------- */
+/* ---- 2.1 e 2.2 Dashboard: layout fisso e ordine dei blocchi -------------------------------- */
 
-/** I riquadri sotto la sintesi che l'utente può spostare, compattare o nascondere. */
+/** I riquadri sotto le schede di sintesi. */
 export type BoxId = 'requests' | 'recent' | 'dlDetail' | 'quality';
 
 /**
- * Layout predefinito uguale per tutti: le schede di sintesi in alto sono fisse, i riquadri sotto
- * seguono questo ordine. Con "Personalizza" l'utente li sposta, li compatta o li nasconde; la
- * scelta si salva per utente (nel prototipo in localStorage) e "Ripristina layout" la annulla.
- * Un riquadro compattato mostra comunque titolo, numero chiave e azione.
+ * 2.1 Layout predefinito uguale per tutti: schede di sintesi fisse in alto, CTA sempre visibili,
+ * riquadri sotto nell'ordine di `defaultOrder`.
+ *
+ * La dashboard personalizzabile (spostare, compattare o nascondere i riquadri, poi aggiungere o
+ * togliere widget) è uno sviluppo futuro, fuori da questo ticket: nel prototipo il tasto
+ * "Personalizza" è disattivato con `customizable: false`. Il codice resta pronto: con `true`
+ * ricompaiono il tasto, i comandi dei riquadri e il salvataggio per utente.
  */
 export const DASHBOARD_LAYOUT = {
+  /** Futuro: tasto "Personalizza" e layout salvato per utente. Spento in questo ticket. */
+  customizable: false,
   defaultOrder: ['requests', 'recent', 'dlDetail', 'quality'] as BoxId[],
   /** Titoli dei riquadri, usati anche nei comandi di Personalizza. */
   titles: {
