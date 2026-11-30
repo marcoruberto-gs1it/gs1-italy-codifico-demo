@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoStore } from '../../core/demo-store';
-import { CatalogItem, Gln, SCENARIOS, ScenarioId, DEFAULT_SCENARIO } from '../../core/dashboard-data';
+import { CatalogItem, Gln, buildScenario } from '../../core/dashboard-data';
+import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPES, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { linkTypeLabel } from '../../core/vocabulary';
@@ -35,9 +36,10 @@ const SUMMARY_TYPES: GlnType[] = [...GLN_TYPES, 'Da specificare'];
 export class DashboardModel {
   private store = inject(DemoStore);
   private places = inject(GlnStore);
+  private controls = inject(DemoControls);
 
-  readonly scenarioId = signal<ScenarioId>(DEFAULT_SCENARIO);
-  readonly scenario = computed(() => SCENARIOS[this.scenarioId()]);
+  /** I dati della dashboard nello stato scelto dal pannello demo. */
+  readonly scenario = computed(() => buildScenario(this.controls.state()));
   readonly company = computed(() => this.scenario().company);
 
   /** Catalogo con lo stato DL: per i prodotti demo dallo store, per gli altri dai mock. */
@@ -112,7 +114,7 @@ export class DashboardModel {
   private glnList = computed<Gln[]>(() =>
     this.places
       .all()
-      .filter((g) => g.status !== 'Bozza' && (this.scenario().glnScope === 'tutti' || g.type === 'Azienda'))
+      .filter((g) => g.status !== 'Bozza')
       .map((g) => ({
         gln: g.gln,
         description: g.name,

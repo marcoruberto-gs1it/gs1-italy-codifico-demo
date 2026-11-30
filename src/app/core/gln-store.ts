@@ -90,6 +90,12 @@ export class GlnStore {
     this.introClosed.set(false);
   }
 
+  /** Pannello demo: solo il GLN di base dell'azienda oppure tutti i GLN di esempio. */
+  seed(amount: 'uno' | 'molti'): void {
+    const seed = structuredClone(SEED_GLNS);
+    this.state.set(amount === 'uno' ? seed.filter((g) => g.type === 'Azienda') : seed);
+  }
+
   private patch(gln: string, fn: (g: GlnRecord) => GlnRecord): void {
     this.state.update((list) => list.map((g) => (g.gln === gln ? fn(g) : g)));
   }

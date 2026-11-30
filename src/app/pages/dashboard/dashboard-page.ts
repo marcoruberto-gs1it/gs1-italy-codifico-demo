@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRend
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GLN_SECTION } from '../../config';
-import { parseScenario } from '../../core/dashboard-data';
+import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { Meter, Part, SegmentedBar, Sparkline, VIZ } from '../../ui/charts';
@@ -26,7 +26,7 @@ const DEMO_ONLY = 'Nella demo sono consultabili i prodotti con l’etichetta “
  * "a che punto sono?" (riga di stato: Prodotti, Digital Link, GLN) e "cosa faccio adesso?"
  * (un'azione per blocco). Dall'alto: intestazione con la Guida, un annuncio alla volta, la riga
  * di stato, gli ultimi codici censiti; a lato l'azienda, l'accesso rapido e le risorse.
- * I numeri vengono da DashboardModel; lo scenario dei dati da ?scenario=a|b|c.
+ * I numeri vengono da DashboardModel; lo stato dei dati dal pannello demo (o da ?scenario=a|b|c).
  */
 @Component({
   selector: 'app-dashboard-page',
@@ -114,11 +114,11 @@ export class DashboardPage {
   );
 
   constructor() {
-    const route = inject(ActivatedRoute);
-    this.m.scenarioId.set(parseScenario(route.snapshot.queryParamMap.get('scenario')));
-    route.queryParamMap
-      .pipe(takeUntilDestroyed())
-      .subscribe((q) => this.m.scenarioId.set(parseScenario(q.get('scenario'))));
+    // I vecchi link ?scenario=a|b|c impostano lo stesso stato del pannello demo.
+    const controls = inject(DemoControls);
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((q) => controls.applyLegacy(q.get('scenario')));
   }
 
   /* ---- Annunci ---- */

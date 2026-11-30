@@ -8,21 +8,42 @@ import { GlnType } from './gln-data';
  * coerenti fra loro. I cinque prodotti della demo sono nel catalogo con i dati di demo-data.ts;
  * il loro stato Digital Link viene dallo store, quindi cambia se si aggiungono link.
  *
- * Lo scenario si sceglie dall'indirizzo, senza controlli in pagina: #/dashboard?scenario=a|b|c.
- * - A: azienda nuova, nessun prodotto finalizzato.
- * - B: azienda attiva con prodotti, Digital Link, GLN e visite ai contenuti (predefinito).
- * - C: come B, ma senza dati sulle visite (stato "dati in arrivo").
+ * Lo stato dei dati si sceglie dal pannello demo (ui/demo-panel.ts): primo accesso o utente
+ * attivo, completezza delle schede bassa o alta, visite con dati o in arrivo. Il numero di GLN
+ * (solo quello di base o molti) viene da GlnStore. I vecchi link ?scenario=a|b|c restano validi.
  *
  * Solo prefissi GS1 Italy e descrizioni di fantasia: nessun dato di aziende associate.
  */
 
-export type ScenarioId = 'a' | 'b' | 'c';
+/** Lo stato della demo scelto dal pannello. */
+export interface DemoState {
+  /** Primo accesso: nessun GTIN registrato. Utente attivo: catalogo, richieste e Digital Link. */
+  access: 'primo' | 'attivo';
+  /** Completezza delle schede prodotto. */
+  completeness: 'bassa' | 'alta';
+  /** Visite ai contenuti: con i dati degli ultimi 30 giorni oppure "dati in arrivo". */
+  visits: 'dati' | 'in-arrivo';
+}
 
-export const DEFAULT_SCENARIO: ScenarioId = 'b';
+export type GlnAmount = 'uno' | 'molti';
 
-export function parseScenario(value: string | null): ScenarioId {
-  const v = value?.toLowerCase();
-  return v === 'a' || v === 'b' || v === 'c' ? v : DEFAULT_SCENARIO;
+export const DEFAULT_STATE: DemoState = { access: 'attivo', completeness: 'bassa', visits: 'dati' };
+
+/**
+ * I vecchi indirizzi #/dashboard?scenario=a|b|c, usati nei documenti del 25/11/2026:
+ * A azienda nuova con il solo GLN di base, B utente attivo, C utente attivo senza visite.
+ */
+export function legacyScenario(value: string | null): (DemoState & { gln: GlnAmount }) | null {
+  switch (value?.toLowerCase()) {
+    case 'a':
+      return { ...DEFAULT_STATE, access: 'primo', gln: 'uno' };
+    case 'b':
+      return { ...DEFAULT_STATE, gln: 'molti' };
+    case 'c':
+      return { ...DEFAULT_STATE, visits: 'in-arrivo', gln: 'molti' };
+    default:
+      return null;
+  }
 }
 
 export type CatalogStatus = 'Bozza' | 'Finalizzato';
@@ -121,15 +142,9 @@ export interface AttributeFill {
 }
 
 export interface Scenario {
-  id: ScenarioId;
   company: string;
   prefixes: Prefix[];
   catalog: CatalogItem[];
-  /**
-   * Quali sedi e località mostra la dashboard (vengono da GlnStore, come la sezione dedicata):
-   * tutte, oppure solo il GLN dell'azienda (azienda nuova).
-   */
-  glnScope: 'tutti' | 'azienda';
   changeRequests: ChangeRequest[];
   variableRequests: VariableWeightRequest[];
   /** Compilazione degli attributi sui prodotti a peso fisso (stesso totale del catalogo). */
@@ -269,62 +284,62 @@ function attributes(total: number, shares: [number, number, number, number, numb
 
 const ACTIVE_CATALOG = [...demoItems(['Finalizzato', 'Bozza']), ...generatedCatalog(157, 41, 6)];
 
-const B: Scenario = {
-  id: 'b',
-  company: 'GS1 Italy',
-  prefixes: [P_MASTER, P_EXAMPLES, P_EXTRA, P_GLN],
-  catalog: ACTIVE_CATALOG,
-  glnScope: 'tutti',
-  // Richieste sui prodotti della demo: si aprono dalla dashboard.
-  changeRequests: [
-    { gtin: '8032089002028', description: 'Spaghetti di semola di grano duro 500 g', sent: '2026-11-20T10:30', status: 'Da integrare' },
-    { gtin: '8000000000521', description: 'Olio extravergine di oliva 50 cl', sent: '2026-11-12T17:10', status: 'In verifica' },
-    { gtin: '8032089000673', description: 'Biscotti frollini 350 g', sent: '2026-10-30T09:16', status: 'In verifica' },
-  ],
-  variableRequests: [
-    { description: 'Formaggio stagionato a tranci', category: 'Formaggi', created: '2026-10-22', status: 'In verifica' },
-  ],
-  attributes: attributes(ACTIVE_CATALOG.length, [0.756, 0.756, 0.048, 0.601, 0.637, 0.122]),
-  // Visite ai contenuti di esempio (dati inventati).
-  stats: {
-    total: 3418,
-    deltaPct: 12,
-    topGtin: MAIN_PRODUCT.gtin,
-    topScans: 1027,
-    daily: dailySeries(3418),
-    end: '2026-11-24',
-    byContent: [
-      { label: 'Pagina prodotto', value: 1946 },
-      { label: 'Sostenibilità', value: 702 },
-      { label: 'Allergeni', value: 455 },
-      { label: 'Altri contenuti', value: 315, other: true },
-    ],
-  },
+/**
+ * Compilazione degli attributi (Marca, Descrizione, Immagine, GPC, Contenuto netto, Paesi).
+ * Bassa: ci sono dati sotto il 50%, fra il 50% e il 90% e sopra il 90%, così si vedono tutti i
+ * colori delle barre. Alta: tutto sopra il 90%.
+ */
+const SHARES: Record<DemoState['completeness'], [number, number, number, number, number, number]> = {
+  bassa: [0.93, 0.756, 0.048, 0.601, 0.637, 0.122],
+  alta: [0.99, 0.97, 0.92, 0.95, 0.96, 0.91],
 };
 
-export const SCENARIOS: Record<ScenarioId, Scenario> = {
-  a: {
-    id: 'a',
-    company: 'GS1 Italy',
-    prefixes: [P_EXAMPLES, P_GLN],
-    // Solo bozze: lo spumante della demo e un prodotto appena creato.
-    catalog: [
-      ...demoItems(['Bozza']),
-      {
-        gtin: code13(P_EXAMPLES.code, 30001),
-        description: 'Passata di pomodoro 700 g',
-        status: 'Bozza',
-        modified: '2026-11-18',
-        demo: false,
-        linkTypes: [],
-      },
-    ],
-    glnScope: 'azienda',
-    changeRequests: [],
-    variableRequests: [],
-    attributes: attributes(2, [1, 1, 0, 0.5, 0.5, 0]),
-  },
-  b: B,
-  // Come B, ma senza visite: mostra lo stato "dati in arrivo".
-  c: { ...B, id: 'c', stats: undefined },
+// Visite ai contenuti di esempio (dati inventati).
+const STATS: VisitStats = {
+  total: 3418,
+  deltaPct: 12,
+  topGtin: MAIN_PRODUCT.gtin,
+  topScans: 1027,
+  daily: dailySeries(3418),
+  end: '2026-11-24',
+  byContent: [
+    { label: 'Pagina prodotto', value: 1946 },
+    { label: 'Sostenibilità', value: 702 },
+    { label: 'Allergeni', value: 455 },
+    { label: 'Altri contenuti', value: 315, other: true },
+  ],
 };
+
+/** Utente attivo: prodotti, Digital Link, richieste in corso e visite. */
+function activeScenario(state: DemoState): Scenario {
+  return {
+    company: 'GS1 Italy',
+    prefixes: [P_MASTER, P_EXAMPLES, P_EXTRA, P_GLN],
+    catalog: ACTIVE_CATALOG,
+    // Richieste sui prodotti della demo: si aprono dalla dashboard.
+    changeRequests: [
+      { gtin: '8032089002028', description: 'Spaghetti di semola di grano duro 500 g', sent: '2026-11-20T10:30', status: 'Da integrare' },
+      { gtin: '8000000000521', description: 'Olio extravergine di oliva 50 cl', sent: '2026-11-12T17:10', status: 'In verifica' },
+      { gtin: '8032089000673', description: 'Biscotti frollini 350 g', sent: '2026-10-30T09:16', status: 'In verifica' },
+    ],
+    variableRequests: [
+      { description: 'Formaggio stagionato a tranci', category: 'Formaggi', created: '2026-10-22', status: 'In verifica' },
+    ],
+    attributes: attributes(ACTIVE_CATALOG.length, SHARES[state.completeness]),
+    stats: state.visits === 'dati' ? STATS : undefined,
+  };
+}
+
+/** Primo accesso: l'azienda ha i prefissi e il GLN di base, ma nessun GTIN registrato. */
+const FIRST_ACCESS: Scenario = {
+  company: 'GS1 Italy',
+  prefixes: [P_EXAMPLES, P_GLN],
+  catalog: [],
+  changeRequests: [],
+  variableRequests: [],
+  attributes: attributes(0, SHARES.bassa),
+};
+
+export function buildScenario(state: DemoState): Scenario {
+  return state.access === 'primo' ? FIRST_ACCESS : activeScenario(state);
+}
