@@ -6,7 +6,15 @@ Demo online: https://marcoruberto-gs1it.github.io/gs1-italy-codifico-demo/
 
 ## Dove si cambiano le decisioni
 
-Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.ts](src/app/config.ts). Ogni blocco indica il punto delle soluzioni nate dai feedback del 25-30/11/2026: per esempio la voce di menu GLN e la sua posizione, le soglie della completezza (50% e 90%), la welcome box fino al primo GTIN, la tipologia del primo link.
+Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.ts](src/app/config.ts). Ogni blocco indica il punto deciso nella call del 30/11/2026. Le scelte ancora aperte si cambiano lì:
+
+- soglie della completezza (50% e 90%): `COMPLETENESS`;
+- testo che sostituisce "il codice resta tuo": `MICROCOPY.keepHistory`;
+- elenco delle guide per sezione: `MANUALS`;
+- nome delle fonti dei dati ("Allineo" al posto di "GDSN"): `DATA_SOURCES`;
+- dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
+
+Componenti comuni: intestazione standard con breadcrumb (`ui/page-header.ts`) e percorso guidato di creazione e modifica (`ui/form/`), usato da GLN e prodotti.
 
 ## Pannello demo
 
@@ -15,9 +23,11 @@ In basso a sinistra, solo nel prototipo. Cambia lo stato dei dati:
 - primo accesso (0 GTIN) o utente attivo;
 - solo il GLN di base o molti GLN;
 - completezza delle schede bassa o alta;
-- visite ai contenuti con i dati o in arrivo.
+- una o più aziende collegate (con più aziende compare "Cambia azienda" in alto; cambia il nome, non i dati);
+- visite ai contenuti con i dati o in arrivo;
+- filtri di Prodotti e GLN nella colonna a destra, come oggi, o in alto (3.3, da valutare).
 
-I vecchi indirizzi `#/dashboard?scenario=a|b|c` restano validi. "Ripristina la demo", nel menu utente, azzera anche layout e annunci chiusi.
+I vecchi indirizzi `#/dashboard?scenario=a|b|c` e `#/sedi-localita/...` restano validi. "Ripristina la demo", nel menu utente, azzera anche layout e annunci chiusi.
 
 ## Avvio in locale
 
