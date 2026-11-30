@@ -8,6 +8,7 @@ import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { Meter, Part, SegmentedBar, Sparkline, VIZ } from '../../ui/charts';
 import { HelpPanel } from '../../ui/help-panel';
+import { InfoTip } from '../../ui/info-tip';
 import { Icon } from '../../ui/icon';
 import { ProductActionsMenu } from '../../ui/product-actions-menu';
 import { Tip } from '../../ui/tip';
@@ -34,6 +35,7 @@ const DEMO_ONLY = 'Nella demo sono consultabili i prodotti con l’etichetta “
     RouterLink,
     Icon,
     Tip,
+    InfoTip,
     ProductActionsMenu,
     TutorialModal,
     HelpPanel,

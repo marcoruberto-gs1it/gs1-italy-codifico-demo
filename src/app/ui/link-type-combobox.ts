@@ -84,7 +84,10 @@ let nextId = 0;
     '[class.is-open]': 'open()',
   },
   template: `
-    <span class="label" [id]="ids.label">{{ label() }}</span>
+    <span class="label-row">
+      <span class="label" [id]="ids.label">{{ label() }}</span>
+      <ng-content select="[slot=label-info]" />
+    </span>
     <button
       #trigger
       type="button"

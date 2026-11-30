@@ -2,11 +2,7 @@
   <div class="identity">
     <h1>
       {{ c.pageTitle }}
-      <app-tip tipId="tip-gln-def" [text]="c.definition" class="below">
-        <button type="button" class="info-btn" aria-label="Cos’è un GLN?" aria-describedby="tip-gln-def">
-          <app-icon name="info" [size]="18" [stroke]="2" />
-        </button>
-      </app-tip>
+      <app-info term="gln" place="below" [size]="18" />
     </h1>
     <p class="lead">
       I codici GLN che identificano la tua azienda, i suoi luoghi e i suoi reparti.

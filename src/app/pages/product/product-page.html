@@ -2,6 +2,7 @@
   <div class="identity">
     <h1>
       {{ store.product().gtinType }} {{ store.product().gtin }}
+      <app-info term="gtin" place="below" [size]="18" />
       @if (!store.finalized()) {
         <span class="draft-badge" title="Prodotto non ancora finalizzato">Bozza</span>
       }

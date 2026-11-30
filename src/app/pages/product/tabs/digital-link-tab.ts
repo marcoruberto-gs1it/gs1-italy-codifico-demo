@@ -8,6 +8,7 @@ import { digitalLinkUri } from '../../../core/gs1';
 import { checkReachability } from '../../../core/resolver';
 import { languageLabel, linkTypeLabel } from '../../../core/vocabulary';
 import { Icon } from '../../../ui/icon';
+import { InfoTip } from '../../../ui/info-tip';
 import { SymbolView } from '../../../ui/symbol-view';
 import { Toasts } from '../../../ui/toast';
 import { TutorialLinks, TutorialModal } from '../../../ui/tutorial';
@@ -27,7 +28,7 @@ import { ScanPreview } from '../previews/scan-preview';
  */
 @Component({
   selector: 'app-digital-link-tab',
-  imports: [NgTemplateOutlet, RouterLink, Icon, SymbolView, LinkDialog, ConfirmDialog, ScanPreview, TutorialLinks, TutorialModal],
+  imports: [NgTemplateOutlet, RouterLink, Icon, InfoTip, SymbolView, LinkDialog, ConfirmDialog, ScanPreview, TutorialLinks, TutorialModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './digital-link-tab.html',
   styleUrl: './digital-link-tab.css',

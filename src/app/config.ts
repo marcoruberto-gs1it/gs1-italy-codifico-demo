@@ -27,10 +27,62 @@ export const GLN_SECTION = {
   /** Voci del sottomenu. */
   listLabel: 'Visualizza i GLN',
   createLabel: 'Nuovo GLN',
-  /** Definizione breve, nel tooltip accanto al titolo della pagina. */
-  definition:
-    'GLN (Global Location Number): il codice GS1 che identifica la tua azienda, le sue sedi e i suoi luoghi. Lo usano clienti, fornitori e certificatori.',
 } as const;
+
+/* ---- 1.4 Spiegazione delle sigle ----------------------------------------------------------- */
+
+export type TermId = 'gln' | 'gtin' | 'digitalLink' | 'linkType' | 'dataSource' | 'visits' | 'glnCode';
+
+export interface GlossaryEntry {
+  /** La sigla o il nome, in grassetto in cima al tooltip. */
+  term: string;
+  /** Nome accessibile dell'icona "i", letto dagli screen reader. */
+  question: string;
+  /** La spiegazione: una o due frasi, in linguaggio semplice. */
+  text: string;
+}
+
+/**
+ * Glossario dei tooltip informativi (componente ui/info-tip.ts): un'icona "i" accanto alla sigla,
+ * usabile con il mouse, da tastiera e al tocco. Testi brevi: una o due frasi.
+ */
+export const GLOSSARY: Record<TermId, GlossaryEntry> = {
+  gln: {
+    term: 'GLN (Global Location Number)',
+    question: 'Cos’è un GLN?',
+    text: 'Il codice GS1 che identifica la tua azienda, le sue sedi e i suoi luoghi. Lo usano clienti, fornitori e certificatori, per esempio IFS.',
+  },
+  gtin: {
+    term: 'GTIN (Global Trade Item Number)',
+    question: 'Cos’è un GTIN?',
+    text: 'Il codice GS1 che identifica un prodotto in tutto il mondo. È il numero sotto il codice a barre.',
+  },
+  digitalLink: {
+    term: 'GS1 Digital Link',
+    question: 'Cos’è il GS1 Digital Link?',
+    text: 'Un solo QR code in etichetta che porta a più contenuti del prodotto: pagina prodotto, allergeni, sostenibilità.',
+  },
+  linkType: {
+    term: 'Tipologia di link (link type)',
+    question: 'Cos’è la tipologia di link?',
+    text: 'Dice cosa trova chi apre il link, per esempio la pagina del prodotto o gli allergeni. Le tipologie sono quelle dello standard GS1.',
+  },
+  dataSource: {
+    term: 'Fonte dei dati',
+    question: 'Da dove arrivano i dati dei prodotti?',
+    text: 'Locale: dati inseriti in Codifico. GDSN e Immagino: dati arrivati dai servizi GS1.',
+  },
+  visits: {
+    term: 'Visite ai contenuti',
+    question: 'Cosa conta come visita?',
+    text: 'Ogni volta che qualcuno apre i contenuti di un tuo prodotto con il GS1 Digital Link: inquadrando il QR code, toccando un link o da un’app. Se la stessa persona li apre due volte, contano due visite.',
+  },
+  glnCode: {
+    term: 'Com’è fatto il GLN',
+    question: 'Com’è fatto il codice GLN?',
+    text: 'Il GLN ha 13 cifre: il prefisso aziendale assegnato da GS1 Italy, un numero scelto da Codifico e una cifra di controllo che evita errori di lettura.',
+  },
+};
 
 /* ---- 1.3 GLN in dashboard ------------------------------------------------------------------- */
 

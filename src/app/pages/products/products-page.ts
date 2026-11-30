@@ -4,6 +4,7 @@ import { generatedLinks } from '../../core/demo-data';
 import { DemoStore } from '../../core/demo-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
+import { InfoTip } from '../../ui/info-tip';
 import { ProductActionsMenu } from '../../ui/product-actions-menu';
 import { Toasts } from '../../ui/toast';
 import { TutorialModal } from '../../ui/tutorial';
@@ -35,7 +36,7 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
  */
 @Component({
   selector: 'app-products-page',
-  imports: [Icon, ProductActionsMenu, TutorialModal, FilterOverview],
+  imports: [Icon, InfoTip, ProductActionsMenu, TutorialModal, FilterOverview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',

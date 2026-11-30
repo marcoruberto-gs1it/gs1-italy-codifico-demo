@@ -19,6 +19,7 @@ import {
   toLinkTypeCode,
 } from '../../../core/vocabulary';
 import { Icon } from '../../../ui/icon';
+import { InfoTip } from '../../../ui/info-tip';
 import { LinkTypeCombobox } from '../../../ui/link-type-combobox';
 import { Modal } from '../../../ui/modal';
 
@@ -29,7 +30,7 @@ import { Modal } from '../../../ui/modal';
  */
 @Component({
   selector: 'app-link-dialog',
-  imports: [Modal, Icon, LinkTypeCombobox],
+  imports: [Modal, Icon, InfoTip, LinkTypeCombobox],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './link-dialog.css',
   template: `
@@ -79,7 +80,9 @@ import { Modal } from '../../../ui/modal';
           [value]="typeCode()"
           (valueChange)="linkType.set($event ? fromCode($event) : '')"
           [required]="true"
-        />
+        >
+          <app-info slot="label-info" term="linkType" align="start" />
+        </app-link-type-combobox>
 
         <label class="field-label" for="dl-lang">Lingua:</label>
         <div class="select big">

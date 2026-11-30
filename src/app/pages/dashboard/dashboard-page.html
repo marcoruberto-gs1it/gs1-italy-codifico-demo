@@ -139,7 +139,7 @@
 
       <!-- Prodotti -->
       <article class="stat card" aria-labelledby="stat-products">
-        <h3 id="stat-products" class="stat-title">Prodotti a peso fisso</h3>
+        <h3 id="stat-products" class="stat-title">Prodotti a peso fisso <app-info term="gtin" align="start" /></h3>
         <p class="stat-main">
           <span class="stat-num">{{ num(m.products().total) }}</span>
           <span class="stat-of">censiti, su {{ num(m.products().capacity) }} codici disponibili</span>
@@ -168,11 +168,7 @@
       <article class="stat card" aria-labelledby="stat-dl">
         <h3 id="stat-dl" class="stat-title">
           GS1 Digital Link
-          <app-tip tipId="tip-dl" text="Un solo QR code che porta a più contenuti del prodotto: pagina prodotto, allergeni, sostenibilità.">
-            <button type="button" class="info-btn" aria-label="Cos’è il GS1 Digital Link?" aria-describedby="tip-dl">
-              <app-icon name="info" [size]="15" [stroke]="2" />
-            </button>
-          </app-tip>
+          <app-info term="digitalLink" />
         </h3>
         @if (m.dl().scope) {
           <p class="stat-main">
@@ -213,15 +209,7 @@
       <article class="stat card" aria-labelledby="stat-visits">
         <h3 id="stat-visits" class="stat-title">
           Visite ai contenuti
-          <app-tip
-            tipId="tip-visits"
-            text="Ogni volta che qualcuno apre i contenuti di un tuo prodotto attraverso il GS1 Digital Link: inquadrando il QR code, toccando un link o da un’app. Se la stessa persona li apre due volte, contano due visite."
-            class="end"
-          >
-            <button type="button" class="info-btn" aria-label="Cosa conta come visita?" aria-describedby="tip-visits">
-              <app-icon name="info" [size]="15" [stroke]="2" />
-            </button>
-          </app-tip>
+          <app-info term="visits" align="end" />
         </h3>
         @if (m.stats(); as s) {
           <p class="stat-main">
@@ -582,11 +570,7 @@
         <div class="le">
           <p class="le-label">
             {{ glnDash.baseLabel }}
-            <app-tip tipId="tip-le" [text]="glnInfo['Azienda'].short" class="end">
-              <button type="button" class="info-btn" aria-label="Cos’è il GLN di base?" aria-describedby="tip-le">
-                <app-icon name="info" [size]="15" [stroke]="2" />
-              </button>
-            </app-tip>
+            <app-info term="gln" align="end" />
           </p>
           <div class="le-row">
             <span class="le-key" aria-hidden="true">GLN</span>

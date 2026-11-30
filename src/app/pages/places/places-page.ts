@@ -5,7 +5,7 @@ import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GLN_USES, GlnAi, GlnRecord, GlnType }
 import { GlnStore } from '../../core/gln-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
-import { Tip } from '../../ui/tip';
+import { InfoTip } from '../../ui/info-tip';
 import { Toasts } from '../../ui/toast';
 import { RegistryBadge } from './registry-badge';
 
@@ -21,7 +21,7 @@ type FilterGroup = 'type' | 'status' | 'registry';
  */
 @Component({
   selector: 'app-places-page',
-  imports: [Icon, RouterLink, Tip, RegistryBadge, FilterOverview],
+  imports: [Icon, RouterLink, InfoTip, RegistryBadge, FilterOverview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './places-page.html',
   styleUrls: ['../products/products-page.css', './places-page.css'],

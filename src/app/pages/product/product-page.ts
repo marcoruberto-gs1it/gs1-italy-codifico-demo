@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input
 import { RouterLink } from '@angular/router';
 import { DemoStore } from '../../core/demo-store';
 import { Icon } from '../../ui/icon';
+import { InfoTip } from '../../ui/info-tip';
 import { BarcodeWizard, BarcodeKind } from './barcode-wizard/barcode-wizard';
 import { BaseTab } from './tabs/base-tab';
 import { BrindoTab } from './tabs/brindo-tab';
@@ -14,7 +15,7 @@ export type ProductTab = 'base' | 'ecologicamente' | 'brindo' | 'digital-link';
 /** Scheda prodotto di Codifico+: intestazione con il GTIN, quattro tab e colonna laterale. */
 @Component({
   selector: 'app-product-page',
-  imports: [Icon, RouterLink, BaseTab, EcoTab, BrindoTab, DigitalLinkTab, ProductSidebar, BarcodeWizard],
+  imports: [Icon, InfoTip, RouterLink, BaseTab, EcoTab, BrindoTab, DigitalLinkTab, ProductSidebar, BarcodeWizard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'onDocumentClick($event)' },
   templateUrl: './product-page.html',

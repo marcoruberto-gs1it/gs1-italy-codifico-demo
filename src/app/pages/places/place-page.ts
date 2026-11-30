@@ -4,7 +4,7 @@ import { GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_PREFIX, GLN_TYPE_INFO, GlnRecord } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { Icon } from '../../ui/icon';
-import { Tip } from '../../ui/tip';
+import { InfoTip } from '../../ui/info-tip';
 import { Toasts } from '../../ui/toast';
 import { RegistryBadge } from './registry-badge';
 
@@ -15,7 +15,7 @@ import { RegistryBadge } from './registry-badge';
  */
 @Component({
   selector: 'app-place-page',
-  imports: [RouterLink, Icon, Tip, RegistryBadge],
+  imports: [RouterLink, Icon, InfoTip, RegistryBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './place-page.html',
   styleUrls: ['../product/product-page.css', '../product/product-sidebar.css', '../product/tabs/base-tab.css', './place-page.css'],
