@@ -181,6 +181,17 @@ export const WELCOME = {
   tutorialText: 'Come collegare i contenuti al QR code con il GS1 Digital Link, in 3 minuti.',
 } as const;
 
+/* ---- 2.4 Tutorial sempre raggiungibile ------------------------------------------------------ */
+
+/**
+ * Il banner si chiude con "Ho capito" e la scelta resta salvata per utente. Il tutorial non si
+ * perde: resta nel pannello Guida e in un link fisso "Video tutorial" in home, accanto a Guida.
+ */
+export const TUTORIAL_ACCESS = {
+  homeLink: 'Video tutorial',
+  dismissedToast: 'Annuncio chiuso. Il video tutorial resta in alto, accanto a Guida, e nel pannello Guida.',
+} as const;
+
 /* ---- 2.2 Warning sulla completezza delle schede --------------------------------------------- */
 
 export type CompletenessLevel = 'low' | 'mid' | 'high';

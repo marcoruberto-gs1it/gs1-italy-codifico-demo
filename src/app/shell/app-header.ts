@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { GLN_SECTION } from '../config';
 import { DemoStore } from '../core/demo-store';
+import { DashboardLayout } from '../pages/dashboard/dashboard-layout';
+import { DismissedBanners } from '../pages/dashboard/dismissed-banners';
 import { GlnStore } from '../core/gln-store';
 import { Gs1Logo } from '../ui/gs1-logo';
 import { Icon } from '../ui/icon';
@@ -58,6 +60,8 @@ function insertGln(entries: NavEntry[]): NavEntry[] {
 export class AppHeader {
   protected store = inject(DemoStore);
   private glns = inject(GlnStore);
+  private banners = inject(DismissedBanners);
+  private layout = inject(DashboardLayout);
   private toasts = inject(Toasts);
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
@@ -118,8 +122,11 @@ export class AppHeader {
   protected reset(): void {
     this.store.reset();
     this.glns.reset();
+    // Anche le scelte salvate per utente: annunci chiusi e layout della dashboard.
+    this.banners.reset();
+    this.layout.reset();
     this.openMenu.set(null);
-    this.toasts.show('Demo ripristinata: nessun link creato');
+    this.toasts.show('Demo ripristinata: nessun link creato, annunci e layout predefiniti');
   }
 
   protected onDocumentClick(event: MouseEvent): void {

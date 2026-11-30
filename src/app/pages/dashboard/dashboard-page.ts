@@ -3,7 +3,7 @@ import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BoxId, COMPLETENESS, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION, WELCOME } from '../../config';
+import { BoxId, COMPLETENESS, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION, TUTORIAL_ACCESS, WELCOME } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -16,6 +16,7 @@ import { Tip } from '../../ui/tip';
 import { Toasts } from '../../ui/toast';
 import { TUTORIAL, TutorialModal } from '../../ui/tutorial';
 import { DashboardLayout } from './dashboard-layout';
+import { DismissedBanners } from './dismissed-banners';
 import { CatalogRow, DashboardModel } from './dashboard-model';
 import { LinkProductDialog } from './link-product-dialog';
 
@@ -67,6 +68,7 @@ export class DashboardPage {
   protected readonly lt = DASHBOARD_LAYOUT;
   protected readonly cq = COMPLETENESS;
   protected readonly w = WELCOME;
+  protected readonly ta = TUTORIAL_ACCESS;
   /** Legenda delle soglie, ricavata da config.ts: cambia da sola se cambiano le soglie. */
   protected readonly qLegend = [
     { level: 'low', text: `${COMPLETENESS.levels.low.label}: sotto il ${COMPLETENESS.low * 100}%` },
@@ -124,11 +126,11 @@ export class DashboardPage {
   protected banner = computed<'welcome' | 'dl'>(() => (this.m.dl().scope === 0 ? 'welcome' : 'dl'));
 
   /**
-   * Annunci chiusi con "Ho capito": solo finché si resta sulla pagina. A ogni caricamento della
-   * dashboard il banner ricompare, così la demo si può mostrare più volte.
+   * Annunci chiusi con "Ho capito" (2.4): la scelta resta salvata per utente. Per mostrarli di
+   * nuovo: "Mostra di nuovo l'annuncio" nella Guida, oppure "Ripristina la demo" nel menu utente.
    */
-  private dismissed = signal<string[]>([]);
-  protected bannerDismissed = computed(() => this.dismissed().includes(this.banner()));
+  private dismissed = inject(DismissedBanners);
+  protected bannerDismissed = computed(() => this.dismissed.ids().includes(this.banner()));
   protected bannerTitle = computed(() =>
     this.banner() === 'dl' ? 'Arriva il GS1 Digital Link' : 'Inizia dal tuo primo prodotto',
   );
@@ -218,6 +220,7 @@ export class DashboardPage {
   /** L'utente ha preso atto dell'annuncio: sparisce e resta richiamabile dalla Guida. */
   protected dismissBanner(): void {
     this.setDismissed(true);
+    this.toasts.show(TUTORIAL_ACCESS.dismissedToast, 'info');
     afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.guide-btn')?.focus(), {
       injector: this.injector,
     });
@@ -229,8 +232,7 @@ export class DashboardPage {
   }
 
   private setDismissed(value: boolean): void {
-    const id = this.banner();
-    this.dismissed.update((list) => (value ? [...new Set([...list, id])] : list.filter((x) => x !== id)));
+    this.dismissed.set(this.banner(), value);
   }
 
   protected openVideo(): void {

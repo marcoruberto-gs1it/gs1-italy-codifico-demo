@@ -1,5 +1,9 @@
-<!-- Pulsante Guida: resta visibile a destra durante lo scroll. -->
+<!-- Pulsanti Video tutorial (2.4) e Guida: restano visibili a destra durante lo scroll. -->
 <div class="guide-dock">
+  <button type="button" class="guide-btn video-btn" aria-haspopup="dialog" (click)="openVideo()">
+    <span class="play" aria-hidden="true">▶</span>
+    {{ ta.homeLink }}
+  </button>
   <button type="button" class="guide-btn" aria-haspopup="dialog" [attr.aria-expanded]="helpOpen()" (click)="helpOpen.set(true)">
     <app-icon name="book" [size]="18" [stroke]="1.9" />
     Guida
