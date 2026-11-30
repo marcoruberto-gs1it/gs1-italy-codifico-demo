@@ -100,10 +100,15 @@ describe('DashboardModel', () => {
 
   it('primo accesso: nessun GTIN registrato, niente richieste né visite', () => {
     use({ access: 'primo' });
+    expect(model.firstAccess()).toBe(true);
     expect(model.products().total).toBe(0);
     expect(model.dl().scope).toBe(0);
     expect(model.requests().total).toBe(0);
     expect(model.stats()).toBeNull();
+  });
+
+  it('utente attivo: dashboard completa', () => {
+    expect(model.firstAccess()).toBe(false);
   });
 
   it('visite in arrivo: niente dati sulle visite', () => {

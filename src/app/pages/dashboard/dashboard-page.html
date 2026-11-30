@@ -10,8 +10,29 @@
   <h1>Benvenuto in Codifico, <span class="company">{{ m.company() }}</span></h1>
 </header>
 
+<!-- 2.3 Primo accesso: la welcome box resta finché non c'è il primo GTIN registrato. -->
+@if (m.firstAccess()) {
+  <section class="announce" aria-labelledby="welcome-title">
+    <div class="news welcome">
+      <div class="news-text">
+        <span class="news-pill">{{ w.pill }}</span>
+        <h2 id="welcome-title">{{ w.title }}</h2>
+        <p>{{ w.text }}</p>
+        <div class="news-actions">
+          <button type="button" class="btn btn-primary" (click)="notInDemo()">
+            {{ w.cta }} <app-icon name="arrow-right" [size]="16" [stroke]="2" />
+          </button>
+          <button type="button" class="link-btn on-dark" aria-haspopup="dialog" (click)="openVideo()">
+            <span class="play" aria-hidden="true">▶</span> {{ w.videoCta }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
 <!-- Area annunci: al massimo un banner alla volta (vedi banner()). -->
-@if (!bannerDismissed()) {
+@if (!m.firstAccess() && !bannerDismissed()) {
   <section class="announce" aria-label="Annunci">
     <div class="news" id="banner">
       <button type="button" class="close-banner" [attr.aria-label]="'Ho capito, chiudi l’annuncio ' + bannerTitle()" (click)="dismissBanner()">
@@ -133,6 +154,50 @@
 
 <div class="layout">
   <div class="main-col">
+    @if (m.firstAccess()) {
+      <section class="card block first-steps" aria-labelledby="steps-title">
+        <h2 id="steps-title" class="block-title">{{ w.stepsTitle }}</h2>
+        <ol class="steps">
+          @for (st of w.steps; track st.title; let i = $index) {
+            <li [class.done]="st.done">
+              <span class="step-n" aria-hidden="true">
+                @if (st.done) {
+                  <app-icon name="check" [size]="16" [stroke]="2.6" />
+                } @else {
+                  {{ i }}
+                }
+              </span>
+              <span class="step-body">
+                <strong>{{ st.title }}</strong>
+                <span>{{ st.text }}</span>
+                @if (st.done) {
+                  <span class="visually-hidden">(fatto)</span>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="card block tutorial-card" aria-labelledby="tutorial-title">
+        <button type="button" class="tutorial-thumb" aria-haspopup="dialog" (click)="openVideo()" [attr.aria-label]="w.videoCta">
+          <img [src]="t.poster" alt="" width="320" height="180" loading="lazy" />
+          <span class="thumb-play" aria-hidden="true">▶</span>
+        </button>
+        <div>
+          <h2 id="tutorial-title" class="block-title">{{ w.tutorialTitle }}</h2>
+          <p class="block-sub">{{ w.tutorialText }}</p>
+          <ul class="tutorial-links">
+            <li>
+              <button type="button" class="link-btn" aria-haspopup="dialog" (click)="openVideo()">{{ w.videoCta }}</button>
+            </li>
+            <li>
+              <a [href]="t.guide" [attr.download]="t.guideName">Scarica la guida PDF ({{ t.guideSize }})</a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    } @else {
     <!-- Riga di stato: "a che punto sono?". Tre card con la stessa struttura. -->
     <section class="status-row" aria-labelledby="status-title">
       <h2 id="status-title" class="visually-hidden">A che punto sei</h2>
@@ -708,6 +773,7 @@
         </div>
       }
     </ng-template>
+    }
   </div>
 
   <aside class="side-col" aria-label="La tua azienda e accesso rapido">

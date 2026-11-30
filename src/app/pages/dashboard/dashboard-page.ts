@@ -3,7 +3,7 @@ import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BoxId, COMPLETENESS, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION } from '../../config';
+import { BoxId, COMPLETENESS, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION, WELCOME } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -66,6 +66,7 @@ export class DashboardPage {
   protected readonly glnDash = GLN_DASHBOARD;
   protected readonly lt = DASHBOARD_LAYOUT;
   protected readonly cq = COMPLETENESS;
+  protected readonly w = WELCOME;
   /** Legenda delle soglie, ricavata da config.ts: cambia da sola se cambiano le soglie. */
   protected readonly qLegend = [
     { level: 'low', text: `${COMPLETENESS.levels.low.label}: sotto il ${COMPLETENESS.low * 100}%` },

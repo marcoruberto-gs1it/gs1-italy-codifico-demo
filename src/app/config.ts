@@ -139,6 +139,48 @@ export const DASHBOARD_LAYOUT = {
   demoUser: 'mario.rossi',
 } as const;
 
+/* ---- 2.3 Primo accesso (welcome box) ------------------------------------------------------- */
+
+/**
+ * Finché l'azienda non ha registrato il primo GTIN, la home mostra la welcome box, i primi passi
+ * e il tutorial al posto della dashboard: niente sezioni vuote. Dal primo GTIN registrato (anche
+ * in bozza) compare la dashboard completa. Nel prototipo si prova dal pannello demo.
+ */
+export const WELCOME = {
+  /** La dashboard completa compare da questo numero di GTIN registrati. */
+  fullDashboardFrom: 1,
+  pill: 'Benvenuto',
+  title: 'Inizia dal tuo primo prodotto',
+  text: 'Codifico assegna a ogni prodotto il suo GTIN, il codice che lo identifica in tutto il mondo, e prepara il codice a barre da stampare.',
+  cta: 'Crea il primo prodotto',
+  videoCta: 'Guarda il video tutorial',
+  stepsTitle: 'Primi passi',
+  steps: [
+    {
+      title: 'Il GLN di base della tua azienda è pronto',
+      text: 'Identifica la tua azienda nei documenti con clienti e fornitori. Lo trovi qui a destra, in La tua azienda.',
+      done: true,
+    },
+    {
+      title: 'Crea il primo prodotto',
+      text: 'Codifico assegna il GTIN dal tuo prefisso aziendale: non devi calcolarlo.',
+      done: false,
+    },
+    {
+      title: 'Completa la scheda e finalizza',
+      text: 'Marca, descrizione, immagine e contenuto netto: dati completi evitano errori presso i rivenditori.',
+      done: false,
+    },
+    {
+      title: 'Stampa il codice a barre e collega i contenuti',
+      text: 'Scarica il barcode o il QR code GS1 Digital Link, che porta a pagina prodotto, allergeni e sostenibilità.',
+      done: false,
+    },
+  ],
+  tutorialTitle: 'Video tutorial',
+  tutorialText: 'Come collegare i contenuti al QR code con il GS1 Digital Link, in 3 minuti.',
+} as const;
+
 /* ---- 2.2 Warning sulla completezza delle schede --------------------------------------------- */
 
 export type CompletenessLevel = 'low' | 'mid' | 'high';

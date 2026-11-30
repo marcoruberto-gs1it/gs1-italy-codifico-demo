@@ -206,6 +206,124 @@ app-dashboard-page {
     align-self: center;
   }
 
+  /* 2.3 Primo accesso: primi passi e tutorial. */
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    display: grid;
+    gap: 2px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .steps li:first-child {
+    border-top: 0;
+  }
+
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--gs1-blue);
+    border-radius: 50%;
+    color: var(--gs1-blue);
+    font-weight: 700;
+  }
+
+  .steps li.done .step-n {
+    border-color: var(--gs1-green-dark);
+    background: var(--gs1-green-dark);
+    color: #fff;
+  }
+
+  .step-body {
+    display: grid;
+    gap: 3px;
+    font-size: 14px;
+  }
+
+  .step-body strong {
+    color: var(--gs1-blue);
+    font-size: 15px;
+  }
+
+  .step-body span {
+    color: var(--text);
+  }
+
+  .tutorial-card {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
+
+  .tutorial-thumb {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--gs1-blue);
+    cursor: pointer;
+  }
+
+  .tutorial-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .thumb-play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--gs1-orange);
+    color: #fff;
+    font-size: 18px;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+  }
+
+  .tutorial-thumb:hover .thumb-play {
+    background: var(--gs1-orange-hover);
+  }
+
+  .tutorial-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .tutorial-card {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .boxes > .block {
       animation: box-in 0.22s var(--ease);

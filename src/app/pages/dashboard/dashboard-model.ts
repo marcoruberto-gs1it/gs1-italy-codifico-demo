@@ -6,7 +6,7 @@ import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPES, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { linkTypeLabel } from '../../core/vocabulary';
-import { completenessLevel } from '../../config';
+import { WELCOME, completenessLevel } from '../../config';
 
 /** Un prodotto del catalogo con il suo stato Digital Link, già calcolato. */
 export interface CatalogRow extends CatalogItem {
@@ -77,6 +77,9 @@ export class DashboardModel {
       saturation: capacity ? all.length / capacity : 0,
     };
   });
+
+  /** Primo accesso (2.3): nessun GTIN registrato, la home mostra benvenuto e primi passi. */
+  readonly firstAccess = computed(() => this.products().total < WELCOME.fullDashboardFrom);
 
   /* ---- Digital Link ---- */
 
