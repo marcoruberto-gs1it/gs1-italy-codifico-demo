@@ -101,3 +101,38 @@ export const GLN_DASHBOARD = {
   /** La tab GLN in "Ultimi codici" compare da questo numero di GLN in su (il GLN di base conta). */
   recentTabFrom: 2,
 } as const;
+
+/* ---- 2.1 Dashboard: layout personalizzabile -------------------------------------------------- */
+
+/** I riquadri sotto la sintesi che l'utente può spostare, compattare o nascondere. */
+export type BoxId = 'requests' | 'recent' | 'dlDetail' | 'quality';
+
+/**
+ * Layout predefinito uguale per tutti: le schede di sintesi in alto sono fisse, i riquadri sotto
+ * seguono questo ordine. Con "Personalizza" l'utente li sposta, li compatta o li nasconde; la
+ * scelta si salva per utente (nel prototipo in localStorage) e "Ripristina layout" la annulla.
+ * Un riquadro compattato mostra comunque titolo, numero chiave e azione.
+ */
+export const DASHBOARD_LAYOUT = {
+  defaultOrder: ['requests', 'recent', 'dlDetail', 'quality'] as BoxId[],
+  /** Titoli dei riquadri, usati anche nei comandi di Personalizza. */
+  titles: {
+    requests: 'Richieste in corso',
+    recent: 'Ultimi codici censiti',
+    dlDetail: 'GS1 Digital Link nel dettaglio',
+    quality: 'Completezza delle schede prodotto',
+  } as Record<BoxId, string>,
+  customize: 'Personalizza',
+  customizeHint: 'Sposta, compatta o nascondi i riquadri qui sotto. La scelta resta salvata per il tuo utente.',
+  done: 'Fine',
+  reset: 'Ripristina layout',
+  moveUp: 'Sposta su',
+  moveDown: 'Sposta giù',
+  compact: 'Compatta',
+  expand: 'Espandi',
+  hide: 'Nascondi',
+  show: 'Mostra',
+  hiddenNote: 'Nascosto: non compare nella dashboard.',
+  /** Utente della demo: la chiave di salvataggio è per utente. */
+  demoUser: 'mario.rossi',
+} as const;

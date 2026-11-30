@@ -1,8 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { GLN_DASHBOARD, GLN_SECTION } from '../../config';
+import { BoxId, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -14,6 +15,7 @@ import { ProductActionsMenu } from '../../ui/product-actions-menu';
 import { Tip } from '../../ui/tip';
 import { Toasts } from '../../ui/toast';
 import { TUTORIAL, TutorialModal } from '../../ui/tutorial';
+import { DashboardLayout } from './dashboard-layout';
 import { CatalogRow, DashboardModel } from './dashboard-model';
 import { LinkProductDialog } from './link-product-dialog';
 
@@ -32,6 +34,7 @@ const DEMO_ONLY = 'Nella demo sono consultabili i prodotti con l’etichetta “
 @Component({
   selector: 'app-dashboard-page',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     Icon,
     Tip,
@@ -61,6 +64,8 @@ export class DashboardPage {
   protected readonly glnInfo = GLN_TYPE_INFO;
   protected readonly glnSection = GLN_SECTION;
   protected readonly glnDash = GLN_DASHBOARD;
+  protected readonly lt = DASHBOARD_LAYOUT;
+  protected layout = inject(DashboardLayout);
 
   protected helpOpen = signal(false);
   protected tutorialOpen = signal(false);
@@ -126,6 +131,78 @@ export class DashboardPage {
     inject(ActivatedRoute)
       .queryParamMap.pipe(takeUntilDestroyed())
       .subscribe((q) => controls.applyLegacy(q.get('scenario')));
+  }
+
+  /* ---- 2.1 Personalizza ---- */
+
+  protected customizing = signal(false);
+  /** Messaggio per gli screen reader dopo uno spostamento, una compattazione o un ripristino. */
+  protected announce = signal('');
+
+  /** Riquadri con dei contenuti: per esempio Richieste in corso c'è solo se ci sono richieste. */
+  protected present = computed<BoxId[]>(() =>
+    DASHBOARD_LAYOUT.defaultOrder.filter((id) => {
+      if (id === 'requests') return this.m.requests().total > 0;
+      if (id === 'dlDetail') return this.m.dl().withDl > 0;
+      if (id === 'quality') return this.m.products().total > 0;
+      return true;
+    }),
+  );
+
+  /** Riquadri in pagina, nell'ordine dell'utente. In Personalizza compaiono anche quelli nascosti. */
+  protected boxes = computed(() =>
+    this.layout
+      .state()
+      .order.filter((id) => this.present().includes(id) && (this.customizing() || !this.layout.isHidden(id))),
+  );
+
+  protected title(id: BoxId): string {
+    return DASHBOARD_LAYOUT.titles[id];
+  }
+
+  protected startCustomizing(): void {
+    this.customizing.set(true);
+    this.announce.set('');
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.box-tools button')?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  /** Primo (dir -1) o ultimo (dir 1) fra i riquadri presenti: lo spostamento non è possibile. */
+  protected isEdge(id: BoxId, dir: -1 | 1): boolean {
+    const list = this.layout.state().order.filter((b) => this.present().includes(b));
+    return dir < 0 ? list[0] === id : list[list.length - 1] === id;
+  }
+
+  protected move(id: BoxId, dir: -1 | 1): void {
+    const position = this.layout.move(id, dir, this.present());
+    if (position === null) return;
+    this.announce.set(`${DASHBOARD_LAYOUT.titles[id]}: posizione ${position} di ${this.present().length}`);
+    // Il riquadro cambia posto nella pagina: il focus torna sullo stesso comando.
+    const tool = dir < 0 ? 'up' : 'down';
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(`#box-${id} [data-tool="${tool}"]`)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  protected toggleCompact(id: BoxId): void {
+    this.layout.toggleCompact(id);
+    this.announce.set(`${DASHBOARD_LAYOUT.titles[id]}: ${this.layout.isCompact(id) ? 'compattato' : 'espanso'}`);
+  }
+
+  protected toggleHidden(id: BoxId): void {
+    this.layout.toggleHidden(id);
+    this.announce.set(`${DASHBOARD_LAYOUT.titles[id]}: ${this.layout.isHidden(id) ? 'nascosto' : 'di nuovo visibile'}`);
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(`#box-${id} [data-tool="hide"]`)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  protected resetLayout(): void {
+    if (!this.layout.changed()) return;
+    this.layout.reset();
+    this.announce.set('Layout ripristinato: ordine e riquadri predefiniti');
+    this.toasts.show('Layout della dashboard ripristinato');
   }
 
   /* ---- Annunci ---- */

@@ -3,6 +3,7 @@
 @import '@fontsource/montserrat/600.css';
 @import '@fontsource/montserrat/700.css';
 @import './app/pages/dashboard/dashboard-shared.css';
+@import './app/pages/dashboard/dashboard-layout.css';
 
 /*
  * Token grafici ricavati dal Figma "GS1 Digital Link - Codifico" (colori campionati sulle

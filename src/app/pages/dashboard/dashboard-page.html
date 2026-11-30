@@ -241,11 +241,38 @@
       </article>
     </section>
 
-    <!-- Richieste in corso: "cosa faccio adesso?". Solo se ce ne sono. -->
-    @if (m.requests().total) {
-      <section class="card block" aria-labelledby="req-title">
+    <!-- 2.1 Personalizza: i riquadri sotto la sintesi si spostano, si compattano o si nascondono. -->
+    <div class="boxes-bar" [class.on]="customizing()">
+      @if (customizing()) {
+        <p class="boxes-hint">{{ lt.customizeHint }}</p>
+        <button type="button" class="link-btn" [attr.aria-disabled]="!layout.changed()" (click)="resetLayout()">{{ lt.reset }}</button>
+        <button type="button" class="btn btn-primary" (click)="customizing.set(false)">{{ lt.done }}</button>
+      } @else {
+        @if (layout.changed()) {
+          <button type="button" class="link-btn" (click)="resetLayout()">{{ lt.reset }}</button>
+        }
+        <button type="button" class="btn btn-secondary" aria-controls="boxes" (click)="startCustomizing()">
+          <app-icon name="pencil" [size]="15" [stroke]="2" /> {{ lt.customize }}
+        </button>
+      }
+    </div>
+    <p class="visually-hidden" aria-live="polite">{{ announce() }}</p>
+
+    <div class="boxes" id="boxes" [class.customizing]="customizing()">
+      @for (id of boxes(); track id) {
+        @if (layout.isHidden(id)) {
+          <section class="card block box-hidden" [id]="'box-' + id" [attr.aria-label]="title(id)">
+            <ng-container *ngTemplateOutlet="boxTools; context: { $implicit: id }" />
+            <p class="box-hidden-note">{{ lt.hiddenNote }}</p>
+          </section>
+        } @else {
+      @switch (id) {
+        @case ('requests') {
+          <section class="card block" id="box-requests" [class.compact]="layout.isCompact('requests')" aria-labelledby="req-title">
+          <ng-container *ngTemplateOutlet="boxTools; context: { $implicit: 'requests' }" />
+          @if (!layout.isCompact('requests')) {
         <div class="block-head">
-          <h2 id="req-title" class="block-title">Richieste in corso</h2>
+          <h2 id="req-title" class="block-title">{{ lt.titles.requests }}</h2>
           @if (m.requests().toComplete) {
             <span class="attention">
               <app-icon name="alert-circle" [size]="15" [stroke]="2" />
@@ -351,12 +378,31 @@
             </button>
           </div>
         </div>
-      </section>
-    }
-
-    <!-- Ultimi codici censiti -->
-    <section class="card block" aria-labelledby="recent-title">
-      <h2 id="recent-title" class="block-title">Ultimi codici censiti</h2>
+      
+          } @else {
+          <div class="box-compact">
+            <h2 id="req-title" class="block-title">{{ lt.titles.requests }}</h2>
+            <p class="compact-key">
+              <strong>{{ num(m.requests().total) }}</strong> in corso
+              @if (m.requests().toComplete) {
+                <span class="attention">
+                  <app-icon name="alert-circle" [size]="15" [stroke]="2" />
+                  {{ plural(m.requests().toComplete, 'da integrare', 'da integrare') }}
+                </span>
+              }
+            </p>
+            <button type="button" class="link-btn" (click)="notInDemo()">
+              Vedi tutte le richieste <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+            </button>
+          </div>
+          }
+          </section>
+        }
+        @case ('recent') {
+          <section class="card block" id="box-recent" [class.compact]="layout.isCompact('recent')" aria-labelledby="recent-title">
+          <ng-container *ngTemplateOutlet="boxTools; context: { $implicit: 'recent' }" />
+          @if (!layout.isCompact('recent')) {
+      <h2 id="recent-title" class="block-title">{{ lt.titles.recent }}</h2>
       <div class="subtabs" role="tablist" aria-labelledby="recent-title" (keydown)="onTabKey($event)">
         @for (tb of tabs(); track tb.id) {
           <button
@@ -485,12 +531,28 @@
           }
         }
       </div>
-    </section>
-
-    <!-- Digital Link nel dettaglio: cosa collegano i prodotti e come vanno le visite. -->
-    @if (m.dl().withDl) {
-      <section class="card block" aria-labelledby="dl-detail-title">
-        <h2 id="dl-detail-title" class="block-title">GS1 Digital Link nel dettaglio</h2>
+    
+          } @else {
+          <div class="box-compact">
+            <h2 id="recent-title" class="block-title">{{ lt.titles.recent }}</h2>
+            <p class="compact-key">
+              <strong>{{ num(m.products().total) }}</strong> prodotti a peso fisso
+              @if (m.glnSummary().total > 1) {
+                · <strong>{{ num(m.glnSummary().total) }}</strong> GLN
+              }
+            </p>
+            <a class="compact-cta" routerLink="/prodotti">
+              Vedi tutti i prodotti a peso fisso <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+            </a>
+          </div>
+          }
+          </section>
+        }
+        @case ('dlDetail') {
+          <section class="card block" id="box-dlDetail" [class.compact]="layout.isCompact('dlDetail')" aria-labelledby="dl-detail-title">
+          <ng-container *ngTemplateOutlet="boxTools; context: { $implicit: 'dlDetail' }" />
+          @if (!layout.isCompact('dlDetail')) {
+        <h2 id="dl-detail-title" class="block-title">{{ lt.titles.dlDetail }}</h2>
         <div class="dl-detail">
           <div>
             <h3 class="detail-title">Contenuti collegati</h3>
@@ -527,13 +589,25 @@
             }
           </div>
         </div>
-      </section>
-    }
-
-    <!-- Completezza delle schede: ex "Livello riempimento attributi", ordinata dal meno compilato. -->
-    @if (m.products().total) {
-      <section class="card block" aria-labelledby="quality-title">
-        <h2 id="quality-title" class="block-title">Completezza delle schede prodotto</h2>
+      
+          } @else {
+          <div class="box-compact">
+            <h2 id="dl-detail-title" class="block-title">{{ lt.titles.dlDetail }}</h2>
+            <p class="compact-key">
+              <strong>{{ num(m.dl().withDl) }}</strong> {{ m.dl().withDl === 1 ? 'prodotto' : 'prodotti' }} con Digital Link
+            </p>
+            <button type="button" class="link-btn" aria-haspopup="dialog" (click)="pickerOpen.set(true)">
+              Configura ora <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+            </button>
+          </div>
+          }
+          </section>
+        }
+        @case ('quality') {
+          <section class="card block" id="box-quality" [class.compact]="layout.isCompact('quality')" aria-labelledby="quality-title">
+          <ng-container *ngTemplateOutlet="boxTools; context: { $implicit: 'quality' }" />
+          @if (!layout.isCompact('quality')) {
+        <h2 id="quality-title" class="block-title">{{ lt.titles.quality }}</h2>
         <p class="block-sub">
           Quanti dei tuoi {{ plural(m.products().total, 'prodotto a peso fisso', 'prodotti a peso fisso') }} hanno ogni dato
           compilato. In cima quelli da completare.
@@ -558,8 +632,47 @@
             </p>
           }
         }
-      </section>
-    }
+      
+          } @else {
+          <div class="box-compact">
+            <h2 id="quality-title" class="block-title">{{ lt.titles.quality }}</h2>
+            @if (m.attributes()[0]; as low) {
+              <p class="compact-key"><strong>{{ pct(low.share) }}</strong> {{ low.label }}: il dato meno compilato</p>
+              <a class="compact-cta" routerLink="/prodotti" [queryParams]="{ completa: low.label.toLowerCase() }">
+                Vedi i prodotti da completare <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+              </a>
+            }
+          </div>
+          }
+          </section>
+        }
+      }
+        }
+      }
+    </div>
+
+    <!-- Comandi di un riquadro in modalità Personalizza. aria-disabled e non disabled: il focus resta sul pulsante. -->
+    <ng-template #boxTools let-id>
+      @if (customizing()) {
+        <div class="box-tools" role="group" [attr.aria-label]="lt.customize + ': ' + title(id)">
+          <span class="box-tools-title" aria-hidden="true">{{ title(id) }}</span>
+          <button type="button" data-tool="up" [attr.aria-disabled]="isEdge(id, -1)" (click)="move(id, -1)">
+            <span aria-hidden="true">↑</span> {{ lt.moveUp }}<span class="visually-hidden"> {{ title(id) }}</span>
+          </button>
+          <button type="button" data-tool="down" [attr.aria-disabled]="isEdge(id, 1)" (click)="move(id, 1)">
+            <span aria-hidden="true">↓</span> {{ lt.moveDown }}<span class="visually-hidden"> {{ title(id) }}</span>
+          </button>
+          @if (!layout.isHidden(id)) {
+            <button type="button" data-tool="compact" [attr.aria-pressed]="layout.isCompact(id)" (click)="toggleCompact(id)">
+              {{ layout.isCompact(id) ? lt.expand : lt.compact }}<span class="visually-hidden"> {{ title(id) }}</span>
+            </button>
+          }
+          <button type="button" data-tool="hide" (click)="toggleHidden(id)">
+            {{ layout.isHidden(id) ? lt.show : lt.hide }}<span class="visually-hidden"> {{ title(id) }}</span>
+          </button>
+        </div>
+      }
+    </ng-template>
   </div>
 
   <aside class="side-col" aria-label="La tua azienda e accesso rapido">

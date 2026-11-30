@@ -1,0 +1,185 @@
+/*
+ * 2.1 Dashboard personalizzabile: barra "Personalizza", comandi dei riquadri, riquadri compattati
+ * e nascosti. Nel CSS globale, limitato alla dashboard, per restare entro il budget per componente.
+ */
+app-dashboard-page {
+  .boxes-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 18px;
+    margin: -12px 0;
+  }
+
+  .boxes-bar.on {
+    justify-content: flex-start;
+    padding: 12px 16px;
+    margin: -8px 0;
+    background: #fff;
+    border: 1px dashed var(--gs1-blue);
+  }
+
+  .boxes-hint {
+    flex: 1 1 320px;
+    color: var(--text-strong);
+    font-size: 13.5px;
+  }
+
+  .boxes-bar .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+  }
+
+  .boxes-bar .link-btn[aria-disabled='true'] {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: default;
+  }
+
+  .boxes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .boxes:empty {
+    display: none;
+  }
+
+  /* Comandi del riquadro: una riga sopra il contenuto, solo in Personalizza. */
+  .box-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: -6px 0 16px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  /* Il titolo nei comandi serve solo ai riquadri nascosti: gli altri hanno già il loro titolo. */
+  .box-tools-title {
+    display: none;
+    margin-right: auto;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .box-tools button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--gs1-blue);
+    background: #fff;
+    color: var(--gs1-blue);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .box-tools button:hover:not([aria-disabled='true']),
+  .box-tools button[aria-pressed='true'] {
+    background: var(--gs1-blue);
+    color: #fff;
+  }
+
+  .box-tools button[aria-disabled='true'] {
+    border-color: var(--border-soft);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  /* Riquadro compattato: titolo, numero chiave e azione su una riga. */
+  .block.compact {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .box-compact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 22px;
+  }
+
+  .box-compact .block-title {
+    font-size: 19px;
+  }
+
+  .compact-key {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .compact-key strong {
+    color: var(--gs1-blue);
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .compact-key .attention {
+    align-self: center;
+  }
+
+  .box-compact > .link-btn,
+  .compact-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Riquadro nascosto: in Personalizza resta come una riga, per poterlo mostrare di nuovo. */
+  .box-hidden {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-top-color: var(--border);
+    background: repeating-linear-gradient(-45deg, #fff, #fff 8px, #f6f7f8 8px, #f6f7f8 16px);
+  }
+
+  .box-hidden .box-tools {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .box-hidden .box-tools-title {
+    display: block;
+    color: var(--text-strong);
+    font-size: 15px;
+  }
+
+  .box-hidden-note {
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 12.5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .boxes > .block {
+      animation: box-in 0.22s var(--ease);
+    }
+  }
+
+  @keyframes box-in {
+    from {
+      opacity: 0.4;
+      transform: translateY(4px);
+    }
+  }
+}
