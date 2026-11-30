@@ -72,17 +72,20 @@
   </div>
 }
 
-<app-filter-overview
-  [groups]="overview()"
-  [active]="filters()"
-  [total]="store.all().length"
-  [shown]="filtered().length"
-  noun="GLN"
-  (toggle)="toggleFilter($any($event.group), $event.value)"
-  (clear)="clearFilters()"
-/>
+<!-- 3.3 Da valutare: filtri in alto (variante) o nella colonna a destra (come oggi), dal pannello demo. -->
+@if (filterPlace() === 'alto') {
+  <app-filter-overview
+    [groups]="overview()"
+    [active]="filters()"
+    [total]="store.all().length"
+    [shown]="filtered().length"
+    noun="GLN"
+    (toggle)="toggleFilter($any($event.group), $event.value)"
+    (clear)="clearFilters()"
+  />
+}
 
-<div class="panel">
+<div class="panel" [class.with-column]="filterPlace() === 'destra'">
   <div class="list">
     <div class="toolbar">
       <label class="show">
@@ -175,4 +178,12 @@
     </div>
   </div>
 
+  @if (filterPlace() === 'destra') {
+    <app-filter-column
+      [groups]="overview()"
+      [active]="filters()"
+      (toggle)="toggleFilter($any($event.group), $event.value)"
+      (clear)="clearFilters()"
+    />
+  }
 </div>

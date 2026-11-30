@@ -41,17 +41,20 @@
   </div>
 }
 
-<app-filter-overview
-  [groups]="overview()"
-  [active]="filters()"
-  [total]="rows().length"
-  [shown]="filtered().length"
-  noun="prodotti a peso fisso"
-  (toggle)="toggleFilter($any($event.group), $event.value)"
-  (clear)="clearFilters()"
-/>
+<!-- 3.3 Da valutare: filtri in alto (variante) o nella colonna a destra (come oggi), dal pannello demo. -->
+@if (filterPlace() === 'alto') {
+  <app-filter-overview
+    [groups]="overview()"
+    [active]="filters()"
+    [total]="rows().length"
+    [shown]="filtered().length"
+    noun="prodotti a peso fisso"
+    (toggle)="toggleFilter($any($event.group), $event.value)"
+    (clear)="clearFilters()"
+  />
+}
 
-<div class="panel">
+<div class="panel" [class.with-column]="filterPlace() === 'destra'">
   <div class="list">
     <div class="toolbar">
       <label class="show">
@@ -106,7 +109,7 @@
             <td class="col-status">
               <span class="badge" [class]="'badge ' + r.status.toLowerCase()">{{ r.status }}</span>
               @if (r.source !== 'Locale') {
-                <span class="badge" [class]="'badge ' + r.source.toLowerCase()">{{ r.source }}</span>
+                <span class="badge" [class]="'badge ' + r.source.toLowerCase()">{{ sources[r.source] }}</span>
               }
               @if (isDemo(r.gtin)) {
                 <span class="badge demo" title="Prodotto consultabile nella demo">Demo</span>
@@ -185,4 +188,12 @@
     </div>
   </div>
 
+  @if (filterPlace() === 'destra') {
+    <app-filter-column
+      [groups]="overview()"
+      [active]="filters()"
+      (toggle)="toggleFilter($any($event.group), $event.value)"
+      (clear)="clearFilters()"
+    />
+  }
 </div>

@@ -33,6 +33,11 @@ export interface DemoState {
   companies: 'una' | 'piu';
   /** Azienda attiva, fra quelle collegate (si cambia da "Cambia azienda" nella barra in alto). */
   company: string;
+  /**
+   * 3.3, da valutare: filtri degli elenchi (Prodotti, GLN) nella colonna a destra, come oggi,
+   * oppure in alto come aggregati cliccabili che filtrano la tabella.
+   */
+  filters: 'destra' | 'alto';
 }
 
 export type GlnAmount = 'uno' | 'molti';
@@ -43,6 +48,7 @@ export const DEFAULT_STATE: DemoState = {
   visits: 'dati',
   companies: 'una',
   company: DEMO_COMPANIES[0],
+  filters: 'destra',
 };
 
 /**

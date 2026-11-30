@@ -61,6 +61,22 @@ export interface GlossaryEntry {
   lines?: string[];
 }
 
+/* ---- 3.3 Fonte dei dati (da valutare) ------------------------------------------------------ */
+
+export type DataSource = 'Locale' | 'GDSN' | 'Immagino';
+
+/**
+ * Nomi delle fonti dei dati in tabella, nei filtri e nel tooltip. Da valutare: chiamare le fonti
+ * con il nome del servizio, "Allineo" al posto di "GDSN", coerente con "Immagino". Per provarlo
+ * basta cambiare l'etichetta qui. Il filtro di una fonte compare solo se l'azienda ha prodotti
+ * arrivati da quella fonte.
+ */
+export const DATA_SOURCES: Record<DataSource, string> = {
+  Locale: 'Locale',
+  GDSN: 'GDSN',
+  Immagino: 'Immagino',
+};
+
 /**
  * Glossario dei tooltip informativi (componente ui/info-tip.ts): un'icona "i" accanto a ogni sigla
  * e concetto tecnico (GLN, GTIN, GS1 Digital Link, link type, fonte dati). Il testo è nel codice
@@ -102,9 +118,9 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
     question: 'Da dove arrivano i dati dei prodotti?',
     text: 'Da dove arrivano i dati della scheda prodotto:',
     lines: [
-      'Locale: inseriti in Codifico.',
-      'GDSN: prodotti pubblicati al Target Market Italia o al GLN di Codifico. Codifico registra solo i GTIN che mancano.',
-      'Immagino: se un dato arriva anche dal GDSN, vale quello di Immagino, anche negli aggiornamenti.',
+      `${DATA_SOURCES.Locale}: inseriti in Codifico.`,
+      `${DATA_SOURCES.GDSN}: prodotti pubblicati al Target Market Italia o al GLN di Codifico. Codifico registra solo i GTIN che mancano.`,
+      `${DATA_SOURCES.Immagino}: se un dato arriva anche da ${DATA_SOURCES.GDSN}, vale quello di ${DATA_SOURCES.Immagino}, anche negli aggiornamenti.`,
     ],
   },
   visits: {

@@ -252,6 +252,15 @@ export class DemoPanel {
         { value: 'in-arrivo', label: 'Dati in arrivo' },
       ],
     },
+    {
+      id: 'filters',
+      legend: 'Filtri di Prodotti e GLN (da valutare)',
+      choices: [
+        { value: 'destra', label: 'A destra, come oggi' },
+        { value: 'alto', label: 'In alto' },
+      ],
+      hint: 'In alto: aggregati cliccabili che filtrano la tabella, che guadagna spazio.',
+    },
   ];
 
   protected current(id: string): string {

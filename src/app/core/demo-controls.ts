@@ -51,7 +51,7 @@ export class DemoControls {
     const legacy = legacyScenario(value);
     if (!legacy) return;
     const { gln, ...state } = legacy;
-    this.state.update((s) => ({ ...state, companies: s.companies, company: s.company }));
+    this.state.update((s) => ({ ...state, companies: s.companies, company: s.company, filters: s.filters }));
     this.setGlnAmount(gln);
   }
 

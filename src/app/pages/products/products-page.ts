@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BREADCRUMB, COMPLETENESS, Crumb, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, SECTION_HEADERS } from '../../config';
 import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
+import { DemoControls } from '../../core/demo-controls';
 import { DemoStore } from '../../core/demo-store';
+import { FilterColumn } from '../../ui/filter-column';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
@@ -59,7 +61,7 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
  */
 @Component({
   selector: 'app-products-page',
-  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview],
+  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, FilterColumn],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',
@@ -68,6 +70,10 @@ export class ProductsPage {
   protected store = inject(DemoStore);
   protected tutorialOpen = signal(false);
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.fixed.title }];
+  protected readonly sources = DATA_SOURCES;
+  /** 3.3 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
+  private controls = inject(DemoControls);
+  protected filterPlace = computed(() => this.controls.state().filters);
 
   /** Prodotti finalizzati senza link attivi: quelli che possono ancora avere il GS1 Digital Link. */
   protected toConfigure = computed(() => this.rows().filter((r) => r.status === 'Finalizzato' && !this.linkCount(r.gtin)).length);
@@ -219,7 +225,10 @@ export class ProductsPage {
         id: 'source',
         label: 'Fonte dei dati',
         info: 'dataSource',
-        items: [item('source', 'Locale', '#7d8c99'), item('source', 'GDSN', '#d22630'), item('source', 'Immagino', '#f6a623')],
+        // Una fonte compare solo se l'azienda ha prodotti arrivati da lì (o se il filtro è attivo).
+        items: [item('source', 'Locale', '#7d8c99'), item('source', 'GDSN', '#d22630'), item('source', 'Immagino', '#f6a623')]
+          .map((i) => ({ ...i, label: DATA_SOURCES[i.value as Source] }))
+          .filter((i) => i.count > 0 || this.isOn('source', i.value)),
       },
     ];
   });
@@ -289,7 +298,7 @@ export class ProductsPage {
   protected exportCsv(): void {
     const head = ['Codice prodotto', 'Tipo', 'Stato', 'Fonte', 'Descrizione', 'Data modifica', 'Mercato', 'GS1 Digital Link'];
     const lines = this.filtered().map((r) =>
-      [r.gtin, r.type, r.status, r.source, r.description, this.date(r.modified), r.markets.join(' '), this.linkCount(r.gtin)]
+      [r.gtin, r.type, r.status, DATA_SOURCES[r.source], r.description, this.date(r.modified), r.markets.join(' '), this.linkCount(r.gtin)]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(';'),
     );

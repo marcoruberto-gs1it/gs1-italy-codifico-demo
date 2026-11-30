@@ -6,6 +6,8 @@ import { Icon, IconName } from './icon';
 
 export interface OverviewItem {
   value: string;
+  /** Testo mostrato, se diverso dal valore del filtro (es. il nome della fonte dati). */
+  label?: string;
   count: number;
   /** Colore del segmento nella barra e del simbolo nel filtro (lo stesso dei badge in tabella). */
   color: string;
@@ -34,7 +36,7 @@ export interface OverviewToggle {
 
 /**
  * Riepilogo e filtri sopra un elenco (Prodotti, GLN), al posto della colonna di
- * filtri a destra. Per ogni gruppo: una barra sottile che mostra come si distribuiscono gli
+ * filtri a destra (3.3, variante da valutare: si sceglie dal pannello demo). Per ogni gruppo: una barra sottile che mostra come si distribuiscono gli
  * elementi e i filtri a pulsante, che fanno anche da legenda (simbolo, nome, numero).
  * Con un filtro attivo, i segmenti non scelti si attenuano: si vede subito cosa si sta guardando.
  */
@@ -253,7 +255,7 @@ export interface OverviewToggle {
                   type="button"
                   class="chip"
                   [attr.aria-pressed]="isOn(g.id, i.value)"
-                  [attr.aria-label]="g.label + ': ' + i.value + ', ' + i.count"
+                  [attr.aria-label]="g.label + ': ' + (i.label ?? i.value) + ', ' + i.count"
                   (click)="toggle.emit({ group: g.id, value: i.value })"
                 >
                   @if (i.icon) {
@@ -261,7 +263,7 @@ export interface OverviewToggle {
                   } @else {
                     <span class="sw" [style.background]="i.color"></span>
                   }
-                  {{ i.value }}
+                  {{ i.label ?? i.value }}
                   <span class="n">{{ fmt(i.count) }}</span>
                 </button>
               </li>
@@ -295,7 +297,7 @@ export class FilterOverview {
     if (g.bar) return g.bar.filter((s) => s.count > 0).map((s) => ({ ...s, dim: false }));
     return g.items
       .filter((i) => i.count > 0)
-      .map((i) => ({ label: i.value, count: i.count, color: i.color, dim: chosen.length > 0 && !chosen.includes(i.value) }));
+      .map((i) => ({ label: i.label ?? i.value, count: i.count, color: i.color, dim: chosen.length > 0 && !chosen.includes(i.value) }));
   }
 
   protected fmt(n: number): string {
