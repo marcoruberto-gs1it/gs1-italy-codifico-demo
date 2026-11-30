@@ -1,7 +1,7 @@
 <div class="page-head">
   <div class="identity">
     <nav class="crumbs" aria-label="Percorso">
-      <a routerLink="/sedi-localita">{{ c.pageTitle }}</a>
+      <a routerLink="/gln">{{ c.pageTitle }}</a>
       <span aria-hidden="true">›</span>
       <span aria-current="page">{{ mode() === 'new' ? 'Nuova' : 'Modifica' }}</span>
     </nav>
@@ -74,7 +74,7 @@
         @if (info[t].ai; as a) {
           <span class="ai-tag">AI {{ a }}</span>
         }
-        <span class="hint">Il tipo non si cambia dopo l’attivazione. Se ti serve un tipo diverso, crea una nuova sede o località.</span>
+        <span class="hint">Il tipo non si cambia dopo l’attivazione. Se ti serve un tipo diverso, crea un nuovo GLN.</span>
       </p>
     }
   </fieldset>

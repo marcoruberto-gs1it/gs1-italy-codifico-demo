@@ -38,8 +38,8 @@ function insertGln(entries: NavEntry[]): NavEntry[] {
   const gln: NavEntry = {
     label: GLN_SECTION.menuLabel,
     items: [
-      { label: GLN_SECTION.listLabel, route: '/sedi-localita' },
-      { label: GLN_SECTION.createLabel, route: '/sedi-localita/nuova', create: true },
+      { label: GLN_SECTION.listLabel, route: '/gln' },
+      { label: GLN_SECTION.createLabel, route: '/gln/nuovo', create: true },
     ],
   };
   const after = entries.findIndex((e) => e.label === GLN_SECTION.menuAfter);

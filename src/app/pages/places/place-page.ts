@@ -9,7 +9,7 @@ import { Toasts } from '../../ui/toast';
 import { RegistryBadge } from './registry-badge';
 
 /**
- * Scheda di una sede o località (GLN), sul modello della scheda prodotto: riepilogo in sola
+ * Scheda di un GLN, sul modello della scheda prodotto: riepilogo in sola
  * lettura come testo (non campi disattivati), collegamenti con gli altri GLN e, a destra,
  * registro GS1 e stato con interruttori etichettati e spiegati.
  */
@@ -21,7 +21,7 @@ import { RegistryBadge } from './registry-badge';
   styleUrls: ['../product/product-page.css', '../product/product-sidebar.css', '../product/tabs/base-tab.css', './place-page.css'],
 })
 export class PlacePage {
-  /** Dalla rotta /sedi-localita/:gln (binding degli input della rotta). */
+  /** Dalla rotta /gln/:gln (binding degli input della rotta). */
   gln = input.required<string>();
 
   protected store = inject(GlnStore);

@@ -377,7 +377,7 @@ export class DashboardPage {
   protected openPlacesIntro(): void {
     this.places.introClosed.set(false);
     this.helpOpen.set(false);
-    void this.router.navigate(['/sedi-localita']);
+    void this.router.navigate(['/gln']);
   }
 
   protected notInDemo(): void {

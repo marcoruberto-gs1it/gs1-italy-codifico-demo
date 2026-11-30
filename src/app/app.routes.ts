@@ -26,25 +26,30 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/products/products-page').then((m) => m.ProductsPage),
   },
   {
-    path: 'sedi-localita',
+    path: 'gln',
     title: `${GLN_SECTION.pageTitle} · Codifico+`,
     loadComponent: () => import('./pages/places/places-page').then((m) => m.PlacesPage),
   },
   {
-    path: 'sedi-localita/nuova',
+    path: 'gln/nuovo',
     title: `${GLN_SECTION.createLabel} · Codifico+`,
     loadComponent: () => import('./pages/places/place-form-page').then((m) => m.PlaceFormPage),
   },
   {
-    path: 'sedi-localita/:gln',
+    path: 'gln/:gln',
     title: `Scheda GLN · Codifico+`,
     loadComponent: () => import('./pages/places/place-page').then((m) => m.PlacePage),
   },
   {
-    path: 'sedi-localita/:gln/modifica',
+    path: 'gln/:gln/modifica',
     title: `Modifica GLN · Codifico+`,
     loadComponent: () => import('./pages/places/place-form-page').then((m) => m.PlaceFormPage),
   },
+  // Vecchi indirizzi della sezione "Sedi e località", usati nei documenti precedenti.
+  { path: 'sedi-localita', pathMatch: 'full', redirectTo: 'gln' },
+  { path: 'sedi-localita/nuova', pathMatch: 'full', redirectTo: 'gln/nuovo' },
+  { path: 'sedi-localita/:gln', pathMatch: 'full', redirectTo: 'gln/:gln' },
+  { path: 'sedi-localita/:gln/modifica', pathMatch: 'full', redirectTo: 'gln/:gln/modifica' },
   { path: 'prodotti/:gtin', pathMatch: 'full', redirectTo: 'prodotti/:gtin/base' },
   {
     path: 'prodotti/:gtin/:tab',

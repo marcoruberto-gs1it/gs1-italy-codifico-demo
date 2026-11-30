@@ -33,7 +33,7 @@ export interface OverviewToggle {
 }
 
 /**
- * Riepilogo e filtri sopra un elenco (Prodotti, Sedi e località), al posto della colonna di
+ * Riepilogo e filtri sopra un elenco (Prodotti, GLN), al posto della colonna di
  * filtri a destra. Per ogni gruppo: una barra sottile che mostra come si distribuiscono gli
  * elementi e i filtri a pulsante, che fanno anche da legenda (simbolo, nome, numero).
  * Con un filtro attivo, i segmenti non scelti si attenuano: si vede subito cosa si sta guardando.

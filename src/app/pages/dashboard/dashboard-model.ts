@@ -114,7 +114,7 @@ export class DashboardModel {
 
   /* ---- GLN ---- */
 
-  /** Le sedi e località, dallo stesso archivio della sezione dedicata (le bozze escluse). */
+  /** I GLN, dallo stesso archivio della sezione GLN (le bozze escluse). */
   private glnList = computed<Gln[]>(() =>
     this.places
       .all()

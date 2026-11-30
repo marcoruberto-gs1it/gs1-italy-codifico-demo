@@ -15,7 +15,7 @@
   </div>
   <div class="head-actions">
     <button type="button" class="btn btn-outline" (click)="exportCsv()">Esporta</button>
-    <a class="btn btn-primary" routerLink="/sedi-localita/nuova">
+    <a class="btn btn-primary" routerLink="/gln/nuovo">
       <app-icon name="plus" [size]="15" [stroke]="2.2" /> {{ c.createLabel }}
     </a>
   </div>
@@ -27,7 +27,7 @@
     <button type="button" class="intro-close" (click)="store.introClosed.set(true)">
       Ho capito <app-icon name="close" [size]="15" [stroke]="2" />
     </button>
-    <h2 id="intro-title">Cosa sono i GLN: sedi e località</h2>
+    <h2 id="intro-title">Cosa sono i GLN</h2>
     <p class="intro-lead">
       Il <strong>GLN</strong> (Global Location Number) è il codice GS1 che dice <strong>chi</strong> e <strong>dove</strong>: la tua
       azienda, un magazzino, un ufficio. È per i luoghi quello che il GTIN è per i prodotti: un codice unico al mondo che clienti,
@@ -155,7 +155,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="empty">Nessuna sede o località corrisponde alla ricerca o ai filtri.</td>
+            <td colspan="7" class="empty">Nessun GLN corrisponde alla ricerca o ai filtri.</td>
           </tr>
         }
       </tbody>

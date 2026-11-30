@@ -12,7 +12,7 @@ type Mode = 'new' | 'draft' | 'active';
 const COUNTRIES = ['Italia', 'Austria', 'Francia', 'Germania', 'Regno Unito', 'Spagna', 'Stati Uniti', 'Svizzera'];
 
 /**
- * Nuova sede o località, e modifica di una esistente. Al posto del modulo di Codifico+ di oggi:
+ * Nuovo GLN, e modifica di uno esistente. Al posto del modulo di Codifico+ di oggi:
  * prima si sceglie cosa identificare (con esempi), poi compaiono solo i campi utili a quel
  * tipo; il codice lo assegna Codifico, senza scriverlo a mano; una sola azione principale.
  */
@@ -24,7 +24,7 @@ const COUNTRIES = ['Italia', 'Austria', 'Francia', 'Germania', 'Regno Unito', 'S
   styleUrls: ['../product/product-page.css', './place-page.css', './place-form-page.css'],
 })
 export class PlaceFormPage {
-  /** Assente per "Nuova sede o località"; dalla rotta /sedi-localita/:gln/modifica. */
+  /** Assente per "Nuovo GLN"; dalla rotta /gln/:gln/modifica. */
   gln = input<string>();
 
   private store = inject(GlnStore);
@@ -173,7 +173,7 @@ export class PlaceFormPage {
     if (!this.check(false)) return;
     if (this.mode() === 'new') {
       const g = this.store.create(this.draft(), false, false);
-      this.done(g.gln, `Bozza salvata: la ritrovi in ${GLN_SECTION.pageTitle}`);
+      this.done(g.gln, 'Bozza salvata: la ritrovi nell’elenco dei GLN');
     } else {
       this.store.update(this.gln()!, this.draft());
       this.done(this.gln()!, 'Bozza salvata');
@@ -194,8 +194,8 @@ export class PlaceFormPage {
 
   private done(gln: string, message: string): void {
     this.toasts.show(message);
-    void this.router.navigate(['/sedi-localita', gln]);
+    void this.router.navigate(['/gln', gln]);
   }
 
-  protected cancelLink = computed(() => (this.gln() ? ['/sedi-localita', this.gln()!] : ['/sedi-localita']));
+  protected cancelLink = computed(() => (this.gln() ? ['/gln', this.gln()!] : ['/gln']));
 }

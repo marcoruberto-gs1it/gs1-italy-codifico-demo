@@ -13,7 +13,7 @@ type SortKey = 'gln' | 'name' | 'modified';
 type FilterGroup = 'type' | 'status' | 'registry';
 
 /**
- * "GLN – Sedi e località" (ex "I miei GLN"): l'elenco dei GLN dell'azienda, con la stessa struttura
+ * "GLN" (ex "I miei GLN"): l'elenco dei GLN dell'azienda, con la stessa struttura
  * di Prodotti a peso fisso (ricerca, ordinamento, paginazione, filtri a destra).
  * Rispetto a oggi: un'introduzione che spiega cosa sono e a cosa servono, tipi in parole
  * semplici, una sola colonna di stato e una per il registro GS1 al posto di tre badge, un
@@ -176,7 +176,7 @@ export class PlacesPage {
   }
 
   protected open(g: GlnRecord): void {
-    void this.router.navigate(g.status === 'Bozza' ? ['/sedi-localita', g.gln, 'modifica'] : ['/sedi-localita', g.gln]);
+    void this.router.navigate(g.status === 'Bozza' ? ['/gln', g.gln, 'modifica'] : ['/gln', g.gln]);
   }
 
   /** Esporta l'elenco filtrato in CSV, con le stesse colonne della tabella. */

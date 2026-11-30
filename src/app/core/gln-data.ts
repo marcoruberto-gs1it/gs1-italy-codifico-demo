@@ -2,7 +2,7 @@ import { IconName } from '../ui/icon';
 import { checkDigit } from './gs1';
 
 /**
- * Sedi e località: i GLN (Global Location Number) dell'azienda.
+ * I GLN (Global Location Number) dell'azienda.
  *
  * Tipi e ruoli seguono gli Application Identifier GS1 dei GLN (https://ref.gs1.org/ai/,
  * dataset GS1_Application_Identifiers.jsonld):
@@ -11,7 +11,7 @@ import { checkDigit } from './gs1';
  *   fisico, fisso o mobile; le sue parti interne si indicano con l'estensione AI 254);
  * I luoghi digitali non hanno un AI nel dataset: per ora non sono tra i tipi selezionabili.
  *
- * Nel menu e nelle pagine i GLN si chiamano "Sedi e località", come i GTIN sono "Prodotti".
+ * Nel menu, nelle pagine e nei breadcrumb la sezione si chiama "GLN", la sigla che gli utenti cercano.
  * Dati di fantasia su un prefisso GS1 Italy: nessun dato di aziende associate.
  */
 

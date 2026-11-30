@@ -10,7 +10,7 @@ export const PUBLISH_DELAY_MS = 4000;
 export type GlnDraft = Omit<GlnRecord, 'gln' | 'status' | 'registry' | 'created' | 'modified'>;
 
 /**
- * Sedi e località della demo: elenco in sessionStorage, come lo stato dei prodotti, così le
+ * GLN della demo: elenco in sessionStorage, come lo stato dei prodotti, così le
  * modifiche sopravvivono al ricaricamento ma ogni presentazione riparte pulita.
  */
 @Injectable({ providedIn: 'root' })

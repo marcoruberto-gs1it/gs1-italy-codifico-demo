@@ -3,16 +3,18 @@ import type { AttributeId } from './core/dashboard-data';
 /**
  * Configurazione di Codifico+: etichette, microcopy, tooltip e soglie in un solo file.
  *
- * Qui stanno le scelte nate dai feedback del 25-30/11/2026, da confermare nella call di
- * allineamento. Per cambiare una decisione basta modificare questo file: le pagine leggono
- * tutte da qui. Ogni blocco indica il punto delle soluzioni a cui si riferisce.
+ * Qui stanno le scelte decise nella call del 30/11/2026, nate dai feedback del 25-30/11/2026.
+ * Per cambiare una scelta ancora aperta (per esempio le soglie della completezza o il testo che
+ * sostituisce "il codice resta tuo") basta modificare questo file: le pagine leggono tutte da qui.
+ * Ogni blocco indica il punto del documento della call a cui si riferisce.
  */
 
-/* ---- 2.5 Microcopy -------------------------------------------------------------------------- */
+/* ---- 2.8 Microcopy -------------------------------------------------------------------------- */
 
 /**
- * Parole usate in tutta l'interfaccia. "Registrati" al posto di "censiti"; "così lo storico non si
- * perde" al posto di "il codice resta tuo" quando si disattiva un codice.
+ * Parole usate in tutta l'interfaccia. "Registrati" al posto di "censiti" (deciso). "Così lo
+ * storico non si perde" al posto di "il codice resta tuo": i codici sono concessi in licenza e non
+ * sono un bene dell'azienda. Il testo sostitutivo è una proposta di partenza, ancora da scegliere.
  */
 export const MICROCOPY = {
   registered: 'registrati',
@@ -20,21 +22,21 @@ export const MICROCOPY = {
   keepHistory: 'così lo storico non si perde',
 } as const;
 
-/* ---- 1.1 Nome della voce di menu ------------------------------------------------------------ */
+/* ---- 1.1 Nome e posizione della voce di menu ------------------------------------------------ */
 
 /**
- * Nel menu i GLN si chiamano solo con la sigla, che gli utenti cercano perché la usano i
- * certificatori (es. IFS). Il titolo della pagina aggiunge "Sedi e località" e il tooltip la
- * definizione, in linguaggio semplice.
+ * La sezione si chiama "GLN" ovunque: menu, tab, titoli e breadcrumb. È il termine con cui gli
+ * utenti la cercano, perché lo usano i certificatori (es. IFS). La spiegazione in linguaggio
+ * semplice sta nell'intestazione della pagina e nel tooltip.
  */
 export const GLN_SECTION = {
   /** Voce del menu principale. */
   menuLabel: 'GLN',
-  /** Titolo della pagina e delle briciole di pane. */
-  pageTitle: 'GLN – Sedi e località',
+  /** Titolo della pagina e voce del breadcrumb. */
+  pageTitle: 'GLN',
   /**
-   * 1.2 Posizione nel menu: subito dopo questa voce. Il GTIN resta il motivo principale per cui
-   * le aziende usano Codifico, quindi Prodotti viene prima.
+   * Posizione nel menu: subito dopo questa voce, cioè terza voce di sezione dopo Prefissi e
+   * Prodotti. Il GTIN resta il motivo principale per cui le aziende usano Codifico.
    */
   menuAfter: 'Prodotti',
   /** Voci del sottomenu. */
@@ -65,7 +67,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   gln: {
     term: 'GLN (Global Location Number)',
     question: 'Cos’è un GLN?',
-    text: 'Il codice GS1 che identifica la tua azienda, le sue sedi e i suoi luoghi. Lo usano clienti, fornitori e certificatori, per esempio IFS.',
+    text: 'Il codice GS1 che identifica la tua azienda, i suoi luoghi e i suoi reparti. Lo usano clienti, fornitori e certificatori, per esempio IFS.',
   },
   gtin: {
     term: 'GTIN (Global Trade Item Number)',

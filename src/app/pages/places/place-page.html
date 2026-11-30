@@ -2,7 +2,7 @@
   <div class="page-head">
     <div class="identity">
       <nav class="crumbs" aria-label="Percorso">
-        <a routerLink="/sedi-localita">{{ c.pageTitle }}</a>
+        <a routerLink="/gln">{{ c.pageTitle }}</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{{ g.name }}</span>
       </nav>
@@ -21,9 +21,9 @@
     </div>
     <div class="head-actions">
       @if (g.status === 'Bozza') {
-        <a class="btn btn-primary" [routerLink]="['/sedi-localita', g.gln, 'modifica']">Completa e attiva</a>
+        <a class="btn btn-primary" [routerLink]="['/gln', g.gln, 'modifica']">Completa e attiva</a>
       } @else {
-        <a class="btn btn-secondary" [routerLink]="['/sedi-localita', g.gln, 'modifica']">
+        <a class="btn btn-secondary" [routerLink]="['/gln', g.gln, 'modifica']">
           <app-icon name="pencil" [size]="15" [stroke]="2" /> Modifica
         </a>
       }
@@ -41,7 +41,7 @@
               È stato creato prima che fosse obbligatorio: indica se è l’azienda, un luogo o un reparto, così i partner lo usano nel
               modo giusto.
             </p>
-            <a class="btn btn-primary" [routerLink]="['/sedi-localita', g.gln, 'modifica']">Specifica il tipo</a>
+            <a class="btn btn-primary" [routerLink]="['/gln', g.gln, 'modifica']">Specifica il tipo</a>
           </div>
         }
 
@@ -87,7 +87,7 @@
                 <dt>Fa parte di</dt>
                 <dd>
                   @if (parent(); as p) {
-                    <a [routerLink]="['/sedi-localita', p.gln]">{{ p.name }}</a>
+                    <a [routerLink]="['/gln', p.gln]">{{ p.name }}</a>
                     <span class="hint">{{ p.type }} · GLN {{ p.gln }}</span>
                   } @else {
                     —
@@ -137,7 +137,7 @@
               @for (c of children(); track c.gln) {
                 <li>
                   <app-icon [name]="info[c.type].icon" [size]="18" [stroke]="1.8" />
-                  <a [routerLink]="['/sedi-localita', c.gln]">{{ c.name }}</a>
+                  <a [routerLink]="['/gln', c.gln]">{{ c.name }}</a>
                   <span class="hint">{{ c.type }}</span>
                   <span class="linked-code">{{ c.gln }}</span>
                 </li>
@@ -227,7 +227,7 @@
           @if (info[g.type].examples.length) {
             <p class="hint">Per esempio: {{ info[g.type].examples.join(', ') }}.</p>
           }
-          <a routerLink="/sedi-localita" class="side-link">Cosa sono i GLN</a>
+          <a routerLink="/gln" class="side-link">Cosa sono i GLN</a>
         </section>
       </aside>
     </div>
@@ -240,6 +240,6 @@
     </div>
   </div>
   <div class="page-body">
-    <a class="btn btn-primary" routerLink="/sedi-localita">Torna ai GLN</a>
+    <a class="btn btn-primary" routerLink="/gln">Torna ai GLN</a>
   </div>
 }
