@@ -23,14 +23,13 @@ export const MICROCOPY = {
 /* ---- 1.1 Nome della voce di menu ------------------------------------------------------------ */
 
 /**
- * I GLN si chiamano con la sigla, che gli utenti cercano perché la usano i certificatori (es. IFS),
- * e con un sottotitolo in linguaggio semplice che spiega cosa sono.
+ * Nel menu i GLN si chiamano solo con la sigla, che gli utenti cercano perché la usano i
+ * certificatori (es. IFS). Il titolo della pagina aggiunge "Sedi e località" e il tooltip la
+ * definizione, in linguaggio semplice.
  */
 export const GLN_SECTION = {
   /** Voce del menu principale. */
   menuLabel: 'GLN',
-  /** Sottotitolo sotto la voce di menu. */
-  menuSubtitle: 'Sedi e località',
   /** Titolo della pagina e delle briciole di pane. */
   pageTitle: 'GLN – Sedi e località',
   /**

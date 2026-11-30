@@ -60,14 +60,7 @@
             [attr.aria-expanded]="openMenu() === entry.label"
             (click)="toggle(entry.label, $event)"
           >
-            @if (entry.subtitle) {
-              <span class="nav-label">
-                {{ entry.label }}
-                <span class="nav-sub">{{ entry.subtitle }}</span>
-              </span>
-            } @else {
-              {{ entry.label }}
-            }
+            {{ entry.label }}
             <app-icon name="chevron-down" [size]="16" [stroke]="2" />
           </button>
           @if (openMenu() === entry.label) {

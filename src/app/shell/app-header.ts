@@ -22,8 +22,6 @@ interface MenuItem {
 
 interface NavEntry {
   label: string;
-  /** Riga piccola sotto l'etichetta, in linguaggio semplice (es. "Sedi e località" sotto "GLN"). */
-  subtitle?: string;
   route?: string;
   items?: MenuItem[];
 }
@@ -33,13 +31,12 @@ interface NavEntry {
  * Nella demo funzionano Dashboard, Prodotti e GLN; le altre voci rispondono con un avviso.
  */
 /**
- * La voce dei GLN: la sigla che gli utenti cercano, con il sottotitolo che spiega cosa sono (1.1),
- * subito dopo la voce indicata in config.ts (1.2: dopo Prodotti).
+ * La voce dei GLN: solo la sigla che gli utenti cercano (1.1), subito dopo la voce indicata in
+ * config.ts (1.2: dopo Prodotti).
  */
 function insertGln(entries: NavEntry[]): NavEntry[] {
   const gln: NavEntry = {
     label: GLN_SECTION.menuLabel,
-    subtitle: GLN_SECTION.menuSubtitle,
     items: [
       { label: GLN_SECTION.listLabel, route: '/sedi-localita' },
       { label: GLN_SECTION.createLabel, route: '/sedi-localita/nuova', create: true },
