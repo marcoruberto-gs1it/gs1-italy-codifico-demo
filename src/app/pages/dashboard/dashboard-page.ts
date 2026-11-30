@@ -9,7 +9,9 @@ import {
   DASHBOARD_LAYOUT,
   GLN_DASHBOARD,
   GLN_SECTION,
+  MANUALS,
   MICROCOPY,
+  ManualId,
   TUTORIAL_ACCESS,
   WELCOME,
   WelcomeAction,
@@ -80,6 +82,8 @@ export class DashboardPage {
   protected readonly w = WELCOME;
   protected readonly ta = TUTORIAL_ACCESS;
   protected readonly mc = MICROCOPY;
+  protected readonly manuals = MANUALS;
+  protected readonly manualIds = Object.keys(MANUALS) as ManualId[];
   /** Legenda delle soglie, ricavata da config.ts: cambia da sola se cambiano le soglie. */
   protected readonly qLegend = [
     { level: 'low', text: `${COMPLETENESS.levels.low.label}: sotto il ${COMPLETENESS.low * 100}%` },
@@ -249,6 +253,11 @@ export class DashboardPage {
   protected openVideo(): void {
     this.helpOpen.set(false);
     this.tutorialOpen.set(true);
+  }
+
+  /** Guida per sezione non ancora disponibile (2.5): nella demo c'è solo quella del Digital Link. */
+  protected manualSoon(): void {
+    this.toasts.show(TUTORIAL_ACCESS.manualSoon, 'info');
   }
 
   /** CTA della welcome box (2.4). */

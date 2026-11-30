@@ -1,4 +1,4 @@
-<!-- Pulsanti Video tutorial (2.4) e Guida: restano visibili a destra durante lo scroll. -->
+<!-- 2.5 Video tutorial e Guida affiancati: restano visibili a destra, anche durante lo scroll. -->
 <div class="guide-dock">
   <button type="button" class="guide-btn video-btn" aria-haspopup="dialog" (click)="openVideo()">
     <span class="play"><app-icon name="play" [size]="11" [stroke]="1" /></span>
@@ -6,7 +6,7 @@
   </button>
   <button type="button" class="guide-btn" aria-haspopup="dialog" [attr.aria-expanded]="helpOpen()" (click)="helpOpen.set(true)">
     <app-icon name="book" [size]="18" [stroke]="1.9" />
-    Guida
+    {{ ta.guideLink }}
   </button>
 </div>
 
@@ -821,6 +821,29 @@
 @if (helpOpen()) {
   <app-help-panel title="Guida e assistenza" (closed)="helpOpen.set(false)">
     <div class="help">
+      <!-- 2.5 Tutte le guide per sezione (la suddivisione è da definire: MANUALS in config.ts). -->
+      <section aria-labelledby="help-manuals">
+        <h3 id="help-manuals">{{ ta.manualsTitle }}</h3>
+        <p>{{ ta.manualsText }}</p>
+        <ul class="help-links">
+          @for (id of manualIds; track id) {
+            <li>
+              <app-icon name="book" [size]="20" [stroke]="1.8" />
+              <span>
+                @if (manuals[id].href; as href) {
+                  <a class="res-link" [href]="href" [attr.download]="manuals[id].download ?? null">
+                    {{ manuals[id].title }}<span class="visually-hidden"> (PDF)</span>
+                  </a>
+                } @else {
+                  <button type="button" class="res-link" (click)="manualSoon()">{{ manuals[id].title }}</button>
+                }
+                {{ manuals[id].text }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+
       <section aria-labelledby="help-dl">
         <h3 id="help-dl">GS1 Digital Link <span class="new-tag">Nuovo</span></h3>
         <p>Un solo QR code in etichetta porta a tutti i contenuti del prodotto: pagina prodotto, allergeni, sostenibilità, in ogni lingua.</p>

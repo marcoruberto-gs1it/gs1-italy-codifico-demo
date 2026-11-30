@@ -248,16 +248,68 @@ export const WELCOME = {
   ] as WelcomeStep[],
 } as const;
 
-/* ---- 2.4 Tutorial sempre raggiungibile ------------------------------------------------------ */
+/* ---- 2.5 Tutorial e manuali ---------------------------------------------------------------- */
 
 /**
- * Il banner si chiude con "Ho capito" e la scelta resta salvata per utente. Il tutorial non si
- * perde: resta nel pannello Guida e in un link fisso "Video tutorial" in home, accanto a Guida.
+ * Le CTA "Video tutorial" e "Guida" stanno affiancate in alto a destra nella home e restano sempre
+ * visibili: durante lo scroll, al primo accesso e dopo la chiusura dei banner ("Ho capito", scelta
+ * salvata per utente). Il pannello Guida elenca tutte le guide per sezione.
  */
 export const TUTORIAL_ACCESS = {
   homeLink: 'Video tutorial',
+  guideLink: 'Guida',
   dismissedToast: 'Annuncio chiuso. Il video tutorial resta in alto, accanto a Guida, e nel pannello Guida.',
+  manualsTitle: 'Manuali per sezione',
+  manualsText: 'Una guida breve per ogni sezione di Codifico: apri solo quella che ti serve.',
+  /** Nel prototipo esiste solo la guida al GS1 Digital Link: le altre rispondono con questo avviso. */
+  manualSoon: 'Guida in preparazione: nella demo c’è solo il manuale GS1 Digital Link.',
 } as const;
+
+export type ManualId = 'fixed' | 'variable' | 'cases' | 'brands' | 'gln' | 'digitalLink';
+
+export interface Manual {
+  title: string;
+  /** Cosa spiega, in una riga (nel pannello Guida). */
+  text: string;
+  /** Indirizzo della guida; assente finché la guida non c'è. */
+  href?: string;
+  /** Nome del file scaricato (guide in PDF). */
+  download?: string;
+}
+
+/**
+ * Il manuale utente diventa una serie di guide brevi, una per sezione, al posto del PDF unico.
+ * La suddivisione esatta è ancora da definire: questo è l'elenco di partenza. Il pannello Guida
+ * le elenca tutte e l'intestazione di ogni sezione ha il link alla sua (2.6).
+ */
+export const MANUALS: Record<ManualId, Manual> = {
+  fixed: {
+    title: 'Manuale prodotti a peso fisso',
+    text: 'Creare un prodotto, completare la scheda, finalizzare e stampare il codice a barre.',
+  },
+  variable: {
+    title: 'Manuale prodotti a peso variabile',
+    text: 'Richiedere i codici per i prodotti venduti a peso, come salumi e formaggi al banco.',
+  },
+  cases: {
+    title: 'Manuale imballi',
+    text: 'Codificare cartoni, fardelli e pallet che contengono i tuoi prodotti.',
+  },
+  brands: {
+    title: 'Manuale marche',
+    text: 'Registrare le tue marche e collegarle ai prodotti.',
+  },
+  gln: {
+    title: 'Manuale GLN',
+    text: 'Cosa sono i GLN, come crearli e come pubblicarli sul registro GS1.',
+  },
+  digitalLink: {
+    title: 'Manuale GS1 Digital Link',
+    text: 'Collegare i contenuti al QR code: link, lingue e destinazione principale.',
+    href: 'guida/guida-gs1-digital-link.pdf',
+    download: 'Guida GS1 Digital Link - Codifico+.pdf',
+  },
+};
 
 /* ---- 3.1 Link type al primo link ------------------------------------------------------------ */
 
