@@ -247,13 +247,14 @@ export const FIRST_LINK = {
   note: 'È il primo link di questo prodotto: la tipologia è già impostata su «Pagina informativa di prodotto» e il link sarà la destinazione principale del QR code. Puoi cambiarla.',
 } as const;
 
-/* ---- 2.2 Warning sulla completezza delle schede --------------------------------------------- */
+/* ---- 2.3 Completezza delle schede (semaforo) ------------------------------------------------ */
 
 export type CompletenessLevel = 'low' | 'mid' | 'high';
 
 /**
- * Soglie della completezza: sotto `low` la barra è arancio, da `low` a sotto `high` gialla, da
- * `high` in su blu. La percentuale è sempre scritta accanto alla barra e sotto soglia c'è
+ * Barre arancio, gialle e blu in base alla copertura del dato. Deciso il semaforo; le soglie sono
+ * ancora da definire: i valori qui sotto sono quelli iniziali proposti (sotto 50% arancio, 50-89%
+ * giallo, da 90% blu). La percentuale è sempre scritta accanto alla barra e sotto soglia c'è
  * un'icona di avviso: il colore non è mai l'unica informazione.
  */
 export const COMPLETENESS = {
@@ -264,7 +265,7 @@ export const COMPLETENESS = {
     mid: { label: 'Da migliorare', color: '#f2b200' },
     high: { label: 'Completo', color: '#2e5eaa' },
   } as Record<CompletenessLevel, { label: string; color: string }>,
-  /** Azione sulle barre arancio: porta ai prodotti a cui manca quel dato. */
+  /** Azione sulle barre arancio: porta ai prodotti a cui manca quel dato (es. "Aggiungi immagini"). */
   actions: {
     brand: 'Aggiungi la marca',
     description: 'Completa le descrizioni',
