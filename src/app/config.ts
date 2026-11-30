@@ -204,6 +204,19 @@ export const TUTORIAL_ACCESS = {
   dismissedToast: 'Annuncio chiuso. Il video tutorial resta in alto, accanto a Guida, e nel pannello Guida.',
 } as const;
 
+/* ---- 3.1 Link type al primo link ------------------------------------------------------------ */
+
+/**
+ * Al primo link di un GTIN la tipologia è già impostata (si può cambiare) e quel link diventa la
+ * destinazione principale del QR code. Dal secondo link la scelta è obbligatoria, con una
+ * descrizione breve per ogni opzione. Così si parte sempre da un link predefinito.
+ */
+export const FIRST_LINK = {
+  /** Id della tipologia nel vocabolario GS1 (gs1:pip, Pagina informativa di prodotto). */
+  linkType: 'pip',
+  note: 'È il primo link di questo prodotto: la tipologia è già impostata su «Pagina informativa di prodotto» e il link sarà la destinazione principale del QR code. Puoi cambiarla.',
+} as const;
+
 /* ---- 2.2 Warning sulla completezza delle schede --------------------------------------------- */
 
 export type CompletenessLevel = 'low' | 'mid' | 'high';

@@ -106,6 +106,25 @@ form {
   margin-top: 22px;
 }
 
+/* 3.1 Primo link: tipologia preimpostata, si può cambiare. */
+.first-link-note {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  background: var(--url-box);
+  border-left: 3px solid var(--gs1-blue);
+  color: var(--text-strong);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.first-link-note app-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gs1-blue);
+}
+
 .actions {
   display: flex;
   justify-content: center;

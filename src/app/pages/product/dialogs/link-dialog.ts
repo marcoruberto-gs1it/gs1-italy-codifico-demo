@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { FIRST_LINK } from '../../../config';
 import { DigitalLinkEntry } from '../../../core/demo-data';
 import { DemoStore } from '../../../core/demo-store';
 import { checkDestinationUrl } from '../../../core/resolver';
@@ -83,6 +84,12 @@ import { Modal } from '../../../ui/modal';
         >
           <app-info slot="label-info" term="linkType" align="start" />
         </app-link-type-combobox>
+        @if (firstLink()) {
+          <p class="first-link-note">
+            <app-icon name="info" [size]="16" [stroke]="2" />
+            <span>{{ firstLinkNote }}</span>
+          </p>
+        }
 
         <label class="field-label" for="dl-lang">Lingua:</label>
         <div class="select big">
@@ -136,6 +143,9 @@ export class LinkDialog {
   protected readonly langGroups = LANGUAGE_GROUPS;
   protected readonly typeLabel = linkTypeLabel;
   protected readonly langLabel = languageLabel;
+  protected readonly firstLinkNote = FIRST_LINK.note;
+  /** Primo link del GTIN (3.1): tipologia preimpostata, e sarà la destinazione principale. */
+  protected firstLink = signal(false);
 
   protected url = signal('');
   /** Id della tipologia (es. "pip"); vuoto finché l'utente non sceglie. */
@@ -171,6 +181,14 @@ export class LinkDialog {
       this.url.set(l.url);
       this.linkType.set(l.linkType);
       this.lang.set(l.lang);
+      return;
+    }
+    // Nessun link dell'azienda su questo GTIN, nemmeno disattivato: si parte dalla pagina prodotto,
+    // a meno che un servizio (es. Brindo) non la occupi già nella stessa lingua.
+    const preset = { linkType: FIRST_LINK.linkType, lang: this.lang() };
+    if (this.store.links().length === 0 && !this.store.duplicateOf(preset)) {
+      this.linkType.set(FIRST_LINK.linkType);
+      this.firstLink.set(true);
     }
   }
 
