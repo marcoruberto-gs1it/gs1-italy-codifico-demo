@@ -193,7 +193,7 @@
           <p class="side-text">
             @switch (g.status) {
               @case ('Attivo') {
-                In uso. Se il luogo chiude o non lo usi più, disattivalo: il codice resta tuo e lo storico non si perde.
+                In uso. Se il luogo chiude o non lo usi più, disattivalo: {{ mc.keepHistory }}.
               }
               @case ('Non attivo') {
                 Non più in uso. Puoi riattivarlo se torna a servire.

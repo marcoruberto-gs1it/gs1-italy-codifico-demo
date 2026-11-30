@@ -8,6 +8,18 @@ import type { AttributeId } from './core/dashboard-data';
  * tutte da qui. Ogni blocco indica il punto delle soluzioni a cui si riferisce.
  */
 
+/* ---- 2.5 Microcopy -------------------------------------------------------------------------- */
+
+/**
+ * Parole usate in tutta l'interfaccia. "Registrati" al posto di "censiti"; "così lo storico non si
+ * perde" al posto di "il codice resta tuo" quando si disattiva un codice.
+ */
+export const MICROCOPY = {
+  registered: 'registrati',
+  registeredOne: 'registrato',
+  keepHistory: 'così lo storico non si perde',
+} as const;
+
 /* ---- 1.1 Nome della voce di menu ------------------------------------------------------------ */
 
 /**
@@ -120,7 +132,7 @@ export const DASHBOARD_LAYOUT = {
   /** Titoli dei riquadri, usati anche nei comandi di Personalizza. */
   titles: {
     requests: 'Richieste in corso',
-    recent: 'Ultimi codici censiti',
+    recent: `Ultimi codici ${MICROCOPY.registered}`,
     dlDetail: 'GS1 Digital Link nel dettaglio',
     quality: 'Completezza delle schede prodotto',
   } as Record<BoxId, string>,

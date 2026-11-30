@@ -179,7 +179,7 @@ export class DashboardModel {
   /** Quanti dati sono sotto la soglia bassa (barre arancio). */
   readonly attributesLow = computed(() => this.attributes().filter((a) => a.level === 'low').length);
 
-  /* ---- Ultimi codici censiti ---- */
+  /* ---- Ultimi codici registrati ---- */
 
   readonly recentProducts = computed(() =>
     [...this.catalog()].sort((a, b) => b.modified.localeCompare(a.modified)).slice(0, 5),

@@ -3,7 +3,16 @@ import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BoxId, COMPLETENESS, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION, TUTORIAL_ACCESS, WELCOME } from '../../config';
+import {
+  BoxId,
+  COMPLETENESS,
+  DASHBOARD_LAYOUT,
+  GLN_DASHBOARD,
+  GLN_SECTION,
+  MICROCOPY,
+  TUTORIAL_ACCESS,
+  WELCOME,
+} from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -29,7 +38,7 @@ const DEMO_ONLY = 'Nella demo sono consultabili i prodotti con l’etichetta “
  * Dashboard di Codifico+ ("Benvenuto in Codifico"). Risponde a due domande, in quest'ordine:
  * "a che punto sono?" (riga di stato: Prodotti, Digital Link, GLN) e "cosa faccio adesso?"
  * (un'azione per blocco). Dall'alto: intestazione con la Guida, un annuncio alla volta, la riga
- * di stato, gli ultimi codici censiti; a lato l'azienda, l'accesso rapido e le risorse.
+ * di stato, gli ultimi codici registrati; a lato l'azienda, l'accesso rapido e le risorse.
  * I numeri vengono da DashboardModel; lo stato dei dati dal pannello demo (o da ?scenario=a|b|c).
  */
 @Component({
@@ -69,6 +78,7 @@ export class DashboardPage {
   protected readonly cq = COMPLETENESS;
   protected readonly w = WELCOME;
   protected readonly ta = TUTORIAL_ACCESS;
+  protected readonly mc = MICROCOPY;
   /** Legenda delle soglie, ricavata da config.ts: cambia da sola se cambiano le soglie. */
   protected readonly qLegend = [
     { level: 'low', text: `${COMPLETENESS.levels.low.label}: sotto il ${COMPLETENESS.low * 100}%` },
@@ -270,7 +280,7 @@ export class DashboardPage {
     return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   }
 
-  /* ---- Ultimi codici censiti ---- */
+  /* ---- Ultimi codici registrati ---- */
 
   protected onTabKey(event: KeyboardEvent): void {
     const next = this.nextTab(event, this.tabs().map((t) => t.id), this.currentTab());

@@ -211,7 +211,7 @@
         <h3 id="stat-products" class="stat-title">Prodotti a peso fisso <app-info term="gtin" align="start" /></h3>
         <p class="stat-main">
           <span class="stat-num">{{ num(m.products().total) }}</span>
-          <span class="stat-of">censiti, su {{ num(m.products().capacity) }} codici disponibili</span>
+          <span class="stat-of">{{ mc.registered }}, su {{ num(m.products().capacity) }} codici disponibili</span>
         </p>
         <div class="stat-viz">
           <app-segmented-bar label="Prodotti a peso fisso per stato" [parts]="productParts()" />
@@ -540,7 +540,7 @@
                 </tbody>
               </table></div>
             } @else {
-              <p class="empty">Nessun prodotto a peso fisso censito.</p>
+              <p class="empty">Nessun prodotto a peso fisso {{ mc.registeredOne }}.</p>
             }
             <div class="block-actions">
               <a routerLink="/prodotti">Vedi tutti i prodotti a peso fisso <app-icon name="arrow-right" [size]="14" [stroke]="2" /></a>
@@ -548,7 +548,7 @@
           }
           @case ('variable') {
             <p class="empty">
-              Nessun prodotto a peso variabile censito. Servono per i prodotti venduti a peso, come salumi e formaggi al banco.
+              Nessun prodotto a peso variabile {{ mc.registeredOne }}. Servono per i prodotti venduti a peso, come salumi e formaggi al banco.
             </p>
             <div class="block-actions">
               <button type="button" class="btn btn-primary" (click)="notInDemo()">Nuovo prodotto a peso variabile</button>

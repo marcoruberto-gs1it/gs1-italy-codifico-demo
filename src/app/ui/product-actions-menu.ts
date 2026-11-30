@@ -7,7 +7,7 @@ import { Toasts } from './toast';
 /**
  * Menu a tendina (⌄) di un prodotto, come in Codifico+: Genera barcode, Crea variante,
  * Crea imballo. In più la novità: "Gestisci GS1 Digital Link".
- * Usato nell'elenco prodotti e negli ultimi codici censiti della home.
+ * Usato nell'elenco prodotti e negli ultimi codici registrati della home.
  */
 @Component({
   selector: 'app-product-actions-menu',

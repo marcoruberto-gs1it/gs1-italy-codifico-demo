@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GLN_SECTION } from '../../config';
+import { GLN_SECTION, MICROCOPY } from '../../config';
 import { GLN_AI, GLN_PREFIX, GLN_TYPE_INFO, GlnRecord } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { Icon } from '../../ui/icon';
@@ -27,6 +27,7 @@ export class PlacePage {
   protected store = inject(GlnStore);
   private toasts = inject(Toasts);
   protected readonly c = GLN_SECTION;
+  protected readonly mc = MICROCOPY;
   protected readonly info = GLN_TYPE_INFO;
   protected readonly ai = GLN_AI;
 
@@ -57,7 +58,7 @@ export class PlacePage {
   protected toggleActive(g: GlnRecord): void {
     const active = g.status !== 'Attivo';
     this.store.setActive(g.gln, active);
-    this.toasts.show(active ? `${g.name} è di nuovo attivo` : `${g.name} disattivato: il codice resta tuo`, active ? 'success' : 'info');
+    this.toasts.show(active ? `${g.name} è di nuovo attivo` : `${g.name} disattivato: ${MICROCOPY.keepHistory}`, active ? 'success' : 'info');
   }
 
   protected date(iso: string): string {
