@@ -1,4 +1,41 @@
-<div class="company-bar">Azienda attiva: <strong>GS1 Italy</strong></div>
+<!-- Azienda attiva (2.4): con più aziende collegate si cambia da qui. -->
+<div class="company-bar">
+  <span>{{ ac.barLabel }} <strong>{{ controls.activeCompany() }}</strong></span>
+  @if (controls.companies().length > 1) {
+    <div class="company-switch">
+      <button
+        type="button"
+        class="company-btn"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="openMenu() === 'company'"
+        (click)="toggle('company', $event)"
+      >
+        {{ ac.switchLabel }} <app-icon name="chevron-down" [size]="14" [stroke]="2.2" />
+      </button>
+      @if (openMenu() === 'company') {
+        <ul class="menu company-menu" role="menu" [attr.aria-label]="ac.menuLabel">
+          @for (c of controls.companies(); track c) {
+            <li>
+              <button
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="c === controls.activeCompany()"
+                (click)="switchCompany(c)"
+              >
+                <span class="check-slot">
+                  @if (c === controls.activeCompany()) {
+                    <app-icon name="check" [size]="15" [stroke]="2.4" />
+                  }
+                </span>
+                {{ c }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>
 
 <div class="brand-bar">
   <a class="brand" routerLink="/dashboard" aria-label="Codifico+, vai alla dashboard">

@@ -13,11 +13,14 @@ interface Group {
   id: string;
   legend: string;
   choices: Choice[];
+  /** Nota sotto le scelte, per spiegare cosa cambia. */
+  hint?: string;
 }
 
 /**
  * Pannello demo, solo nel prototipo: cambia lo stato dei dati per mostrare i casi discussi con i
- * colleghi (primo accesso o utente attivo, uno o molti GLN, completezza bassa o alta, visite).
+ * colleghi (primo accesso o utente attivo, uno o molti GLN, completezza bassa o alta, una o più
+ * aziende collegate, visite).
  * Un pulsante in basso a sinistra apre il pannello; Esc o un clic fuori lo chiudono.
  */
 @Component({
@@ -136,6 +139,12 @@ interface Group {
       outline: 2px solid var(--gs1-orange);
       outline-offset: 2px;
     }
+    .hint {
+      margin: 6px 0 0;
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.4;
+    }
     .foot {
       padding: 10px 16px 14px;
     }
@@ -178,6 +187,9 @@ interface Group {
                 </label>
               }
             </div>
+            @if (g.hint) {
+              <p class="hint">{{ g.hint }}</p>
+            }
           </fieldset>
         }
         <div class="foot">
@@ -222,6 +234,15 @@ export class DemoPanel {
         { value: 'bassa', label: 'Bassa' },
         { value: 'alta', label: 'Alta' },
       ],
+    },
+    {
+      id: 'companies',
+      legend: 'Aziende collegate',
+      choices: [
+        { value: 'una', label: 'Una' },
+        { value: 'piu', label: 'Più aziende' },
+      ],
+      hint: 'Con più aziende compare «Cambia azienda» nella barra in alto. Nel prototipo cambia il nome dell’azienda attiva, i dati restano quelli di esempio.',
     },
     {
       id: 'visits',

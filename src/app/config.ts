@@ -182,6 +182,19 @@ export const DASHBOARD_LAYOUT = {
   demoUser: 'mario.rossi',
 } as const;
 
+/* ---- 2.4 Azienda attiva --------------------------------------------------------------------- */
+
+/**
+ * Chi gestisce più aziende sceglie quella attiva dalla barra in alto; il nome compare anche nel
+ * titolo della home. Con una sola azienda collegata il comando "Cambia azienda" non c'è.
+ */
+export const ACTIVE_COMPANY = {
+  barLabel: 'Azienda attiva:',
+  switchLabel: 'Cambia azienda',
+  menuLabel: 'Aziende collegate al tuo utente',
+  switchedToast: (name: string): string => `Ora lavori su ${name}`,
+} as const;
+
 /* ---- 2.4 Benvenuto e primo accesso (welcome box) ------------------------------------------- */
 
 /** Cosa fa una CTA della welcome box. */

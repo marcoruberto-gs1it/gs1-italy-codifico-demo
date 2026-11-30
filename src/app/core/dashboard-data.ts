@@ -15,6 +15,12 @@ import { GlnType } from './gln-data';
  * Solo prefissi GS1 Italy e descrizioni di fantasia: nessun dato di aziende associate.
  */
 
+/**
+ * Aziende collegate all'utente della demo (nomi di fantasia). I dati di esempio sono della prima:
+ * scegliendo un'altra azienda attiva cambia il nome, non i dati.
+ */
+export const DEMO_COMPANIES = ['GS1 Italy', 'Caseificio Esempio Srl', 'Pastificio Demo Spa'] as const;
+
 /** Lo stato della demo scelto dal pannello. */
 export interface DemoState {
   /** Primo accesso: nessun GTIN registrato. Utente attivo: catalogo, richieste e Digital Link. */
@@ -23,11 +29,21 @@ export interface DemoState {
   completeness: 'bassa' | 'alta';
   /** Visite ai contenuti: con i dati degli ultimi 30 giorni oppure "dati in arrivo". */
   visits: 'dati' | 'in-arrivo';
+  /** Aziende collegate all'utente: una sola, oppure più aziende fra cui scegliere quella attiva. */
+  companies: 'una' | 'piu';
+  /** Azienda attiva, fra quelle collegate (si cambia da "Cambia azienda" nella barra in alto). */
+  company: string;
 }
 
 export type GlnAmount = 'uno' | 'molti';
 
-export const DEFAULT_STATE: DemoState = { access: 'attivo', completeness: 'bassa', visits: 'dati' };
+export const DEFAULT_STATE: DemoState = {
+  access: 'attivo',
+  completeness: 'bassa',
+  visits: 'dati',
+  companies: 'una',
+  company: DEMO_COMPANIES[0],
+};
 
 /**
  * I vecchi indirizzi #/dashboard?scenario=a|b|c, usati nei documenti del 25/11/2026:

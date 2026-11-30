@@ -1,12 +1,12 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { DEFAULT_STATE, DemoState, GlnAmount, legacyScenario } from './dashboard-data';
+import { DEFAULT_STATE, DEMO_COMPANIES, DemoState, GlnAmount, legacyScenario } from './dashboard-data';
 import { GlnStore } from './gln-store';
 
 const STORAGE_KEY = 'codifico-demo:pannello';
 
 /**
  * Lo stato scelto dal pannello demo: primo accesso o utente attivo, completezza bassa o alta,
- * visite con dati o in arrivo. Il numero di GLN non è un'impostazione a parte: viene da GlnStore,
+ * visite con dati o in arrivo, una o più aziende collegate (e quella attiva). Il numero di GLN non è un'impostazione a parte: viene da GlnStore,
  * così pannello, dashboard e pagina dei GLN dicono sempre la stessa cosa.
  * Salvato in sessionStorage, come il resto della demo.
  */
@@ -15,6 +15,17 @@ export class DemoControls {
   private glns = inject(GlnStore);
 
   readonly state = signal<DemoState>(load());
+
+  /** Aziende collegate all'utente. */
+  readonly companies = computed<string[]>(() =>
+    this.state().companies === 'piu' ? [...DEMO_COMPANIES] : [DEMO_COMPANIES[0]],
+  );
+
+  /** Azienda attiva: con una sola azienda collegata è sempre quella. */
+  readonly activeCompany = computed(() => {
+    const list = this.companies();
+    return list.includes(this.state().company) ? this.state().company : list[0];
+  });
 
   /** "uno" se l'azienda ha solo il GLN di base (le bozze contano: sono GLN creati). */
   readonly glnAmount = computed<GlnAmount>(() => (this.glns.all().some((g) => g.type !== 'Azienda') ? 'molti' : 'uno'));
@@ -27,6 +38,10 @@ export class DemoControls {
     this.state.update((s) => ({ ...s, [key]: value }));
   }
 
+  setCompany(name: string): void {
+    this.set('company', name);
+  }
+
   setGlnAmount(amount: GlnAmount): void {
     if (amount !== this.glnAmount()) this.glns.seed(amount);
   }
@@ -36,7 +51,7 @@ export class DemoControls {
     const legacy = legacyScenario(value);
     if (!legacy) return;
     const { gln, ...state } = legacy;
-    this.state.set(state);
+    this.state.update((s) => ({ ...state, companies: s.companies, company: s.company }));
     this.setGlnAmount(gln);
   }
 

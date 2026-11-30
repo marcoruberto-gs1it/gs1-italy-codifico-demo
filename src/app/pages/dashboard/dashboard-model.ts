@@ -41,7 +41,8 @@ export class DashboardModel {
 
   /** I dati della dashboard nello stato scelto dal pannello demo. */
   readonly scenario = computed(() => buildScenario(this.controls.state()));
-  readonly company = computed(() => this.scenario().company);
+  /** L'azienda attiva (2.4): il nome nel titolo e in La tua azienda. */
+  readonly company = computed(() => this.controls.activeCompany());
 
   /** Catalogo con lo stato DL: per i prodotti demo dallo store, per gli altri dai mock. */
   readonly catalog = computed<CatalogRow[]>(() =>

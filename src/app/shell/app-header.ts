@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { GLN_SECTION } from '../config';
+import { ACTIVE_COMPANY, GLN_SECTION } from '../config';
+import { DemoControls } from '../core/demo-controls';
 import { DemoStore } from '../core/demo-store';
 import { DashboardLayout } from '../pages/dashboard/dashboard-layout';
 import { DismissedBanners } from '../pages/dashboard/dismissed-banners';
@@ -56,6 +57,8 @@ function insertGln(entries: NavEntry[]): NavEntry[] {
 })
 export class AppHeader {
   protected store = inject(DemoStore);
+  protected controls = inject(DemoControls);
+  protected readonly ac = ACTIVE_COMPANY;
   private glns = inject(GlnStore);
   private banners = inject(DismissedBanners);
   private layout = inject(DashboardLayout);
@@ -108,6 +111,13 @@ export class AppHeader {
 
   protected notInDemo(): void {
     this.toasts.show('Sezione non inclusa nella demo', 'info');
+  }
+
+  protected switchCompany(name: string): void {
+    this.openMenu.set(null);
+    if (name === this.controls.activeCompany()) return;
+    this.controls.setCompany(name);
+    this.toasts.show(ACTIVE_COMPANY.switchedToast(name));
   }
 
   protected loadSample(): void {
