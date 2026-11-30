@@ -754,13 +754,9 @@ h1 {
   text-decoration: none;
 }
 
-.le-others.create {
-  justify-content: flex-start;
-}
-
-.le-others strong {
-  color: var(--gs1-blue);
-  font-weight: 700;
+/* Solo il GLN di base: nessuna voce sotto, il riquadro chiude da solo. */
+.le.solo {
+  margin-bottom: 14px;
 }
 
 .le-others:hover {

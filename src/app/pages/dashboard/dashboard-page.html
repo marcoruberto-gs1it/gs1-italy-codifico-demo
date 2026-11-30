@@ -785,7 +785,7 @@
       <h2 id="company-title" class="side-title">La tua azienda</h2>
       <p class="company-name">{{ m.company() }}</p>
       @if (m.legalEntity(); as le) {
-        <div class="le">
+        <div class="le" [class.solo]="!m.otherGlns()">
           <p class="le-label">
             {{ glnDash.baseLabel }}
             <app-info term="gln" align="end" />
@@ -800,16 +800,11 @@
           <p class="le-def">{{ glnDash.baseDefinition }}</p>
           <p class="le-note">{{ glnDash.baseNote }}</p>
         </div>
-        <!-- Altri GLN: solo il numero e il link all'elenco, anche per chi ne ha centinaia (1.3). -->
+        <!-- 1.2 Altri GLN: solo se l'azienda ne ha; porta all'elenco, da cui se ne aggiungono di nuovi. -->
         @if (m.otherGlns(); as n) {
           <a class="le-others" routerLink="/gln">
-            <span>{{ glnDash.othersLabel }}: <strong>{{ num(n) }}</strong></span>
+            <span>{{ glnDash.othersText(n) }}</span>
             <app-icon name="arrow-right" [size]="14" [stroke]="2" />
-          </a>
-        } @else {
-          <a class="le-others create" routerLink="/gln/nuovo">
-            <app-icon name="plus" [size]="14" [stroke]="2.2" />
-            <span>{{ glnDash.createLink }}</span>
           </a>
         }
       }

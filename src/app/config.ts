@@ -1,4 +1,5 @@
 import type { AttributeId } from './core/dashboard-data';
+import { formatNumber } from './core/format';
 
 /**
  * Configurazione di Codifico+: etichette, microcopy, tooltip e soglie in un solo file.
@@ -107,20 +108,20 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   },
 };
 
-/* ---- 1.3 GLN in dashboard ------------------------------------------------------------------- */
+/* ---- 1.2 GLN in dashboard ------------------------------------------------------------------- */
 
 /**
- * Nessuna sezione nuova: il riquadro "La tua azienda" mostra il GLN di base e, se ce ne sono, il
- * numero degli altri GLN con il link all'elenco. Va bene anche per chi ha centinaia di GLN.
+ * Nessuna sezione nuova: il riquadro "La tua azienda" mostra il GLN di base e sotto, solo se
+ * l'azienda ne ha, la voce "Altri N GLN creati" che porta all'elenco completo, da cui se ne
+ * aggiungono di nuovi. Va bene anche per chi ha centinaia di GLN.
  */
 export const GLN_DASHBOARD = {
   baseLabel: 'GLN di base',
+  /** Definizione rivista nella call del 30/11/2026. */
   baseDefinition: 'Il GLN che identifica la tua azienda come soggetto giuridico.',
   baseNote: 'Assegnato da GS1 Italy, non modificabile.',
-  /** "Altri GLN: N", con il link all'elenco. */
-  othersLabel: 'Altri GLN',
-  /** Solo il GLN di base: invito a crearne uno per una sede o un luogo. */
-  createLink: 'Crea un GLN per una sede o un luogo',
+  /** Voce sotto il GLN di base (bozze escluse, come nel resto della dashboard). */
+  othersText: (n: number): string => (n === 1 ? 'Un altro GLN creato' : `Altri ${formatNumber(n)} GLN creati`),
   /** La tab GLN in "Ultimi codici" compare da questo numero di GLN in su (il GLN di base conta). */
   recentTabFrom: 2,
 } as const;
