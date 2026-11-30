@@ -153,7 +153,12 @@ export type BoxId = 'requests' | 'recent' | 'dlDetail' | 'quality';
 export const DASHBOARD_LAYOUT = {
   /** Futuro: tasto "Personalizza" e layout salvato per utente. Spento in questo ticket. */
   customizable: false,
-  defaultOrder: ['requests', 'recent', 'dlDetail', 'quality'] as BoxId[],
+  /**
+   * 2.2 Ordine dei blocchi: la completezza delle schede sale subito sotto le schede di sintesi;
+   * richieste in corso e ultimi codici registrati scendono in fondo (gli ultimi codici si trovano
+   * anche nel riepilogo).
+   */
+  defaultOrder: ['quality', 'dlDetail', 'requests', 'recent'] as BoxId[],
   /** Titoli dei riquadri, usati anche nei comandi di Personalizza. */
   titles: {
     requests: 'Richieste in corso',
