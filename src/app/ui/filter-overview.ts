@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TermId } from '../config';
 import { formatNumber } from '../core/format';
+import { InfoTip } from './info-tip';
 import { Icon, IconName } from './icon';
 
 export interface OverviewItem {
@@ -15,6 +17,8 @@ export interface OverviewGroup {
   id: string;
   label: string;
   isNew?: boolean;
+  /** Tooltip "i" accanto al nome del gruppo, dal glossario di config.ts (es. la fonte dei dati). */
+  info?: TermId;
   items: OverviewItem[];
   /**
    * Segmenti della barra, se diversi dai filtri (es. i tipi di GLN raggruppati per AI).
@@ -36,7 +40,7 @@ export interface OverviewToggle {
  */
 @Component({
   selector: 'app-filter-overview',
-  imports: [Icon],
+  imports: [Icon, InfoTip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -139,6 +143,11 @@ export interface OverviewToggle {
       padding: 0;
       list-style: none;
     }
+    .group-head {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
     button.chip {
       display: inline-flex;
       align-items: center;
@@ -221,12 +230,17 @@ export interface OverviewToggle {
     <div class="groups" [style.--cols]="groups().length">
       @for (g of groups(); track g.id) {
         <div class="group" role="group" [attr.aria-labelledby]="'ov-' + g.id">
-          <h3 [id]="'ov-' + g.id">
-            {{ g.label }}
-            @if (g.isNew) {
-              <span class="new-tag">Nuovo</span>
+          <div class="group-head">
+            <h3 [id]="'ov-' + g.id">
+              {{ g.label }}
+              @if (g.isNew) {
+                <span class="new-tag">Nuovo</span>
+              }
+            </h3>
+            @if (g.info) {
+              <app-info [term]="g.info" align="end" />
             }
-          </h3>
+          </div>
           <div class="bar" aria-hidden="true">
             @for (s of segments(g); track s.label) {
               <span class="seg" [style.flex-grow]="s.count" [style.background]="s.color" [class.dim]="s.dim"></span>

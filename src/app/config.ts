@@ -54,6 +54,8 @@ export interface GlossaryEntry {
   question: string;
   /** La spiegazione: una o due frasi, in linguaggio semplice. */
   text: string;
+  /** Facoltativo: un elenco breve sotto il testo, quando ci sono più casi da distinguere. */
+  lines?: string[];
 }
 
 /**
@@ -81,10 +83,16 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
     question: 'Cos’è la tipologia di link?',
     text: 'Dice cosa trova chi apre il link, per esempio la pagina del prodotto o gli allergeni. Le tipologie sono quelle dello standard GS1.',
   },
+  // 3.2: come Codifico riceve i dati dal GDSN e quale fonte prevale. Nessuna modifica funzionale.
   dataSource: {
     term: 'Fonte dei dati',
     question: 'Da dove arrivano i dati dei prodotti?',
-    text: 'Locale: dati inseriti in Codifico. GDSN e Immagino: dati arrivati dai servizi GS1.',
+    text: 'Da dove arrivano i dati della scheda prodotto:',
+    lines: [
+      'Locale: inseriti in Codifico.',
+      'GDSN: prodotti pubblicati al Target Market Italia o al GLN di Codifico. Codifico registra solo i GTIN che mancano.',
+      'Immagino: se un dato arriva anche dal GDSN, vale quello di Immagino, anche negli aggiornamenti.',
+    ],
   },
   visits: {
     term: 'Visite ai contenuti',

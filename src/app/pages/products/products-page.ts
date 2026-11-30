@@ -216,6 +216,7 @@ export class ProductsPage {
       {
         id: 'source',
         label: 'Fonte dei dati',
+        info: 'dataSource',
         items: [item('source', 'Locale', '#7d8c99'), item('source', 'GDSN', '#d22630'), item('source', 'Immagino', '#f6a623')],
       },
     ];

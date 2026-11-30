@@ -79,6 +79,13 @@ let nextId = 0;
       margin-bottom: 2px;
       font-weight: 700;
     }
+    .tip ul {
+      margin: 4px 0 0;
+      padding-left: 16px;
+    }
+    .tip li + li {
+      margin-top: 3px;
+    }
     .tip::after {
       content: '';
       position: absolute;
@@ -132,6 +139,13 @@ let nextId = 0;
     <span class="tip" role="tooltip" [id]="id" [hidden]="!open()">
       <strong>{{ entry().term }}</strong>
       {{ entry().text }}
+      @if (entry().lines; as lines) {
+        <ul>
+          @for (l of lines; track l) {
+            <li>{{ l }}</li>
+          }
+        </ul>
+      }
     </span>
   `,
 })
