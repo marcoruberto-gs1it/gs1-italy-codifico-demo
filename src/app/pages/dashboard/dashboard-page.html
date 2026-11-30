@@ -491,7 +491,7 @@
             </table></div>
             <div class="block-actions">
               <a routerLink="/sedi-localita">
-                Vedi tutte le sedi e località <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+                Vedi tutti i GLN <app-icon name="arrow-right" [size]="14" [stroke]="2" />
               </a>
             </div>
           }
@@ -609,7 +609,7 @@
         }
       </ul>
       <a class="side-more" routerLink="/sedi-localita">
-        Gestisci sedi e località <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+        Gestisci i GLN <app-icon name="arrow-right" [size]="14" [stroke]="2" />
       </a>
     </section>
 
@@ -620,7 +620,7 @@
         <li><button type="button" (click)="notInDemo()">Gestisci le tue marche <app-icon name="arrow-right" [size]="15" [stroke]="2" /></button></li>
         <li>
           <button type="button" (click)="notInDemo()">
-            Esporta i tuoi dati (prodotti, sedi e località) <app-icon name="arrow-right" [size]="15" [stroke]="2" />
+            Esporta i tuoi dati (prodotti e GLN) <app-icon name="arrow-right" [size]="15" [stroke]="2" />
           </button>
         </li>
         <li>
@@ -674,7 +674,7 @@
       </section>
 
       <section aria-labelledby="help-places">
-        <h3 id="help-places">Sedi e località</h3>
+        <h3 id="help-places">{{ glnSection.pageTitle }}</h3>
         <p>
           Ogni sede, magazzino, punto vendita o ufficio della tua azienda può avere un codice GLN, usato da clienti e
           fornitori per ordini, consegne e fatture.

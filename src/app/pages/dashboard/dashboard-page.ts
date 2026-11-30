@@ -2,6 +2,7 @@ import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { GLN_SECTION } from '../../config';
 import { parseScenario } from '../../core/dashboard-data';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -56,6 +57,7 @@ export class DashboardPage {
 
   protected readonly t = TUTORIAL;
   protected readonly glnInfo = GLN_TYPE_INFO;
+  protected readonly glnSection = GLN_SECTION;
 
   protected helpOpen = signal(false);
   protected tutorialOpen = signal(false);
@@ -73,7 +75,7 @@ export class DashboardPage {
   protected readonly tabs: { id: RecentTab; label: string }[] = [
     { id: 'fixed', label: 'Prodotti a peso fisso' },
     { id: 'variable', label: 'Prodotti a peso variabile' },
-    { id: 'gln', label: 'Sedi e località' },
+    { id: 'gln', label: GLN_SECTION.menuLabel },
   ];
 
   /** Prodotti per stato, per la barra segmentata della card Prodotti. */
@@ -267,7 +269,7 @@ export class DashboardPage {
     return this.plural(n, one, many);
   }
 
-  /** Dalla Guida: apre Sedi e località con l'introduzione "Cosa sono e a cosa servono". */
+  /** Dalla Guida: apre la pagina dei GLN con l'introduzione "Cosa sono e a cosa servono". */
   protected openPlacesIntro(): void {
     this.places.introClosed.set(false);
     this.helpOpen.set(false);

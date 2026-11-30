@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_PREFIX, GLN_TYPE_INFO, GlnRecord } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { Icon } from '../../ui/icon';
@@ -25,6 +26,7 @@ export class PlacePage {
 
   protected store = inject(GlnStore);
   private toasts = inject(Toasts);
+  protected readonly c = GLN_SECTION;
   protected readonly info = GLN_TYPE_INFO;
   protected readonly ai = GLN_AI;
 

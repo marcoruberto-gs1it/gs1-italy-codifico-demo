@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { MAIN_PRODUCT } from './core/demo-data';
+import { GLN_SECTION } from './config';
 import { DemoStore } from './core/demo-store';
 
 /**
@@ -26,22 +27,22 @@ export const routes: Routes = [
   },
   {
     path: 'sedi-localita',
-    title: 'Sedi e località · Codifico+',
+    title: `${GLN_SECTION.pageTitle} · Codifico+`,
     loadComponent: () => import('./pages/places/places-page').then((m) => m.PlacesPage),
   },
   {
     path: 'sedi-localita/nuova',
-    title: 'Nuova sede o località · Codifico+',
+    title: `${GLN_SECTION.createLabel} · Codifico+`,
     loadComponent: () => import('./pages/places/place-form-page').then((m) => m.PlaceFormPage),
   },
   {
     path: 'sedi-localita/:gln',
-    title: 'Sede o località · Codifico+',
+    title: `Scheda GLN · Codifico+`,
     loadComponent: () => import('./pages/places/place-page').then((m) => m.PlacePage),
   },
   {
     path: 'sedi-localita/:gln/modifica',
-    title: 'Modifica sede o località · Codifico+',
+    title: `Modifica GLN · Codifico+`,
     loadComponent: () => import('./pages/places/place-form-page').then((m) => m.PlaceFormPage),
   },
   { path: 'prodotti/:gtin', pathMatch: 'full', redirectTo: 'prodotti/:gtin/base' },

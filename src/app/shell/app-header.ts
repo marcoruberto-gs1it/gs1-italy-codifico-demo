@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { GLN_SECTION } from '../config';
 import { DemoStore } from '../core/demo-store';
 import { GlnStore } from '../core/gln-store';
 import { Gs1Logo } from '../ui/gs1-logo';
@@ -19,13 +20,15 @@ interface MenuItem {
 
 interface NavEntry {
   label: string;
+  /** Riga piccola sotto l'etichetta, in linguaggio semplice (es. "Sedi e località" sotto "GLN"). */
+  subtitle?: string;
   route?: string;
   items?: MenuItem[];
 }
 
 /**
  * Intestazione di Codifico+: barra "Azienda attiva", logo con ricerca e profilo, menu principale.
- * Nella demo funzionano Dashboard, Prodotti e Sedi e località; le altre voci rispondono con un avviso.
+ * Nella demo funzionano Dashboard, Prodotti e GLN; le altre voci rispondono con un avviso.
  */
 @Component({
   selector: 'app-header',
@@ -48,12 +51,13 @@ export class AppHeader {
   protected readonly nav: NavEntry[] = [
     { label: 'Dashboard', route: '/dashboard' },
     { label: 'Prefissi' },
-    // I GLN si chiamano per quello che identificano, come i GTIN sono "Prodotti".
+    // 1.1: la sigla che gli utenti cercano, con il sottotitolo che spiega cosa sono (config.ts).
     {
-      label: 'Sedi e località',
+      label: GLN_SECTION.menuLabel,
+      subtitle: GLN_SECTION.menuSubtitle,
       items: [
-        { label: 'Visualizza sedi e località', route: '/sedi-localita' },
-        { label: 'Nuova sede o località', route: '/sedi-localita/nuova', create: true },
+        { label: GLN_SECTION.listLabel, route: '/sedi-localita' },
+        { label: GLN_SECTION.createLabel, route: '/sedi-localita/nuova', create: true },
       ],
     },
     {

@@ -2,7 +2,7 @@
   <div class="page-head">
     <div class="identity">
       <nav class="crumbs" aria-label="Percorso">
-        <a routerLink="/sedi-localita">Sedi e località</a>
+        <a routerLink="/sedi-localita">{{ c.pageTitle }}</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{{ g.name }}</span>
       </nav>
@@ -235,7 +235,7 @@
           @if (info[g.type].examples.length) {
             <p class="hint">Per esempio: {{ info[g.type].examples.join(', ') }}.</p>
           }
-          <a routerLink="/sedi-localita" class="side-link">Cosa sono sedi e località</a>
+          <a routerLink="/sedi-localita" class="side-link">Cosa sono i GLN</a>
         </section>
       </aside>
     </div>
@@ -244,10 +244,10 @@
   <div class="page-head">
     <div class="identity">
       <h1>GLN non trovato</h1>
-      <p class="subtitle">Il codice {{ gln() }} non è tra le sedi e località della tua azienda.</p>
+      <p class="subtitle">Il codice {{ gln() }} non è tra i GLN della tua azienda.</p>
     </div>
   </div>
   <div class="page-body">
-    <a class="btn btn-primary" routerLink="/sedi-localita">Torna a Sedi e località</a>
+    <a class="btn btn-primary" routerLink="/sedi-localita">Torna ai GLN</a>
   </div>
 }

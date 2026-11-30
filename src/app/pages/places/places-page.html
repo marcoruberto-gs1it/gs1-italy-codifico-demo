@@ -1,6 +1,13 @@
 <div class="page-head">
   <div class="identity">
-    <h1>Sedi e località</h1>
+    <h1>
+      {{ c.pageTitle }}
+      <app-tip tipId="tip-gln-def" [text]="c.definition" class="below">
+        <button type="button" class="info-btn" aria-label="Cos’è un GLN?" aria-describedby="tip-gln-def">
+          <app-icon name="info" [size]="18" [stroke]="2" />
+        </button>
+      </app-tip>
+    </h1>
     <p class="lead">
       I codici GLN che identificano la tua azienda, i suoi luoghi e i suoi reparti.
       @if (store.introClosed()) {
@@ -13,7 +20,7 @@
   <div class="head-actions">
     <button type="button" class="btn btn-outline" (click)="exportCsv()">Esporta</button>
     <a class="btn btn-primary" routerLink="/sedi-localita/nuova">
-      <app-icon name="plus" [size]="15" [stroke]="2.2" /> Nuova sede o località
+      <app-icon name="plus" [size]="15" [stroke]="2.2" /> {{ c.createLabel }}
     </a>
   </div>
 </div>
@@ -24,7 +31,7 @@
     <button type="button" class="intro-close" (click)="store.introClosed.set(true)">
       Ho capito <app-icon name="close" [size]="15" [stroke]="2" />
     </button>
-    <h2 id="intro-title">Cosa sono sedi e località</h2>
+    <h2 id="intro-title">Cosa sono i GLN: sedi e località</h2>
     <p class="intro-lead">
       Il <strong>GLN</strong> (Global Location Number) è il codice GS1 che dice <strong>chi</strong> e <strong>dove</strong>: la tua
       azienda, un magazzino, un ufficio. È per i luoghi quello che il GTIN è per i prodotti: un codice unico al mondo che clienti,
@@ -79,7 +86,7 @@
   [active]="filters()"
   [total]="store.all().length"
   [shown]="filtered().length"
-  noun="sedi e località"
+  noun="GLN"
   (toggle)="toggleFilter($any($event.group), $event.value)"
   (clear)="clearFilters()"
 />

@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GLN_USES, GlnAi, GlnRecord, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
+import { Tip } from '../../ui/tip';
 import { Toasts } from '../../ui/toast';
 import { RegistryBadge } from './registry-badge';
 
@@ -11,7 +13,7 @@ type SortKey = 'gln' | 'name' | 'modified';
 type FilterGroup = 'type' | 'status' | 'registry';
 
 /**
- * "Sedi e località" (ex "I miei GLN"): l'elenco dei GLN dell'azienda, con la stessa struttura
+ * "GLN – Sedi e località" (ex "I miei GLN"): l'elenco dei GLN dell'azienda, con la stessa struttura
  * di Prodotti a peso fisso (ricerca, ordinamento, paginazione, filtri a destra).
  * Rispetto a oggi: un'introduzione che spiega cosa sono e a cosa servono, tipi in parole
  * semplici, una sola colonna di stato e una per il registro GS1 al posto di tre badge, un
@@ -19,7 +21,7 @@ type FilterGroup = 'type' | 'status' | 'registry';
  */
 @Component({
   selector: 'app-places-page',
-  imports: [Icon, RouterLink, RegistryBadge, FilterOverview],
+  imports: [Icon, RouterLink, Tip, RegistryBadge, FilterOverview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './places-page.html',
   styleUrls: ['../products/products-page.css', './places-page.css'],
@@ -29,6 +31,7 @@ export class PlacesPage {
   private router = inject(Router);
   private toasts = inject(Toasts);
 
+  protected readonly c = GLN_SECTION;
   protected readonly info = GLN_TYPE_INFO;
   protected readonly types = GLN_TYPES;
   protected readonly ai = GLN_AI;
@@ -185,6 +188,6 @@ export class PlacesPage {
     const a = Object.assign(document.createElement('a'), { href: url, download: 'sedi-e-localita.csv' });
     a.click();
     URL.revokeObjectURL(url);
-    this.toasts.show(`Esportate ${rows.length} sedi e località`);
+    this.toasts.show(`Esportati ${rows.length} GLN`);
   }
 }

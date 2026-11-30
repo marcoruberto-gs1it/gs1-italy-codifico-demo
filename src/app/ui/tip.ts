@@ -61,6 +61,17 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
       right: 10px;
       transform: none;
     }
+    /* Sotto l'elemento: per i titoli vicini al menu, dove sopra non c'è spazio. */
+    :host(.below) .tip {
+      top: calc(100% + 8px);
+      bottom: auto;
+    }
+    :host(.below) .tip::after {
+      top: auto;
+      bottom: 100%;
+      border-top-color: transparent;
+      border-bottom-color: var(--gs1-blue);
+    }
     ul {
       margin: 4px 0 0;
       padding-left: 16px;
