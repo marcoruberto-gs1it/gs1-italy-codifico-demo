@@ -14,10 +14,15 @@
   gap: 24px;
 }
 
+/* Senza tab sotto l'intestazione: spazio prima del corpo della pagina. */
+.page-head app-page-header {
+  padding-bottom: 20px;
+}
+
 .crumbs {
   display: flex;
   gap: 6px;
-  margin-bottom: 6px;
+  margin: 18px 0 -10px;
   color: var(--muted);
   font-size: 13px;
 }
@@ -49,7 +54,7 @@
 .head-actions {
   display: flex;
   gap: 8px;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .head-actions .btn {

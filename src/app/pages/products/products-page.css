@@ -3,22 +3,9 @@
   padding: 0 15px 40px;
 }
 
-.page-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 0 18px;
-}
-
-h1 {
-  color: var(--gs1-blue);
-  font-size: 38px;
-  font-weight: 400;
-}
-
 .head-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
 }
 

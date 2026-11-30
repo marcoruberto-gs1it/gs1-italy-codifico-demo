@@ -1,25 +1,20 @@
-<div class="page-head">
-  <div class="identity">
-    <h1>
-      {{ c.pageTitle }}
-      <app-info term="gln" place="below" [size]="18" />
-    </h1>
-    <p class="lead">
-      I codici GLN che identificano la tua azienda, i suoi luoghi e i suoi reparti.
-      @if (store.introClosed()) {
-        <button type="button" class="link-inline" aria-controls="gln-intro" (click)="store.introClosed.set(false)">
-          Cosa sono e a cosa servono?
-        </button>
-      }
-    </p>
-  </div>
-  <div class="head-actions">
+<!-- 2.6 Intestazione standard: titolo, testo e manuale da config.ts (SECTION_HEADERS.gln). -->
+<app-page-header section="gln">
+  <app-info titleExtra term="gln" place="below" [size]="18" />
+  <span descExtra>
+    @if (store.introClosed()) {
+      <button type="button" class="link-inline" aria-controls="gln-intro" (click)="store.introClosed.set(false)">
+        Cosa sono e a cosa servono?
+      </button>
+    }
+  </span>
+  <div actions class="head-actions">
     <button type="button" class="btn btn-outline" (click)="exportCsv()">Esporta</button>
     <a class="btn btn-primary" routerLink="/gln/nuovo">
       <app-icon name="plus" [size]="15" [stroke]="2.2" /> {{ c.createLabel }}
     </a>
   </div>
-</div>
+</app-page-header>
 
 <!-- Introduzione: cosa sono i GLN, a cosa servono, quali tipi. Si chiude con "Ho capito". -->
 @if (!store.introClosed()) {

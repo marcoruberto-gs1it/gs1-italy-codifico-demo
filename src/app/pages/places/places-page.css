@@ -1,17 +1,6 @@
 /* Specifici della sezione GLN; il resto viene da products-page.css, per coerenza con Prodotti. */
 
-.identity {
-  min-width: 0;
-}
-
-.lead {
-  margin-top: 6px;
-  color: var(--gs1-blue);
-  font-size: 15px;
-}
-
 .link-inline {
-  margin-left: 6px;
   padding: 0;
   border: 0;
   background: none;

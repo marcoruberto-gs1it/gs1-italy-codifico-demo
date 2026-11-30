@@ -1,25 +1,20 @@
 <div class="page-head">
-  <div class="identity">
-    <nav class="crumbs" aria-label="Percorso">
-      <a routerLink="/gln">{{ c.pageTitle }}</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">{{ mode() === 'new' ? 'Nuova' : 'Modifica' }}</span>
-    </nav>
-    <h1>
-      @if (mode() === 'new') {
-        {{ c.createLabel }}
-      } @else {
-        Modifica GLN {{ gln() }}
+  <nav class="crumbs" aria-label="Percorso">
+    <a routerLink="/gln">{{ c.pageTitle }}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ mode() === 'new' ? 'Nuovo' : 'Modifica' }}</span>
+  </nav>
+  <!-- 2.6 Intestazione standard: per un GLN nuovo o in modifica. -->
+  <app-page-header
+    [section]="mode() === 'new' ? 'glnNew' : 'glnEdit'"
+    [heading]="mode() === 'new' ? undefined : 'Modifica GLN ' + gln()"
+  >
+    <div subtitle>
+      @if (mode() !== 'new') {
+        <p class="subtitle">{{ existing()?.name }}</p>
       }
-    </h1>
-    <p class="subtitle">
-      @if (mode() === 'new') {
-        Il codice GLN lo assegna Codifico: tu indichi cosa identifica e dove si trova.
-      } @else {
-        {{ existing()?.name }}
-      }
-    </p>
-  </div>
+    </div>
+  </app-page-header>
 </div>
 
 <form class="page-body form" novalidate (submit)="$event.preventDefault(); submit()">

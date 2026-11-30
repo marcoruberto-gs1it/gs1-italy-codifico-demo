@@ -182,6 +182,99 @@ export const DASHBOARD_LAYOUT = {
   demoUser: 'mario.rossi',
 } as const;
 
+/* ---- 2.6 Intestazione standard di ogni sezione --------------------------------------------- */
+
+export type SectionId =
+  | 'fixed'
+  | 'variable'
+  | 'cases'
+  | 'brands'
+  | 'gln'
+  | 'digitalLink'
+  | 'productSheet'
+  | 'caseSheet'
+  | 'glnSheet'
+  | 'glnNew'
+  | 'glnEdit';
+
+export interface SectionHeader {
+  title: string;
+  /** Il testo sotto il titolo: cosa c'è nella sezione e cosa ci si fa. */
+  description: string;
+  /** La guida della sezione (MANUALS). */
+  manual: ManualId;
+}
+
+/**
+ * Ogni sezione e ogni scheda ha la stessa intestazione (componente ui/page-header.ts): titolo,
+ * sotto un testo che spiega la sezione e il link al manuale di quella sezione. Ci sono anche le
+ * sezioni non incluse nella demo (pesi variabili, imballi, marche), come riferimento per lo
+ * sviluppo.
+ */
+export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
+  fixed: {
+    title: 'Prodotti a peso fisso',
+    description:
+      'I prodotti venduti a unità, con un peso o un volume sempre uguale, come un pacco di pasta da 500 g. Qui crei i GTIN, completi le schede e scarichi codici a barre e QR code.',
+    manual: 'fixed',
+  },
+  variable: {
+    title: 'Prodotti a peso variabile',
+    description:
+      'I prodotti venduti a peso, come salumi e formaggi al banco: il prezzo cambia da un pezzo all’altro. Qui richiedi i codici e segui le richieste.',
+    manual: 'variable',
+  },
+  cases: {
+    title: 'Imballi',
+    description:
+      'Cartoni, fardelli e pallet che contengono i tuoi prodotti. Qui codifichi ogni imballo e indichi cosa contiene e in che quantità.',
+    manual: 'cases',
+  },
+  brands: {
+    title: 'Marche',
+    description: 'Le marche con cui vendi i tuoi prodotti. Le registri una volta e le scegli quando crei un prodotto.',
+    manual: 'brands',
+  },
+  gln: {
+    title: GLN_SECTION.pageTitle,
+    description:
+      'I codici GLN che identificano la tua azienda, i suoi luoghi e i suoi reparti. Li usano clienti, fornitori ed enti di certificazione per sapere chi sei e dove consegnare.',
+    manual: 'gln',
+  },
+  digitalLink: {
+    title: 'GS1 Digital Link',
+    description:
+      'I contenuti collegati al QR code dei tuoi prodotti: pagina prodotto, allergeni, sostenibilità. Scegli tu dove arriva chi lo inquadra.',
+    manual: 'digitalLink',
+  },
+  productSheet: {
+    title: 'Scheda prodotto',
+    description:
+      'I dati del prodotto, il codice a barre da stampare e i contenuti collegati con il GS1 Digital Link. Più la scheda è completa, meno errori ci sono presso i rivenditori.',
+    manual: 'fixed',
+  },
+  caseSheet: {
+    title: 'Scheda imballo',
+    description: 'I dati dell’imballo, cosa contiene e il codice a barre da stampare.',
+    manual: 'cases',
+  },
+  glnSheet: {
+    title: 'Scheda GLN',
+    description: 'I dati del GLN: cosa identifica, dove si trova, di cosa fa parte e se è pubblicato sul registro GS1.',
+    manual: 'gln',
+  },
+  glnNew: {
+    title: GLN_SECTION.createLabel,
+    description: 'Il codice GLN lo assegna Codifico: tu indichi cosa identifica e dove si trova.',
+    manual: 'gln',
+  },
+  glnEdit: {
+    title: 'Modifica GLN',
+    description: 'Aggiorna i dati del GLN: il codice resta lo stesso.',
+    manual: 'gln',
+  },
+};
+
 /* ---- 2.4 Azienda attiva --------------------------------------------------------------------- */
 
 /**

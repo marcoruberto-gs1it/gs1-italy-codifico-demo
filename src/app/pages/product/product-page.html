@@ -1,16 +1,19 @@
 <div class="page-head">
-  <div class="identity">
-    <h1>
-      {{ store.product().gtinType }} {{ store.product().gtin }}
+  <!-- 2.6 Intestazione standard della scheda; nella tab Digital Link il manuale è quello del Digital Link. -->
+  <app-page-header
+    section="productSheet"
+    [heading]="store.product().gtinType + ' ' + store.product().gtin"
+    [manual]="activeTab() === 'digital-link' ? 'digitalLink' : 'fixed'"
+  >
+    <span titleExtra class="title-extra">
       <app-info term="gtin" place="below" [size]="18" />
       @if (!store.finalized()) {
         <span class="draft-badge" title="Prodotto non ancora finalizzato">Bozza</span>
       }
-    </h1>
-    <p class="subtitle">{{ store.product().description }}</p>
-  </div>
+    </span>
+    <p subtitle class="subtitle">{{ store.product().description }}</p>
 
-  <div class="split">
+  <div actions class="split">
     <button
       type="button"
       class="btn btn-primary split-main"
@@ -56,6 +59,7 @@
       </ul>
     }
   </div>
+  </app-page-header>
 
   <nav class="tabs" aria-label="Sezioni del prodotto">
     @for (t of tabs(); track t.id) {

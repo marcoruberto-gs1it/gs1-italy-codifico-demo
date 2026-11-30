@@ -4,6 +4,7 @@ import { GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_PREFIX, GLN_TYPE_INFO, GLN_TYPES, GlnAi, GlnType } from '../../core/gln-data';
 import { GlnDraft, GlnStore } from '../../core/gln-store';
 import { Icon } from '../../ui/icon';
+import { PageHeader } from '../../ui/page-header';
 import { Toasts } from '../../ui/toast';
 
 type Field = 'type' | 'name' | 'street' | 'zip' | 'city' | 'province';
@@ -18,7 +19,7 @@ const COUNTRIES = ['Italia', 'Austria', 'Francia', 'Germania', 'Regno Unito', 'S
  */
 @Component({
   selector: 'app-place-form-page',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './place-form-page.html',
   styleUrls: ['../product/product-page.css', './place-page.css', './place-form-page.css'],
