@@ -1,7 +1,7 @@
 <!-- Pulsanti Video tutorial (2.4) e Guida: restano visibili a destra durante lo scroll. -->
 <div class="guide-dock">
   <button type="button" class="guide-btn video-btn" aria-haspopup="dialog" (click)="openVideo()">
-    <span class="play" aria-hidden="true">▶</span>
+    <span class="play"><app-icon name="play" [size]="11" [stroke]="1" /></span>
     {{ ta.homeLink }}
   </button>
   <button type="button" class="guide-btn" aria-haspopup="dialog" [attr.aria-expanded]="helpOpen()" (click)="helpOpen.set(true)">
@@ -10,30 +10,10 @@
   </button>
 </div>
 
+<!-- Il nome dell'azienda attiva nel titolo (2.4): utile a chi gestisce più aziende. -->
 <header class="page-head">
-  <h1>Benvenuto in Codifico, <span class="company">{{ m.company() }}</span></h1>
+  <h1>{{ w.greeting }} <span class="company">{{ m.company() }}</span></h1>
 </header>
-
-<!-- 2.3 Primo accesso: la welcome box resta finché non c'è il primo GTIN registrato. -->
-@if (m.firstAccess()) {
-  <section class="announce" aria-labelledby="welcome-title">
-    <div class="news welcome">
-      <div class="news-text">
-        <span class="news-pill">{{ w.pill }}</span>
-        <h2 id="welcome-title">{{ w.title }}</h2>
-        <p>{{ w.text }}</p>
-        <div class="news-actions">
-          <button type="button" class="btn btn-primary" (click)="notInDemo()">
-            {{ w.cta }} <app-icon name="arrow-right" [size]="16" [stroke]="2" />
-          </button>
-          <button type="button" class="link-btn on-dark" aria-haspopup="dialog" (click)="openVideo()">
-            <span class="play" aria-hidden="true">▶</span> {{ w.videoCta }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-}
 
 <!-- Area annunci: al massimo un banner alla volta (vedi banner()). -->
 @if (!m.firstAccess() && !bannerDismissed()) {
@@ -90,7 +70,7 @@
               Come funziona <app-icon name="chevron-down" [size]="15" [stroke]="2" [class.flip]="howOpen()" />
             </button>
             <button type="button" class="link-btn on-dark" aria-haspopup="dialog" (click)="openVideo()">
-              <span class="play" aria-hidden="true">▶</span> Guarda il video
+              <span class="play"><app-icon name="play" [size]="10" [stroke]="1" /></span> Guarda il video
             </button>
           </div>
         </div>
@@ -158,48 +138,39 @@
 
 <div class="layout">
   <div class="main-col">
+    <!-- 2.4 Primo accesso: la welcome box resta finché non c'è il primo GTIN registrato. -->
     @if (m.firstAccess()) {
-      <section class="card block first-steps" aria-labelledby="steps-title">
-        <h2 id="steps-title" class="block-title">{{ w.stepsTitle }}</h2>
-        <ol class="steps">
-          @for (st of w.steps; track st.title; let i = $index) {
-            <li [class.done]="st.done">
-              <span class="step-n" aria-hidden="true">
-                @if (st.done) {
-                  <app-icon name="check" [size]="16" [stroke]="2.6" />
-                } @else {
-                  {{ i }}
+      <section class="welcome-box" aria-labelledby="welcome-title">
+        <div class="news welcome">
+          <div class="news-text">
+            <h2 id="welcome-title">{{ w.title }}</h2>
+            <p>{{ w.intro }}</p>
+          </div>
+        </div>
+        <ol class="welcome-steps">
+          @for (s of w.steps; track s.title; let first = $first) {
+            <li class="card ws">
+              <span class="ws-icon"><app-icon [name]="s.icon" [size]="22" [stroke]="1.9" /></span>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+              <div class="ws-actions">
+                <button
+                  type="button"
+                  class="btn"
+                  [class.btn-primary]="first"
+                  [class.btn-secondary]="!first"
+                  [attr.aria-haspopup]="s.primary.action === 'video' || s.primary.action === 'manual' ? 'dialog' : null"
+                  (click)="welcomeAction(s.primary.action)"
+                >
+                  {{ s.primary.label }}
+                </button>
+                @if (s.secondary; as sec) {
+                  <button type="button" class="btn btn-secondary" (click)="welcomeAction(sec.action)">{{ sec.label }}</button>
                 }
-              </span>
-              <span class="step-body">
-                <strong>{{ st.title }}</strong>
-                <span>{{ st.text }}</span>
-                @if (st.done) {
-                  <span class="visually-hidden">(fatto)</span>
-                }
-              </span>
+              </div>
             </li>
           }
         </ol>
-      </section>
-
-      <section class="card block tutorial-card" aria-labelledby="tutorial-title">
-        <button type="button" class="tutorial-thumb" aria-haspopup="dialog" (click)="openVideo()" [attr.aria-label]="w.videoCta">
-          <img [src]="t.poster" alt="" width="320" height="180" loading="lazy" />
-          <span class="thumb-play" aria-hidden="true">▶</span>
-        </button>
-        <div>
-          <h2 id="tutorial-title" class="block-title">{{ w.tutorialTitle }}</h2>
-          <p class="block-sub">{{ w.tutorialText }}</p>
-          <ul class="tutorial-links">
-            <li>
-              <button type="button" class="link-btn" aria-haspopup="dialog" (click)="openVideo()">{{ w.videoCta }}</button>
-            </li>
-            <li>
-              <a [href]="t.guide" [attr.download]="t.guideName">Scarica la guida PDF ({{ t.guideSize }})</a>
-            </li>
-          </ul>
-        </div>
       </section>
     } @else {
     <!-- Riga di stato: "a che punto sono?". Tre card con la stessa struttura. -->

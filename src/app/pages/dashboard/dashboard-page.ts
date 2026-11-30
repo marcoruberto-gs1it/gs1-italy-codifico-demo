@@ -12,6 +12,7 @@ import {
   MICROCOPY,
   TUTORIAL_ACCESS,
   WELCOME,
+  WelcomeAction,
 } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
@@ -248,6 +249,24 @@ export class DashboardPage {
   protected openVideo(): void {
     this.helpOpen.set(false);
     this.tutorialOpen.set(true);
+  }
+
+  /** CTA della welcome box (2.4). */
+  protected welcomeAction(action: WelcomeAction): void {
+    switch (action) {
+      case 'video':
+        this.openVideo();
+        break;
+      case 'manual':
+        this.helpOpen.set(true);
+        break;
+      case 'single':
+        this.notInDemo();
+        break;
+      case 'import':
+        this.toasts.show('Importazione dello storico non inclusa nella demo', 'info');
+        break;
+    }
   }
 
   /* ---- Digital Link ---- */

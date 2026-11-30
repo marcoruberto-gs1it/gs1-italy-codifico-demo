@@ -1,5 +1,6 @@
 import type { AttributeId } from './core/dashboard-data';
 import { formatNumber } from './core/format';
+import type { IconName } from './ui/icon';
 
 /**
  * Configurazione di Codifico+: etichette, microcopy, tooltip e soglie in un solo file.
@@ -181,46 +182,57 @@ export const DASHBOARD_LAYOUT = {
   demoUser: 'mario.rossi',
 } as const;
 
-/* ---- 2.3 Primo accesso (welcome box) ------------------------------------------------------- */
+/* ---- 2.4 Benvenuto e primo accesso (welcome box) ------------------------------------------- */
+
+/** Cosa fa una CTA della welcome box. */
+export type WelcomeAction = 'import' | 'single' | 'video' | 'manual';
+
+export interface WelcomeStep {
+  icon: IconName;
+  title: string;
+  text: string;
+  primary: { label: string; action: WelcomeAction };
+  secondary?: { label: string; action: WelcomeAction };
+}
 
 /**
- * Finché l'azienda non ha registrato il primo GTIN, la home mostra la welcome box, i primi passi
- * e il tutorial al posto della dashboard: niente sezioni vuote. Dal primo GTIN registrato (anche
- * in bozza) compare la dashboard completa. Nel prototipo si prova dal pannello demo.
+ * Finché l'azienda non ha registrato il primo GTIN, la home mostra la welcome box al posto della
+ * dashboard: introduzione e tre passi, come la welcome box di Codifico di oggi. Dal primo GTIN
+ * registrato (anche in bozza) compare la dashboard completa. Nel prototipo si prova dal pannello
+ * demo. Stile del design system: niente emoji nei titoli, icone della libreria.
  */
 export const WELCOME = {
   /** La dashboard completa compare da questo numero di GTIN registrati. */
   fullDashboardFrom: 1,
-  pill: 'Benvenuto',
-  title: 'Inizia dal tuo primo prodotto',
-  text: 'Codifico assegna a ogni prodotto il suo GTIN, il codice che lo identifica in tutto il mondo, e prepara il codice a barre da stampare.',
-  cta: 'Crea il primo prodotto',
-  videoCta: 'Guarda il video tutorial',
-  stepsTitle: 'Primi passi',
+  /**
+   * Titolo della home, seguito dal nome dell'azienda attiva (utile a chi gestisce più aziende).
+   * Sostituisce "Benvenuto nel futuro del tuo codice!": i codici sono concessi in licenza.
+   */
+  greeting: 'Benvenuto in Codifico,',
+  title: 'Tre passi per iniziare',
+  intro:
+    'Codifico è il servizio di GS1 Italy per creare e gestire i codici della tua azienda: i GTIN dei prodotti, i GLN dei luoghi, i codici a barre e i QR code GS1 Digital Link.',
   steps: [
     {
-      title: 'Il GLN di base della tua azienda è pronto',
-      text: 'Identifica la tua azienda nei documenti con clienti e fornitori. Lo trovi qui a destra, in La tua azienda.',
-      done: true,
+      icon: 'upload',
+      title: 'Non ripartire da zero',
+      text: 'Hai già dei codici? Importa il tuo storico con un file: Codifico li registra tutti in una volta.',
+      primary: { label: 'Importa storico', action: 'import' },
+      secondary: { label: 'Aggiungi codici singoli', action: 'single' },
     },
     {
-      title: 'Crea il primo prodotto',
-      text: 'Codifico assegna il GTIN dal tuo prefisso aziendale: non devi calcolarlo.',
-      done: false,
+      icon: 'play',
+      title: 'Diventa Pro in 5 minuti',
+      text: 'Video brevi sulle cose che fai più spesso: creare un prodotto, stampare il codice a barre, collegare i contenuti al QR code.',
+      primary: { label: 'Scopri i trucchi in 60 secondi', action: 'video' },
     },
     {
-      title: 'Completa la scheda e finalizza',
-      text: 'Marca, descrizione, immagine e contenuto netto: dati completi evitano errori presso i rivenditori.',
-      done: false,
+      icon: 'book',
+      title: 'Risposte rapide ai tuoi dubbi',
+      text: 'Una guida breve per ogni sezione: Prodotti, GLN, GS1 Digital Link. Apri solo quella che ti serve.',
+      primary: { label: 'Apri il manuale', action: 'manual' },
     },
-    {
-      title: 'Stampa il codice a barre e collega i contenuti',
-      text: 'Scarica il barcode o il QR code GS1 Digital Link, che porta a pagina prodotto, allergeni e sostenibilità.',
-      done: false,
-    },
-  ],
-  tutorialTitle: 'Video tutorial',
-  tutorialText: 'Come collegare i contenuti al QR code con il GS1 Digital Link, in 3 minuti.',
+  ] as WelcomeStep[],
 } as const;
 
 /* ---- 2.4 Tutorial sempre raggiungibile ------------------------------------------------------ */

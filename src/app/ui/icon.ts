@@ -32,7 +32,9 @@ export type IconName =
   | 'monitor'
   | 'truck'
   | 'clock'
-  | 'minus-circle';
+  | 'minus-circle'
+  | 'play'
+  | 'upload';
 
 /** Icone a tratto, disegnate in SVG inline: niente font di icone da caricare. */
 @Component({
@@ -151,6 +153,13 @@ export type IconName =
         @case ('copy') {
           <rect x="8.5" y="8.5" width="12" height="12" rx="1.8" />
           <path d="M15.5 8.5V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3a1.8 1.8 0 0 0-1.8 1.8v8.4a1.8 1.8 0 0 0 1.8 1.8h3.2" />
+        }
+        @case ('play') {
+          <path d="M8 5.2v13.6L18.6 12Z" fill="currentColor" />
+        }
+        @case ('upload') {
+          <path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5" />
+          <path d="M4 14.5v4A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-4" />
         }
         @case ('book') {
           <path d="M4 5.5A2 2 0 0 1 6 3.5h5v16H6a2 2 0 0 0-2 2Z" />
