@@ -45,9 +45,9 @@ export const GLN_SECTION = {
   createLabel: 'Nuovo GLN',
 } as const;
 
-/* ---- 1.4 Spiegazione delle sigle ----------------------------------------------------------- */
+/* ---- 1.3 Tooltip e accessibilità ----------------------------------------------------------- */
 
-export type TermId = 'gln' | 'gtin' | 'digitalLink' | 'linkType' | 'dataSource' | 'visits' | 'glnCode';
+export type TermId = 'gln' | 'glnBase' | 'gtin' | 'digitalLink' | 'linkType' | 'dataSource' | 'visits' | 'glnCode';
 
 export interface GlossaryEntry {
   /** La sigla o il nome, in grassetto in cima al tooltip. */
@@ -61,14 +61,24 @@ export interface GlossaryEntry {
 }
 
 /**
- * Glossario dei tooltip informativi (componente ui/info-tip.ts): un'icona "i" accanto alla sigla,
- * usabile con il mouse, da tastiera e al tocco. Testi brevi: una o due frasi.
+ * Glossario dei tooltip informativi (componente ui/info-tip.ts): un'icona "i" accanto a ogni sigla
+ * e concetto tecnico (GLN, GTIN, GS1 Digital Link, link type, fonte dati). Il testo è nel codice
+ * della pagina e legato all'icona con aria-describedby, quindi lo leggono gli screen reader; si
+ * apre al passaggio del mouse, al focus da tastiera e al tocco, e si chiude con Esc.
+ * Testi brevi: una o due frasi.
  */
 export const GLOSSARY: Record<TermId, GlossaryEntry> = {
   gln: {
     term: 'GLN (Global Location Number)',
     question: 'Cos’è un GLN?',
     text: 'Il codice GS1 che identifica la tua azienda, i suoi luoghi e i suoi reparti. Lo usano clienti, fornitori e certificatori, per esempio IFS.',
+  },
+  // In homepage, accanto al GLN di base: molti utenti se lo trovano assegnato senza averlo chiesto,
+  // perché non presentano certificazioni come IFS.
+  glnBase: {
+    term: 'GLN di base',
+    question: 'A cosa serve il GLN di base?',
+    text: 'Il codice GS1 che identifica la tua azienda. Lo trovi già assegnato perché GS1 Italy lo dà a ogni azienda associata, anche se non l’ha chiesto. Ti serve quando un cliente, un fornitore o un ente di certificazione (per esempio IFS) ti chiede il tuo GLN.',
   },
   gtin: {
     term: 'GTIN (Global Trade Item Number)',
@@ -85,7 +95,7 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
     question: 'Cos’è la tipologia di link?',
     text: 'Dice cosa trova chi apre il link, per esempio la pagina del prodotto o gli allergeni. Le tipologie sono quelle dello standard GS1.',
   },
-  // 3.2: come Codifico riceve i dati dal GDSN e quale fonte prevale. Nessuna modifica funzionale.
+  // Come Codifico riceve i dati dal GDSN e quale fonte prevale. Nessuna modifica funzionale.
   dataSource: {
     term: 'Fonte dei dati',
     question: 'Da dove arrivano i dati dei prodotti?',
