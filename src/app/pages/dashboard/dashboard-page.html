@@ -370,15 +370,15 @@
     <section class="card block" aria-labelledby="recent-title">
       <h2 id="recent-title" class="block-title">Ultimi codici censiti</h2>
       <div class="subtabs" role="tablist" aria-labelledby="recent-title" (keydown)="onTabKey($event)">
-        @for (tb of tabs; track tb.id) {
+        @for (tb of tabs(); track tb.id) {
           <button
             type="button"
             role="tab"
             [id]="'tab-' + tb.id"
             aria-controls="recent-panel"
-            [attr.aria-selected]="tab() === tb.id"
-            [attr.tabindex]="tab() === tb.id ? 0 : -1"
-            [class.on]="tab() === tb.id"
+            [attr.aria-selected]="currentTab() === tb.id"
+            [attr.tabindex]="currentTab() === tb.id ? 0 : -1"
+            [class.on]="currentTab() === tb.id"
             (click)="tab.set(tb.id)"
           >
             {{ tb.label }}
@@ -386,8 +386,8 @@
         }
       </div>
 
-      <div role="tabpanel" id="recent-panel" [attr.aria-labelledby]="'tab-' + tab()">
-        @switch (tab()) {
+      <div role="tabpanel" id="recent-panel" [attr.aria-labelledby]="'tab-' + currentTab()">
+        @switch (currentTab()) {
           @case ('fixed') {
             @if (m.recentProducts().length) {
               <div class="table-wrap"><table class="recent">
@@ -581,9 +581,9 @@
       @if (m.legalEntity(); as le) {
         <div class="le">
           <p class="le-label">
-            Codice GLN della tua azienda
+            {{ glnDash.baseLabel }}
             <app-tip tipId="tip-le" [text]="glnInfo['Azienda'].short" class="end">
-              <button type="button" class="info-btn" aria-label="Cos’è il codice GLN dell’azienda?" aria-describedby="tip-le">
+              <button type="button" class="info-btn" aria-label="Cos’è il GLN di base?" aria-describedby="tip-le">
                 <app-icon name="info" [size]="15" [stroke]="2" />
               </button>
             </app-tip>
@@ -595,8 +595,21 @@
               <app-icon name="copy" [size]="16" [stroke]="1.9" />
             </button>
           </div>
-          <p class="le-note">Assegnato da GS1 Italy, non modificabile. Si usa ad esempio nelle fatture elettroniche.</p>
+          <p class="le-def">{{ glnDash.baseDefinition }}</p>
+          <p class="le-note">{{ glnDash.baseNote }}</p>
         </div>
+        <!-- Altri GLN: solo il numero e il link all'elenco, anche per chi ne ha centinaia (1.3). -->
+        @if (m.otherGlns(); as n) {
+          <a class="le-others" routerLink="/sedi-localita">
+            <span>{{ glnDash.othersLabel }}: <strong>{{ num(n) }}</strong></span>
+            <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+          </a>
+        } @else {
+          <a class="le-others create" routerLink="/sedi-localita/nuova">
+            <app-icon name="plus" [size]="14" [stroke]="2.2" />
+            <span>{{ glnDash.createLink }}</span>
+          </a>
+        }
       }
       <h3 class="side-sub">Prefissi</h3>
       <ul class="prefixes">
@@ -608,9 +621,6 @@
           </li>
         }
       </ul>
-      <a class="side-more" routerLink="/sedi-localita">
-        Gestisci i GLN <app-icon name="arrow-right" [size]="14" [stroke]="2" />
-      </a>
     </section>
 
     <section class="card side-card" aria-labelledby="quick-title">

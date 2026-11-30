@@ -31,3 +31,21 @@ export const GLN_SECTION = {
   definition:
     'GLN (Global Location Number): il codice GS1 che identifica la tua azienda, le sue sedi e i suoi luoghi. Lo usano clienti, fornitori e certificatori.',
 } as const;
+
+/* ---- 1.3 GLN in dashboard ------------------------------------------------------------------- */
+
+/**
+ * Nessuna sezione nuova: il riquadro "La tua azienda" mostra il GLN di base e, se ce ne sono, il
+ * numero degli altri GLN con il link all'elenco. Va bene anche per chi ha centinaia di GLN.
+ */
+export const GLN_DASHBOARD = {
+  baseLabel: 'GLN di base',
+  baseDefinition: 'Il GLN che identifica la tua azienda come soggetto giuridico.',
+  baseNote: 'Assegnato da GS1 Italy, non modificabile.',
+  /** "Altri GLN: N", con il link all'elenco. */
+  othersLabel: 'Altri GLN',
+  /** Solo il GLN di base: invito a crearne uno per una sede o un luogo. */
+  createLink: 'Crea un GLN per una sede o un luogo',
+  /** La tab GLN in "Ultimi codici" compare da questo numero di GLN in su (il GLN di base conta). */
+  recentTabFrom: 2,
+} as const;

@@ -2,7 +2,7 @@ import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { GLN_SECTION } from '../../config';
+import { GLN_DASHBOARD, GLN_SECTION } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -58,6 +58,7 @@ export class DashboardPage {
   protected readonly t = TUTORIAL;
   protected readonly glnInfo = GLN_TYPE_INFO;
   protected readonly glnSection = GLN_SECTION;
+  protected readonly glnDash = GLN_DASHBOARD;
 
   protected helpOpen = signal(false);
   protected tutorialOpen = signal(false);
@@ -72,11 +73,15 @@ export class DashboardPage {
     { id: 'variable' as const, label: 'Prodotti a peso variabile', count: this.m.variableRequests().length },
   ]);
 
-  protected readonly tabs: { id: RecentTab; label: string }[] = [
+  /** La tab GLN resta per chi ha più del GLN di base; per gli altri è nascosta (1.3). */
+  protected tabs = computed<{ id: RecentTab; label: string }[]>(() => [
     { id: 'fixed', label: 'Prodotti a peso fisso' },
     { id: 'variable', label: 'Prodotti a peso variabile' },
-    { id: 'gln', label: GLN_SECTION.menuLabel },
-  ];
+    ...(this.m.glnSummary().total >= GLN_DASHBOARD.recentTabFrom ? [{ id: 'gln' as const, label: GLN_SECTION.menuLabel }] : []),
+  ]);
+
+  /** La tab scelta, se c'è ancora (la tab GLN sparisce quando resta solo il GLN di base). */
+  protected currentTab = computed<RecentTab>(() => (this.tabs().some((t) => t.id === this.tab()) ? this.tab() : 'fixed'));
 
   /** Prodotti per stato, per la barra segmentata della card Prodotti. */
   protected productParts = computed<Part[]>(() => [
@@ -179,7 +184,7 @@ export class DashboardPage {
   /* ---- Ultimi codici censiti ---- */
 
   protected onTabKey(event: KeyboardEvent): void {
-    const next = this.nextTab(event, this.tabs.map((t) => t.id), this.tab());
+    const next = this.nextTab(event, this.tabs().map((t) => t.id), this.currentTab());
     if (next) this.selectTab(next, 'tab-', (id) => this.tab.set(id));
   }
 

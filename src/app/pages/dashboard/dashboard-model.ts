@@ -137,6 +137,9 @@ export class DashboardModel {
 
   readonly legalEntity = computed(() => this.glnList().find((g) => g.type === 'Azienda') ?? null);
 
+  /** GLN oltre a quello di base (bozze escluse, come nel resto della dashboard). */
+  readonly otherGlns = computed(() => this.glnList().filter((g) => g.gln !== this.legalEntity()?.gln).length);
+
   /** Prefissi con l'utilizzo calcolato da catalogo e GLN. */
   readonly prefixes = computed(() =>
     this.scenario().prefixes.map((p) => {

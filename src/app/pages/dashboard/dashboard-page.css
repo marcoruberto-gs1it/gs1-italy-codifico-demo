@@ -716,10 +716,47 @@ h1 {
   height: 34px;
 }
 
+.le-def {
+  margin-top: 8px;
+  color: var(--text-strong);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .le-note {
-  margin-top: 6px;
-  color: var(--muted);
+  margin-top: 4px;
+  color: var(--text);
   font-size: 12px;
+}
+
+/* "Altri GLN: N": una riga sotto il GLN di base, con il link all'elenco. */
+.le-others {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--url-box-border);
+  border-top: 0;
+  color: var(--gs1-blue-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.le-others.create {
+  justify-content: flex-start;
+}
+
+.le-others strong {
+  color: var(--gs1-blue);
+  font-weight: 700;
+}
+
+.le-others:hover {
+  background: #f6f9fc;
+  color: var(--gs1-orange-hover);
 }
 
 .prefixes {
