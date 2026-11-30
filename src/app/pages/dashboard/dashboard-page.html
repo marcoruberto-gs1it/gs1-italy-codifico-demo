@@ -612,22 +612,47 @@
           Quanti dei tuoi {{ plural(m.products().total, 'prodotto a peso fisso', 'prodotti a peso fisso') }} hanno ogni dato
           compilato. In cima quelli da completare.
         </p>
+        <!-- 2.2 Soglie da config.ts: colore, percentuale scritta e icona sotto soglia, mai il solo colore. -->
+        <ul class="q-legend" aria-label="Legenda dei colori">
+          @for (l of qLegend; track l.level) {
+            <li><span class="q-swatch" [style.background]="cq.levels[l.level].color"></span>{{ l.text }}</li>
+          }
+        </ul>
         <ul class="quality">
-          @for (a of m.attributes(); track a.label) {
-            <li>
+          @for (a of m.attributes(); track a.id) {
+            <li [class]="'lvl-' + a.level">
               <span class="q-name">{{ a.label }}</span>
-              <app-meter class="q-bar" [label]="a.label + ' compilato'" [value]="a.filled" [max]="a.total" [size]="10" />
-              <span class="q-val"><strong>{{ pct(a.share) }}</strong> {{ num(a.filled) }} su {{ num(a.total) }}</span>
+              <app-meter
+                class="q-bar"
+                [label]="a.label + ' compilato, ' + cq.levels[a.level].label.toLowerCase()"
+                [value]="a.filled"
+                [max]="a.total"
+                [size]="10"
+                [color]="cq.levels[a.level].color"
+              />
+              <span class="q-val">
+                @if (a.level !== 'high') {
+                  <app-icon name="alert-circle" class="q-warn" [size]="16" [stroke]="2.2" />
+                }
+                <strong>{{ pct(a.share) }}</strong> {{ num(a.filled) }} su {{ num(a.total) }}
+                <span class="visually-hidden">, {{ cq.levels[a.level].label.toLowerCase() }}</span>
+              </span>
+              <span class="q-act">
+                @if (a.level === 'low') {
+                  <a routerLink="/prodotti" [queryParams]="{ manca: a.id }">
+                    {{ cq.actions[a.id] }} <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+                  </a>
+                }
+              </span>
             </li>
           }
         </ul>
         @if (m.attributes()[0]; as low) {
-          @if (low.share < 0.5) {
+          @if (low.level === 'low') {
             <p class="quality-hint">
               <app-icon name="bulb" [size]="18" [stroke]="1.9" />
               <span>
                 <strong>{{ low.label }}</strong> manca su {{ plural(low.total - low.filled, 'prodotto', 'prodotti') }}. {{ low.why }}
-                <a routerLink="/prodotti" [queryParams]="{ completa: low.label.toLowerCase() }">Vedi i prodotti da completare</a>
               </span>
             </p>
           }
@@ -637,10 +662,20 @@
           <div class="box-compact">
             <h2 id="quality-title" class="block-title">{{ lt.titles.quality }}</h2>
             @if (m.attributes()[0]; as low) {
-              <p class="compact-key"><strong>{{ pct(low.share) }}</strong> {{ low.label }}: il dato meno compilato</p>
-              <a class="compact-cta" routerLink="/prodotti" [queryParams]="{ completa: low.label.toLowerCase() }">
-                Vedi i prodotti da completare <app-icon name="arrow-right" [size]="14" [stroke]="2" />
-              </a>
+              @if (m.attributesLow(); as n) {
+                <p class="compact-key">
+                  <app-icon name="alert-circle" class="q-warn" [size]="16" [stroke]="2.2" />
+                  <strong>{{ n }}</strong> {{ n === 1 ? 'dato' : 'dati' }} sotto il {{ cq.low * 100 }}%
+                </p>
+                <a class="compact-cta" routerLink="/prodotti" [queryParams]="{ manca: low.id }">
+                  {{ cq.actions[low.id] }} <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+                </a>
+              } @else {
+                <p class="compact-key"><strong>{{ pct(low.share) }}</strong> {{ low.label }}: il dato meno compilato</p>
+                <a class="compact-cta" routerLink="/prodotti">
+                  Vedi i prodotti <app-icon name="arrow-right" [size]="14" [stroke]="2" />
+                </a>
+              }
             }
           </div>
           }

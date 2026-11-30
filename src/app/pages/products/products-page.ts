@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { COMPLETENESS } from '../../config';
+import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoStore } from '../../core/demo-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
@@ -23,7 +26,26 @@ interface Row {
   /** Data di modifica, ISO, per ordinare. */
   modified: string;
   markets: ('IT' | 'US')[];
+  /** Dati della scheda non compilati (per i link "Aggiungi immagini" della dashboard). */
+  missing: AttributeId[];
 }
+
+/**
+ * Dati mancanti di esempio, ricavati dalla riga: i paesi di vendita mancano se non c'è un mercato,
+ * la descrizione se è vuota; immagini, GPC, contenuto e marca mancano a rotazione.
+ */
+function missingFor(r: Omit<Row, 'missing'>, i: number): AttributeId[] {
+  const m: AttributeId[] = [];
+  if (i % 5 !== 0) m.push('image');
+  if (!r.markets.length) m.push('countries');
+  if (!r.description) m.push('description');
+  if (i % 3 === 0) m.push('gpc');
+  if (i % 4 === 1) m.push('content');
+  if (i % 7 === 3) m.push('brand');
+  return m;
+}
+
+const isAttribute = (v: string | null): v is AttributeId => !!v && v in ATTRIBUTE_LABELS;
 
 type SortKey = 'gtin' | 'status' | 'description' | 'modified';
 type FilterGroup = 'type' | 'status' | 'source' | 'dl';
@@ -60,7 +82,7 @@ export class ProductsPage {
   private toasts = inject(Toasts);
   private router = inject(Router);
 
-  protected rows = signal<Row[]>(this.withDemoProducts([
+  protected rows = signal<Row[]>(this.withDemoProducts(([
     { gtin: '8032089003216', type: 'GTIN-13', status: 'Cancellato', source: 'Locale', description: 'GS1 Italy Spaghetti Integrali 500 gr', modified: '2026-09-25', markets: [] },
     { gtin: '8032089415217', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Spumante brut 750 ml', modified: '2026-09-21', markets: ['IT'] },
     { gtin: '8000000000934', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: '', modified: '', markets: [] },
@@ -77,7 +99,39 @@ export class ProductsPage {
     { gtin: '8032089001014', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'GS1 Italy Phone1 5G', modified: '2023-07-25', markets: ['IT', 'US'] },
     { gtin: '8032089000451', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'Acqua minerale naturale 1,5 l', modified: '2023-05-12', markets: ['IT'] },
     { gtin: '8032089000673', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Biscotti frollini 350 g', modified: '2023-03-02', markets: [] },
-  ]));
+  ] as Omit<Row, 'missing'>[]).map((r, i) => ({ ...r, missing: missingFor(r, i) }))));
+
+  /**
+   * Filtro "dato mancante", dalla dashboard (2.2): #/prodotti?manca=image mostra i prodotti senza
+   * immagine. Arrivano dall'indirizzo anche ?stato=bozza e ?dl=senza, i link delle card.
+   */
+  protected missing = signal<AttributeId | null>(null);
+  protected readonly attrLabels = ATTRIBUTE_LABELS;
+  protected readonly actions = COMPLETENESS.actions;
+
+  constructor() {
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((q) => {
+        const manca = q.get('manca');
+        this.missing.set(isAttribute(manca) ? manca : null);
+        const stato = q.get('stato');
+        const dl = q.get('dl');
+        if (stato || dl) {
+          this.filters.set({
+            type: [],
+            status: stato === 'bozza' ? ['Bozza'] : stato === 'finalizzato' ? ['Finalizzato'] : [],
+            source: [],
+            dl: dl === 'senza' ? ['Da configurare'] : dl === 'con' ? ['Configurato'] : [],
+          });
+        }
+        this.page.set(0);
+      });
+  }
+
+  protected clearMissing(): void {
+    void this.router.navigate([], { queryParams: { manca: null }, queryParamsHandling: 'merge' });
+  }
 
   protected pageSize = signal(10);
   protected page = signal(0);
@@ -123,6 +177,7 @@ export class ProductsPage {
     const { key, dir } = this.sort();
     return this.rows()
       .filter((r) => !q || r.gtin.includes(q) || r.description.toLowerCase().includes(q))
+      .filter((r) => !this.missing() || (r.status !== 'Cancellato' && r.missing.includes(this.missing()!)))
       .filter((r) => (Object.keys(f) as FilterGroup[]).every((g) => !f[g].length || f[g].includes(this.valueOf(r, g))))
       .sort((a, b) => a[key].localeCompare(b[key], 'it') * dir);
   });

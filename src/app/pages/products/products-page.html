@@ -27,6 +27,19 @@
   <app-tutorial-modal (closed)="tutorialOpen.set(false)" />
 }
 
+<!-- 2.2 Arrivo dalla barra arancio della completezza: i prodotti a cui manca quel dato. -->
+@if (missing(); as id) {
+  <div class="missing-filter" role="status">
+    <app-icon name="alert-circle" [size]="18" [stroke]="2" />
+    <p>
+      <strong>{{ actions[id] }}:</strong>
+      {{ filtered().length }} {{ filtered().length === 1 ? 'prodotto' : 'prodotti' }} senza
+      “{{ attrLabels[id].toLowerCase() }}”. Apri un prodotto per completare la scheda.
+    </p>
+    <button type="button" class="btn btn-outline" (click)="clearMissing()">Mostra tutti i prodotti</button>
+  </div>
+}
+
 <app-filter-overview
   [groups]="overview()"
   [active]="filters()"

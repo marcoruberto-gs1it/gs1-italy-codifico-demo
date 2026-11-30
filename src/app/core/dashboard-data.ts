@@ -133,8 +133,21 @@ export interface VariableWeightRequest {
   status: 'In verifica' | 'Da integrare';
 }
 
+export type AttributeId = 'brand' | 'description' | 'image' | 'gpc' | 'content' | 'countries';
+
+/** Nomi degli attributi della scheda prodotto, come in Codifico. */
+export const ATTRIBUTE_LABELS: Record<AttributeId, string> = {
+  brand: 'Marca',
+  description: 'Descrizione prodotto',
+  image: 'Immagine',
+  gpc: 'Classificazione GPC',
+  content: 'Contenuto netto',
+  countries: 'Paesi di vendita',
+};
+
 /** Un attributo della scheda prodotto e su quanti prodotti è compilato. */
 export interface AttributeFill {
+  id: AttributeId;
   label: string;
   filled: number;
   /** Perché conta, in una frase: compare quando l'attributo è il meno compilato. */
@@ -272,14 +285,8 @@ const WHY = {
 /** Compilazione per attributo, come quota del totale (arrotondata a prodotti interi). */
 function attributes(total: number, shares: [number, number, number, number, number, number]): AttributeFill[] {
   const n = (share: number) => Math.round(total * share);
-  return [
-    { label: 'Marca', filled: n(shares[0]), why: WHY.brand },
-    { label: 'Descrizione prodotto', filled: n(shares[1]), why: WHY.description },
-    { label: 'Immagine', filled: n(shares[2]), why: WHY.image },
-    { label: 'Classificazione GPC', filled: n(shares[3]), why: WHY.gpc },
-    { label: 'Contenuto netto', filled: n(shares[4]), why: WHY.content },
-    { label: 'Paesi di vendita', filled: n(shares[5]), why: WHY.countries },
-  ];
+  const ids: AttributeId[] = ['brand', 'description', 'image', 'gpc', 'content', 'countries'];
+  return ids.map((id, i) => ({ id, label: ATTRIBUTE_LABELS[id], filled: n(shares[i]), why: WHY[id] }));
 }
 
 const ACTIVE_CATALOG = [...demoItems(['Finalizzato', 'Bozza']), ...generatedCatalog(157, 41, 6)];

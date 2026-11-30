@@ -6,6 +6,7 @@ import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPES, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { linkTypeLabel } from '../../core/vocabulary';
+import { completenessLevel } from '../../config';
 
 /** Un prodotto del catalogo con il suo stato Digital Link, già calcolato. */
 export interface CatalogRow extends CatalogItem {
@@ -165,9 +166,15 @@ export class DashboardModel {
   readonly attributes = computed(() => {
     const total = this.products().total;
     return [...this.scenario().attributes]
-      .map((a) => ({ ...a, total, share: total ? a.filled / total : 0 }))
+      .map((a) => {
+        const share = total ? a.filled / total : 0;
+        return { ...a, total, share, level: completenessLevel(share) };
+      })
       .sort((a, b) => a.share - b.share);
   });
+
+  /** Quanti dati sono sotto la soglia bassa (barre arancio). */
+  readonly attributesLow = computed(() => this.attributes().filter((a) => a.level === 'low').length);
 
   /* ---- Ultimi codici censiti ---- */
 

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { completenessLevel } from '../../config';
 import { DEFAULT_STATE, DemoState } from '../../core/dashboard-data';
 import { DemoControls } from '../../core/demo-controls';
 import { isValidGtin } from '../../core/gs1';
@@ -76,6 +77,18 @@ describe('DashboardModel', () => {
       expect(attrs.every((a) => a.total === model.products().total && a.filled <= a.total)).toBe(true);
       expect(attrs.map((a) => a.share)).toEqual([...attrs.map((a) => a.share)].sort((x, y) => x - y));
     }
+  });
+
+  it('completezza: soglie 50% e 90% sulla percentuale che l’utente legge', () => {
+    expect(completenessLevel(0.49)).toBe('low');
+    expect(completenessLevel(0.5)).toBe('mid');
+    expect(completenessLevel(0.894)).toBe('mid');
+    expect(completenessLevel(0.896)).toBe('high');
+    use({ completeness: 'bassa' });
+    expect(new Set(model.attributes().map((a) => a.level))).toEqual(new Set(['low', 'mid', 'high']));
+    use({ completeness: 'alta' });
+    expect(model.attributes().every((a) => a.level === 'high')).toBe(true);
+    expect(model.attributesLow()).toBe(0);
   });
 
   it('richieste: le modifiche riguardano prodotti del catalogo', () => {

@@ -3,7 +3,7 @@ import { formatNumber } from '../../core/format';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BoxId, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION } from '../../config';
+import { BoxId, COMPLETENESS, DASHBOARD_LAYOUT, GLN_DASHBOARD, GLN_SECTION } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -65,6 +65,13 @@ export class DashboardPage {
   protected readonly glnSection = GLN_SECTION;
   protected readonly glnDash = GLN_DASHBOARD;
   protected readonly lt = DASHBOARD_LAYOUT;
+  protected readonly cq = COMPLETENESS;
+  /** Legenda delle soglie, ricavata da config.ts: cambia da sola se cambiano le soglie. */
+  protected readonly qLegend = [
+    { level: 'low', text: `${COMPLETENESS.levels.low.label}: sotto il ${COMPLETENESS.low * 100}%` },
+    { level: 'mid', text: `${COMPLETENESS.levels.mid.label}: dal ${COMPLETENESS.low * 100}% al ${COMPLETENESS.high * 100 - 1}%` },
+    { level: 'high', text: `${COMPLETENESS.levels.high.label}: dal ${COMPLETENESS.high * 100}%` },
+  ] as const;
   protected layout = inject(DashboardLayout);
 
   protected helpOpen = signal(false);

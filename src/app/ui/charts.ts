@@ -198,7 +198,7 @@ export class SegmentedBar {
       [attr.aria-valuetext]="value() + ' su ' + max()"
       [style.--h.px]="size()"
     >
-      <div class="fill" [style.width]="width()"></div>
+      <div class="fill" [style.width]="width()" [style.background]="color()"></div>
     </div>
   `,
 })
@@ -207,6 +207,8 @@ export class Meter {
   max = input.required<number>();
   label = input.required<string>();
   size = input(8);
+  /** Colore della barra; assente = il blu dei dati. */
+  color = input<string | null>(null);
 
   protected width = computed(() => {
     const r = this.max() ? this.value() / this.max() : 0;

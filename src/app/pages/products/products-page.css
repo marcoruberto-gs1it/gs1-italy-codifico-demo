@@ -386,6 +386,29 @@ app-product-actions-menu {
 
 /* ---- Barra "Novità" GS1 Digital Link -------------------------------------------------------- */
 
+/* Filtro "dato mancante" arrivato dalla dashboard (2.2). */
+.missing-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #fff4ef;
+  border: 1px solid var(--gs1-orange-soft);
+  border-left: 4px solid var(--gs1-orange);
+  color: var(--text-strong);
+}
+
+.missing-filter app-icon {
+  color: var(--gs1-orange-hover);
+}
+
+.missing-filter p {
+  flex: 1 1 360px;
+  font-size: 14px;
+}
+
 .news {
   display: flex;
   flex-wrap: wrap;

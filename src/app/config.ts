@@ -1,3 +1,5 @@
+import type { AttributeId } from './core/dashboard-data';
+
 /**
  * Configurazione di Codifico+: etichette, microcopy, tooltip e soglie in un solo file.
  *
@@ -136,3 +138,38 @@ export const DASHBOARD_LAYOUT = {
   /** Utente della demo: la chiave di salvataggio è per utente. */
   demoUser: 'mario.rossi',
 } as const;
+
+/* ---- 2.2 Warning sulla completezza delle schede --------------------------------------------- */
+
+export type CompletenessLevel = 'low' | 'mid' | 'high';
+
+/**
+ * Soglie della completezza: sotto `low` la barra è arancio, da `low` a sotto `high` gialla, da
+ * `high` in su blu. La percentuale è sempre scritta accanto alla barra e sotto soglia c'è
+ * un'icona di avviso: il colore non è mai l'unica informazione.
+ */
+export const COMPLETENESS = {
+  low: 0.5,
+  high: 0.9,
+  levels: {
+    low: { label: 'Da completare', color: '#f26334' },
+    mid: { label: 'Da migliorare', color: '#f2b200' },
+    high: { label: 'Completo', color: '#2e5eaa' },
+  } as Record<CompletenessLevel, { label: string; color: string }>,
+  /** Azione sulle barre arancio: porta ai prodotti a cui manca quel dato. */
+  actions: {
+    brand: 'Aggiungi la marca',
+    description: 'Completa le descrizioni',
+    image: 'Aggiungi immagini',
+    gpc: 'Aggiungi la classificazione GPC',
+    content: 'Aggiungi il contenuto netto',
+    countries: 'Aggiungi i paesi di vendita',
+  } as Record<AttributeId, string>,
+} as const;
+
+/** Livello di una quota (0-1), calcolato sulla percentuale arrotondata che l'utente legge. */
+export function completenessLevel(share: number): CompletenessLevel {
+  const pct = Math.round(share * 100);
+  if (pct < COMPLETENESS.low * 100) return 'low';
+  return pct < COMPLETENESS.high * 100 ? 'mid' : 'high';
+}

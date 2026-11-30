@@ -170,6 +170,42 @@ app-dashboard-page {
     font-size: 12.5px;
   }
 
+  /* 2.2 Legenda e icone della completezza (le regole della griglia sono in dashboard-page.css). */
+  .q-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text);
+    font-size: 12.5px;
+  }
+
+  .q-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .q-swatch {
+    width: 22px;
+    height: 8px;
+    border-radius: 999px;
+  }
+
+  .q-warn {
+    color: var(--gs1-orange-hover);
+  }
+
+  .lvl-mid .q-warn {
+    color: #9a6b00;
+  }
+
+  .compact-key .q-warn {
+    align-self: center;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .boxes > .block {
       animation: box-in 0.22s var(--ease);

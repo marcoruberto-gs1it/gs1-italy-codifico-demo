@@ -561,10 +561,24 @@ h1 {
 
 .quality li {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) 150px;
+  grid-template-columns: 160px minmax(0, 1fr) 150px 210px;
   align-items: center;
   gap: 14px;
   font-size: 13.5px;
+}
+
+.q-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.q-act a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .q-name {
@@ -980,6 +994,9 @@ h1 {
   .quality li {
     grid-template-columns: 1fr auto;
     gap: 4px 10px;
+  }
+  .q-act {
+    grid-column: 1 / -1;
   }
   .q-bar {
     grid-column: 1 / -1;
