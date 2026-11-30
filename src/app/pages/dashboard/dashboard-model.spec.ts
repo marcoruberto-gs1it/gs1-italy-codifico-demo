@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { completenessLevel } from '../../config';
-import { DEFAULT_STATE, DemoState } from '../../core/dashboard-data';
+import { DASHBOARD_LAYOUT, GLN_DASHBOARD, completenessLevel } from '../../config';
+import { DEFAULT_STATE, DEMO_COMPANIES, DemoState } from '../../core/dashboard-data';
+import { DashboardLayout } from './dashboard-layout';
 import { DemoControls } from '../../core/demo-controls';
 import { isValidGtin } from '../../core/gs1';
 import { DemoStore } from '../../core/demo-store';
@@ -129,6 +130,44 @@ describe('DashboardModel', () => {
     controls.applyLegacy('a');
     expect(controls.state().access).toBe('primo');
     expect(controls.glnAmount()).toBe('uno');
+  });
+
+  it('i vecchi link ?scenario= non cambiano aziende collegate e posizione dei filtri', () => {
+    use({ companies: 'piu', company: DEMO_COMPANIES[1], filters: 'alto' });
+    controls.applyLegacy('b');
+    expect(controls.state().companies).toBe('piu');
+    expect(controls.activeCompany()).toBe(DEMO_COMPANIES[1]);
+    expect(controls.state().filters).toBe('alto');
+  });
+
+  it('2.4 azienda attiva: con una sola azienda è sempre la prima, con più aziende quella scelta', () => {
+    expect(model.company()).toBe(DEMO_COMPANIES[0]);
+    use({ companies: 'piu' });
+    controls.setCompany(DEMO_COMPANIES[2]);
+    expect(controls.companies()).toHaveLength(DEMO_COMPANIES.length);
+    expect(model.company()).toBe(DEMO_COMPANIES[2]);
+    controls.set('companies', 'una');
+    expect(controls.companies()).toEqual([DEMO_COMPANIES[0]]);
+    expect(model.company()).toBe(DEMO_COMPANIES[0]);
+  });
+
+  it('1.2 Altri N GLN creati: solo se ci sono altri GLN oltre a quello di base', () => {
+    controls.setGlnAmount('uno');
+    expect(model.otherGlns()).toBe(0);
+    controls.setGlnAmount('molti');
+    expect(model.otherGlns()).toBe(model.glnSummary().total - 1);
+    expect(GLN_DASHBOARD.othersText(1)).toBe('Un altro GLN creato');
+    expect(GLN_DASHBOARD.othersText(11)).toBe('Altri 11 GLN creati');
+    expect(GLN_DASHBOARD.othersText(1250)).toBe('Altri 1.250 GLN creati');
+  });
+
+  it('2.1 e 2.2 layout fisso: completezza per prima, un layout salvato non conta', () => {
+    expect(DASHBOARD_LAYOUT.customizable).toBe(false);
+    expect(DASHBOARD_LAYOUT.defaultOrder[0]).toBe('quality');
+    expect(DASHBOARD_LAYOUT.defaultOrder.slice(-2)).toEqual(['requests', 'recent']);
+    const layout = TestBed.inject(DashboardLayout);
+    expect(layout.state().order).toEqual(DASHBOARD_LAYOUT.defaultOrder);
+    expect(layout.changed()).toBe(false);
   });
 
   it('utente attivo: visite coerenti, il prodotto più visitato ha il Digital Link', () => {
