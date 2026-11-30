@@ -275,6 +275,31 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   },
 };
 
+/* ---- 2.7 Breadcrumb ------------------------------------------------------------------------- */
+
+/** Un livello del breadcrumb: senza link è la pagina corrente. */
+export interface Crumb {
+  label: string;
+  link?: string | string[];
+}
+
+/**
+ * Breadcrumb in tutte le pagine sotto la Dashboard, in cima all'intestazione standard, per
+ * risalire l'alberatura (es. Dashboard › Prodotti › Prodotti a peso fisso › Scheda prodotto).
+ * Ogni livello è cliccabile; l'ultimo è la pagina corrente. "Prodotti" è il gruppo del menu: nel
+ * prototipo porta all'elenco dei prodotti a peso fisso, l'unico della demo.
+ */
+export const BREADCRUMB = {
+  ariaLabel: 'Percorso',
+  home: { label: 'Dashboard', link: '/dashboard' } as Crumb,
+  products: { label: 'Prodotti', link: '/prodotti' } as Crumb,
+  fixed: { label: SECTION_HEADERS.fixed.title, link: '/prodotti' } as Crumb,
+  gln: { label: GLN_SECTION.pageTitle, link: '/gln' } as Crumb,
+  productSheet: SECTION_HEADERS.productSheet.title,
+  glnSheet: SECTION_HEADERS.glnSheet.title,
+  edit: 'Modifica',
+} as const;
+
 /* ---- 2.4 Azienda attiva --------------------------------------------------------------------- */
 
 /**

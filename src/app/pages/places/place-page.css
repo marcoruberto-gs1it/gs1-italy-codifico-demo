@@ -19,14 +19,6 @@
   padding-bottom: 20px;
 }
 
-.crumbs {
-  display: flex;
-  gap: 6px;
-  margin: 18px 0 -10px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .subtitle {
   display: flex;
   flex-wrap: wrap;

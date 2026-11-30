@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { COMPLETENESS } from '../../config';
+import { BREADCRUMB, COMPLETENESS, Crumb, SECTION_HEADERS } from '../../config';
 import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoStore } from '../../core/demo-store';
@@ -67,6 +67,7 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
 export class ProductsPage {
   protected store = inject(DemoStore);
   protected tutorialOpen = signal(false);
+  protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.fixed.title }];
 
   /** Prodotti finalizzati senza link attivi: quelli che possono ancora avere il GS1 Digital Link. */
   protected toConfigure = computed(() => this.rows().filter((r) => r.status === 'Finalizzato' && !this.linkCount(r.gtin)).length);

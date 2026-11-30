@@ -2,6 +2,7 @@
   <!-- 2.6 Intestazione standard della scheda; nella tab Digital Link il manuale è quello del Digital Link. -->
   <app-page-header
     section="productSheet"
+    [crumbs]="crumbs"
     [heading]="store.product().gtinType + ' ' + store.product().gtin"
     [manual]="activeTab() === 'digital-link' ? 'digitalLink' : 'fixed'"
   >

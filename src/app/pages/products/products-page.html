@@ -1,5 +1,5 @@
 <!-- 2.6 Intestazione standard: titolo, testo e manuale da config.ts (SECTION_HEADERS.fixed). -->
-<app-page-header section="fixed">
+<app-page-header section="fixed" [crumbs]="crumbs">
   <app-info titleExtra term="gtin" place="below" [size]="18" />
   <div actions class="head-actions">
     <button type="button" class="btn btn-outline" (click)="notInDemo()">Importa</button>

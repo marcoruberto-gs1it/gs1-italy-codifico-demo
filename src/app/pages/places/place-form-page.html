@@ -1,12 +1,8 @@
 <div class="page-head">
-  <nav class="crumbs" aria-label="Percorso">
-    <a routerLink="/gln">{{ c.pageTitle }}</a>
-    <span aria-hidden="true">›</span>
-    <span aria-current="page">{{ mode() === 'new' ? 'Nuovo' : 'Modifica' }}</span>
-  </nav>
-  <!-- 2.6 Intestazione standard: per un GLN nuovo o in modifica. -->
+  <!-- 2.6 Intestazione standard: per un GLN nuovo o in modifica, con il breadcrumb (2.7). -->
   <app-page-header
     [section]="mode() === 'new' ? 'glnNew' : 'glnEdit'"
+    [crumbs]="crumbs()"
     [heading]="mode() === 'new' ? undefined : 'Modifica GLN ' + gln()"
   >
     <div subtitle>

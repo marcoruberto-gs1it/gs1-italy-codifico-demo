@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { GLN_SECTION } from '../../config';
+import { BREADCRUMB, Crumb, GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_PREFIX, GLN_TYPE_INFO, GLN_TYPES, GlnAi, GlnType } from '../../core/gln-data';
 import { GlnDraft, GlnStore } from '../../core/gln-store';
 import { Icon } from '../../ui/icon';
@@ -197,6 +197,13 @@ export class PlaceFormPage {
     this.toasts.show(message);
     void this.router.navigate(['/gln', gln]);
   }
+
+  /** Nuovo: Dashboard › GLN › Nuovo GLN. Modifica: Dashboard › GLN › Scheda GLN › Modifica. */
+  protected crumbs = computed<Crumb[]>(() =>
+    this.gln()
+      ? [BREADCRUMB.home, BREADCRUMB.gln, { label: BREADCRUMB.glnSheet, link: ['/gln', this.gln()!] }, { label: BREADCRUMB.edit }]
+      : [BREADCRUMB.home, BREADCRUMB.gln, { label: GLN_SECTION.createLabel }],
+  );
 
   protected cancelLink = computed(() => (this.gln() ? ['/gln', this.gln()!] : ['/gln']));
 }

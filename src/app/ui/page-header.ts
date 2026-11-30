@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ManualId, SECTION_HEADERS, SectionId } from '../config';
+import { RouterLink } from '@angular/router';
+import { BREADCRUMB, Crumb, ManualId, SECTION_HEADERS, SectionId } from '../config';
 import { ManualLink } from './manual-link';
 
 /**
- * Intestazione standard di ogni sezione e di ogni scheda (2.6): titolo, sotto un testo che spiega
- * la sezione e il link al suo manuale. Titolo, testo e manuale vengono da config.ts
+ * Intestazione standard di ogni sezione e di ogni scheda (2.6): breadcrumb (2.7), titolo, sotto un
+ * testo che spiega la sezione e il link al suo manuale. Titolo, testo e manuale vengono da config.ts
  * (SECTION_HEADERS); la pagina può cambiarli con `heading`, `description` e `manual`.
  *
  * Contenuti proiettati, tutti facoltativi:
@@ -15,12 +16,40 @@ import { ManualLink } from './manual-link';
  */
 @Component({
   selector: 'app-page-header',
-  imports: [ManualLink],
+  imports: [RouterLink, ManualLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: block;
       padding: 18px 0 20px;
+    }
+    .crumbs ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
+      margin: 0 0 10px;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .crumbs li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .crumbs a {
+      color: var(--gs1-link);
+      text-decoration: none;
+    }
+    .crumbs a:hover {
+      color: var(--gs1-blue);
+      text-decoration: underline;
+    }
+    .crumbs [aria-current] {
+      color: var(--text-strong);
+      font-weight: 500;
     }
     .head {
       display: flex;
@@ -71,6 +100,24 @@ import { ManualLink } from './manual-link';
     }
   `,
   template: `
+    @if (crumbs().length) {
+      <nav class="crumbs" [attr.aria-label]="bc.ariaLabel">
+        <ol>
+          @for (c of crumbs(); track $index; let last = $last) {
+            <li>
+              @if (last || !c.link) {
+                <span [attr.aria-current]="last ? 'page' : null">{{ c.label }}</span>
+              } @else {
+                <a [routerLink]="c.link">{{ c.label }}</a>
+              }
+              @if (!last) {
+                <span aria-hidden="true">›</span>
+              }
+            </li>
+          }
+        </ol>
+      </nav>
+    }
     <div class="head">
       <div class="identity">
         <h1>
@@ -97,6 +144,10 @@ export class PageHeader {
   description = input<string>();
   /** Manuale diverso da quello della sezione (es. il Digital Link nella sua tab). */
   manual = input<ManualId>();
+  /** Breadcrumb (2.7): dalla Dashboard alla pagina corrente, che è l'ultimo livello. */
+  crumbs = input<Crumb[]>([]);
+
+  protected readonly bc = BREADCRUMB;
 
   protected title = computed(() => this.heading() ?? SECTION_HEADERS[this.section()].title);
   protected text = computed(() => this.description() ?? SECTION_HEADERS[this.section()].description);

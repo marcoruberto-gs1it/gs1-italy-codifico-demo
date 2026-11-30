@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BREADCRUMB, Crumb } from '../../config';
 import { DemoStore } from '../../core/demo-store';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
@@ -23,6 +24,8 @@ export type ProductTab = 'base' | 'ecologicamente' | 'brindo' | 'digital-link';
   styleUrl: './product-page.css',
 })
 export class ProductPage {
+  protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, BREADCRUMB.fixed, { label: BREADCRUMB.productSheet }];
+
   /** Parametro di rotta :tab (withComponentInputBinding). */
   tab = input<string>('base');
   /** Query param ?genera=1: arrivando da "Genera barcode" si apre subito la procedura. */

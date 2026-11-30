@@ -1,12 +1,7 @@
 @if (g(); as g) {
   <div class="page-head">
-    <nav class="crumbs" aria-label="Percorso">
-      <a routerLink="/gln">{{ c.pageTitle }}</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">{{ g.name }}</span>
-    </nav>
-    <!-- 2.6 Intestazione standard della scheda GLN. -->
-    <app-page-header section="glnSheet" [heading]="'GLN ' + g.gln">
+    <!-- 2.6 Intestazione standard della scheda GLN, con il breadcrumb (2.7). -->
+    <app-page-header section="glnSheet" [crumbs]="crumbs" [heading]="'GLN ' + g.gln">
       <span titleExtra class="title-extra">
         @if (g.status === 'Bozza') {
           <span class="draft-badge">Bozza</span>

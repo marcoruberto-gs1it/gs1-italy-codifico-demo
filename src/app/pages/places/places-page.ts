@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { GLN_SECTION } from '../../config';
+import { BREADCRUMB, Crumb, GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GLN_USES, GlnAi, GlnRecord, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
@@ -33,6 +33,7 @@ export class PlacesPage {
   private toasts = inject(Toasts);
 
   protected readonly c = GLN_SECTION;
+  protected readonly crumbs: Crumb[] = [BREADCRUMB.home, { label: GLN_SECTION.pageTitle }];
   protected readonly info = GLN_TYPE_INFO;
   protected readonly types = GLN_TYPES;
   protected readonly ai = GLN_AI;
