@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, SECTION_HEADERS } from '../../config';
 import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
@@ -61,7 +61,7 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
  */
 @Component({
   selector: 'app-products-page',
-  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, FilterColumn],
+  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, FilterColumn, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',
@@ -278,6 +278,13 @@ export class ProductsPage {
   protected open(r: Row, tab: 'base' | 'digital-link' = 'base'): void {
     if (this.store.has(r.gtin)) void this.router.navigate(['/prodotti', r.gtin, tab]);
     else this.toasts.show(DEMO_ONLY, 'info');
+  }
+
+  /** "Modifica" su una bozza: il percorso guidato con i dati già inseriti (4). */
+  protected edit(r: Row): void {
+    void this.router.navigate(['/prodotti', r.gtin, 'modifica'], {
+      state: { description: r.description, markets: r.markets },
+    });
   }
 
   protected restore(r: Row): void {

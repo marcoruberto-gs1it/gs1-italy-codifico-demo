@@ -197,9 +197,9 @@
           }
         </p>
         <div class="stat-action">
-          <button type="button" class="btn btn-secondary" (click)="notInDemo()">
+          <a class="btn btn-secondary" routerLink="/prodotti/nuovo">
             <app-icon name="plus" [size]="15" [stroke]="2.2" /> Nuovo prodotto
-          </button>
+          </a>
         </div>
         <div class="stat-extra"></div>
       </article>
@@ -527,7 +527,7 @@
               Nessun prodotto a peso variabile {{ mc.registeredOne }}. Servono per i prodotti venduti a peso, come salumi e formaggi al banco.
             </p>
             <div class="block-actions">
-              <button type="button" class="btn btn-primary" (click)="notInDemo()">Nuovo prodotto a peso variabile</button>
+              <a class="btn btn-primary" routerLink="/prodotti/nuovo" [queryParams]="{ tipo: 'peso-variabile' }">Nuovo prodotto a peso variabile</a>
             </div>
           }
           @case ('gln') {
@@ -799,7 +799,9 @@
     <section class="card side-card" aria-labelledby="quick-title">
       <h2 id="quick-title" class="side-title">Accesso rapido</h2>
       <ul class="quick">
-        <li><button type="button" (click)="notInDemo()">Crea un imballo <app-icon name="arrow-right" [size]="15" [stroke]="2" /></button></li>
+        <li>
+          <a routerLink="/prodotti/nuovo" [queryParams]="{ tipo: 'imballo' }">Crea un imballo <app-icon name="arrow-right" [size]="15" [stroke]="2" /></a>
+        </li>
         <li><button type="button" (click)="notInDemo()">Gestisci le tue marche <app-icon name="arrow-right" [size]="15" [stroke]="2" /></button></li>
         <li>
           <button type="button" (click)="notInDemo()">

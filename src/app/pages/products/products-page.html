@@ -4,7 +4,7 @@
   <div actions class="head-actions">
     <button type="button" class="btn btn-outline" (click)="notInDemo()">Importa</button>
     <button type="button" class="btn btn-outline" (click)="exportCsv()">Esporta</button>
-    <button type="button" class="btn btn-primary" (click)="notInDemo()">Aggiungi prodotto</button>
+    <a class="btn btn-primary" routerLink="/prodotti/nuovo">Aggiungi prodotto</a>
   </div>
 </app-page-header>
 
@@ -157,7 +157,7 @@
                   </svg>
                 </button>
               } @else {
-                <button type="button" class="btn-row" (click)="r.status === 'Bozza' ? notInDemo() : open(r)">
+                <button type="button" class="btn-row" (click)="r.status === 'Bozza' ? edit(r) : open(r)">
                   {{ r.status === 'Bozza' ? 'Modifica' : 'Visualizza' }}
                 </button>
                 <app-product-actions-menu [gtin]="r.gtin" [status]="r.status" />

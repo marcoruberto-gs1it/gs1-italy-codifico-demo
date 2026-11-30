@@ -34,7 +34,9 @@ export type IconName =
   | 'clock'
   | 'minus-circle'
   | 'play'
-  | 'upload';
+  | 'upload'
+  | 'package'
+  | 'scale';
 
 /** Icone a tratto, disegnate in SVG inline: niente font di icone da caricare. */
 @Component({
@@ -156,6 +158,15 @@ export type IconName =
         }
         @case ('play') {
           <path d="M8 5.2v13.6L18.6 12Z" fill="currentColor" />
+        }
+        @case ('package') {
+          <path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9Z" />
+          <path d="M3.5 7.5 12 12l8.5-4.5M12 12v9M7.8 5.2l8.5 4.6" />
+        }
+        @case ('scale') {
+          <path d="M12 4.5V20M7.5 20h9M5 7.5h14" />
+          <path d="M5 7.5 2.5 13.5a2.5 2.5 0 0 0 5 0ZM19 7.5l-2.5 6a2.5 2.5 0 0 0 5 0Z" />
+          <circle cx="12" cy="4.5" r="1.2" />
         }
         @case ('upload') {
           <path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5" />

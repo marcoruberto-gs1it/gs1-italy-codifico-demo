@@ -13,21 +13,11 @@
   </app-page-header>
 </div>
 
-<form class="page-body form" novalidate (submit)="$event.preventDefault(); submit()">
-  @if (errorList().length) {
-    <div class="error-summary" id="form-errors" tabindex="-1" role="alert" aria-labelledby="err-title">
-      <h2 id="err-title">Controlla {{ errorList().length === 1 ? 'questo campo' : 'questi ' + errorList().length + ' campi' }}</h2>
-      <ul>
-        @for (e of errorList(); track e[0]) {
-          <li><a href="#" (click)="$event.preventDefault(); focusField(e[0])">{{ fieldLabels[e[0]] }}: {{ e[1] }}</a></li>
-        }
-      </ul>
-    </div>
-  }
+<!-- 4 Percorso guidato: gli stessi componenti del modulo prodotti (ui/form). -->
+<form class="page-body guided-form" novalidate (submit)="$event.preventDefault(); submit()">
+  <app-error-summary [errors]="errorItems()" (pick)="focusField($any($event))" />
 
-  <!-- 1. Cosa vuoi identificare -->
-  <fieldset class="step" [attr.aria-invalid]="!!errors().type">
-    <legend><span class="step-n" aria-hidden="true">1</span> Cosa vuoi identificare?</legend>
+  <app-form-step [n]="1" legend="Cosa vuoi identificare?" [invalid]="!!errors().type">
     @if (typeEditable()) {
       @if (existing()?.type === 'Da specificare') {
         <p class="step-help">Questo GLN è stato creato senza tipo. Scegli quello giusto: i partner lo useranno di conseguenza.</p>
@@ -41,17 +31,7 @@
               <span class="gs1">{{ f.gs1 }}</span>
             </p>
             <p class="family-short">{{ f.short }}</p>
-            <div class="type-grid">
-              @for (t of f.types; track t) {
-                <label class="type-card" [class.on]="type() === t">
-                  <input type="radio" name="gln-type" [value]="t" [checked]="type() === t" (change)="type.set(t)" />
-                  <app-icon [name]="info[t].icon" [size]="24" [stroke]="1.7" />
-                  <strong>{{ t }}</strong>
-                  <span>{{ info[t].short }}</span>
-                  <span class="ex">Per esempio: {{ info[t].examples.join(', ') }}</span>
-                </label>
-              }
-            </div>
+            <app-choice-cards name="gln-type" [options]="f.options" [value]="type()" (changed)="type.set($any($event))" />
           </div>
         }
       </div>
@@ -68,12 +48,10 @@
         <span class="hint">Il tipo non si cambia dopo l’attivazione. Se ti serve un tipo diverso, crea un nuovo GLN.</span>
       </p>
     }
-  </fieldset>
+  </app-form-step>
 
   @if (type(); as t) {
-    <!-- 2. Dati -->
-    <fieldset class="step">
-      <legend><span class="step-n" aria-hidden="true">2</span> Come si chiama e dove si trova</legend>
+    <app-form-step [n]="2" legend="Come si chiama e dove si trova">
 
       <div class="field">
         <label for="f-name">Nome <span class="req" aria-hidden="true">*</span></label>
@@ -194,12 +172,9 @@
       } @else {
         <p class="step-help">L’indirizzo non serve: un {{ t.toLowerCase() }} non ha un indirizzo fisso.</p>
       }
+    </app-form-step>
 
-    </fieldset>
-
-    <!-- 3. Codice e registro -->
-    <fieldset class="step">
-      <legend><span class="step-n" aria-hidden="true">3</span> Codice e pubblicazione</legend>
+    <app-form-step [n]="3" legend="Codice e pubblicazione">
       <div class="code-box">
         <span class="code-label">{{ mode() === 'new' ? 'Codice GLN che verrà assegnato' : 'Codice GLN' }}</span>
         <span class="code-value">{{ code() }}</span>
@@ -214,27 +189,14 @@
           </span>
         </label>
       }
-    </fieldset>
+    </app-form-step>
   }
 
   <!-- Azioni: una sola principale. -->
-  <div class="actions">
-    <a class="btn-text" [routerLink]="cancelLink()">Annulla</a>
-    @if (mode() !== 'active') {
-      <button type="button" class="btn btn-secondary" (click)="saveDraft()">Salva come bozza</button>
-    }
-    <button type="submit" class="btn btn-primary">
-      @switch (mode()) {
-        @case ('new') {
-          Crea e attiva
-        }
-        @case ('draft') {
-          Attiva
-        }
-        @default {
-          Salva le modifiche
-        }
-      }
-    </button>
-  </div>
+  <app-form-actions
+    [cancelLink]="cancelLink()"
+    [draftLabel]="mode() !== 'active' ? 'Salva come bozza' : undefined"
+    [primaryLabel]="mode() === 'new' ? 'Crea e attiva' : mode() === 'draft' ? 'Attiva' : 'Salva le modifiche'"
+    (draft)="saveDraft()"
+  />
 </form>

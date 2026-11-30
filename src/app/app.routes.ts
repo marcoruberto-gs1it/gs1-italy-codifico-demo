@@ -50,6 +50,17 @@ export const routes: Routes = [
   { path: 'sedi-localita/nuova', pathMatch: 'full', redirectTo: 'gln/nuovo' },
   { path: 'sedi-localita/:gln', pathMatch: 'full', redirectTo: 'gln/:gln' },
   { path: 'sedi-localita/:gln/modifica', pathMatch: 'full', redirectTo: 'gln/:gln/modifica' },
+  // 4 Percorso guidato: nuovo prodotto (?tipo=peso-fisso|imballo|peso-variabile) e bozza da completare.
+  {
+    path: 'prodotti/nuovo',
+    title: 'Nuovo prodotto · Codifico+',
+    loadComponent: () => import('./pages/product-form/product-form-page').then((m) => m.ProductFormPage),
+  },
+  {
+    path: 'prodotti/:gtin/modifica',
+    title: 'Modifica prodotto · Codifico+',
+    loadComponent: () => import('./pages/product-form/product-form-page').then((m) => m.ProductFormPage),
+  },
   { path: 'prodotti/:gtin', pathMatch: 'full', redirectTo: 'prodotti/:gtin/base' },
   {
     path: 'prodotti/:gtin/:tab',

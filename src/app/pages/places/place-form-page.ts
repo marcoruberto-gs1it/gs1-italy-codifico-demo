@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { BREADCRUMB, Crumb, GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_PREFIX, GLN_TYPE_INFO, GLN_TYPES, GlnAi, GlnType } from '../../core/gln-data';
 import { GlnDraft, GlnStore } from '../../core/gln-store';
 import { Icon } from '../../ui/icon';
+import { ChoiceOption, GUIDED_FORM } from '../../ui/form/form-parts';
 import { PageHeader } from '../../ui/page-header';
 import { Toasts } from '../../ui/toast';
 
@@ -19,7 +20,7 @@ const COUNTRIES = ['Italia', 'Austria', 'Francia', 'Germania', 'Regno Unito', 'S
  */
 @Component({
   selector: 'app-place-form-page',
-  imports: [RouterLink, Icon, PageHeader],
+  imports: [Icon, PageHeader, ...GUIDED_FORM],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './place-form-page.html',
   styleUrls: ['../product/product-page.css', './place-page.css', './place-form-page.css'],
@@ -41,7 +42,13 @@ export class PlaceFormPage {
   protected readonly families = (['417', '414'] as GlnAi[]).map((ai) => ({
     ai,
     ...GLN_AI[ai],
-    types: GLN_TYPES.filter((t) => GLN_TYPE_INFO[t].ai === ai),
+    options: GLN_TYPES.filter((t) => GLN_TYPE_INFO[t].ai === ai).map<ChoiceOption>((t) => ({
+      value: t,
+      icon: GLN_TYPE_INFO[t].icon,
+      title: t,
+      text: GLN_TYPE_INFO[t].short,
+      examples: GLN_TYPE_INFO[t].examples,
+    })),
   }));
   protected readonly countries = COUNTRIES;
   protected readonly prefix = GLN_PREFIX;
@@ -116,6 +123,7 @@ export class PlaceFormPage {
   protected errors = computed(() => (this.submitted() ? this.validate(this.wantsFull()) : {}));
   private wantsFull = signal(true);
   protected errorList = computed(() => Object.entries(this.errors()) as [Field, string][]);
+  protected errorItems = computed(() => this.errorList().map(([field, message]) => ({ field, label: this.fieldLabels[field], message })));
 
   protected readonly fieldLabels: Record<Field, string> = {
     type: 'Tipo',

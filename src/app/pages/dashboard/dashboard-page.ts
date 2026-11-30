@@ -270,7 +270,7 @@ export class DashboardPage {
         this.helpOpen.set(true);
         break;
       case 'single':
-        this.notInDemo();
+        void this.router.navigate(['/prodotti/nuovo']);
         break;
       case 'import':
         this.toasts.show('Importazione dello storico non inclusa nella demo', 'info');
