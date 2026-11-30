@@ -30,6 +30,23 @@ interface NavEntry {
  * Intestazione di Codifico+: barra "Azienda attiva", logo con ricerca e profilo, menu principale.
  * Nella demo funzionano Dashboard, Prodotti e GLN; le altre voci rispondono con un avviso.
  */
+/**
+ * La voce dei GLN: la sigla che gli utenti cercano, con il sottotitolo che spiega cosa sono (1.1),
+ * subito dopo la voce indicata in config.ts (1.2: dopo Prodotti).
+ */
+function insertGln(entries: NavEntry[]): NavEntry[] {
+  const gln: NavEntry = {
+    label: GLN_SECTION.menuLabel,
+    subtitle: GLN_SECTION.menuSubtitle,
+    items: [
+      { label: GLN_SECTION.listLabel, route: '/sedi-localita' },
+      { label: GLN_SECTION.createLabel, route: '/sedi-localita/nuova', create: true },
+    ],
+  };
+  const after = entries.findIndex((e) => e.label === GLN_SECTION.menuAfter);
+  return after < 0 ? [...entries, gln] : [...entries.slice(0, after + 1), gln, ...entries.slice(after + 1)];
+}
+
 @Component({
   selector: 'app-header',
   imports: [Gs1Logo, Icon, RouterLink, RouterLinkActive],
@@ -47,19 +64,10 @@ export class AppHeader {
 
   protected openMenu = signal<string | null>(null);
 
-  /** Le voci di menu di Codifico+ in produzione. */
-  protected readonly nav: NavEntry[] = [
+  /** Le voci di menu di Codifico+ in produzione; i GLN si inseriscono con insertGln. */
+  protected readonly nav: NavEntry[] = insertGln([
     { label: 'Dashboard', route: '/dashboard' },
     { label: 'Prefissi' },
-    // 1.1: la sigla che gli utenti cercano, con il sottotitolo che spiega cosa sono (config.ts).
-    {
-      label: GLN_SECTION.menuLabel,
-      subtitle: GLN_SECTION.menuSubtitle,
-      items: [
-        { label: GLN_SECTION.listLabel, route: '/sedi-localita' },
-        { label: GLN_SECTION.createLabel, route: '/sedi-localita/nuova', create: true },
-      ],
-    },
     {
       label: 'Prodotti',
       items: [
@@ -84,7 +92,7 @@ export class AppHeader {
       label: 'Richieste',
       items: [{ label: 'Visualizza le richieste' }, { label: 'Nuova richiesta', create: true }],
     },
-  ];
+  ]);
 
   protected toggle(menu: string, event: Event): void {
     event.stopPropagation();

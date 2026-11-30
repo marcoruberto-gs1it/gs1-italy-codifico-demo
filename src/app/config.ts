@@ -19,6 +19,11 @@ export const GLN_SECTION = {
   menuSubtitle: 'Sedi e località',
   /** Titolo della pagina e delle briciole di pane. */
   pageTitle: 'GLN – Sedi e località',
+  /**
+   * 1.2 Posizione nel menu: subito dopo questa voce. Il GTIN resta il motivo principale per cui
+   * le aziende usano Codifico, quindi Prodotti viene prima.
+   */
+  menuAfter: 'Prodotti',
   /** Voci del sottomenu. */
   listLabel: 'Visualizza i GLN',
   createLabel: 'Nuovo GLN',
