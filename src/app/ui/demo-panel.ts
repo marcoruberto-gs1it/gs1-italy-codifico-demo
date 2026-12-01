@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { DemoState, GlnAmount } from '../core/dashboard-data';
 import { DemoControls } from '../core/demo-controls';
+import { DismissedBanners } from '../pages/dashboard/dismissed-banners';
 import { Icon } from './icon';
 import { Toasts } from './toast';
 
@@ -20,7 +21,7 @@ interface Group {
 /**
  * Pannello demo, solo nel prototipo: cambia lo stato dei dati per mostrare i casi discussi con i
  * colleghi (primo accesso o utente attivo, uno o molti GLN, completezza bassa o alta, una o più
- * aziende collegate, visite).
+ * aziende collegate, visite, filtri a destra o in alto) e riapre i box chiusi della home.
  * Un pulsante in basso a sinistra apre il pannello; Esc o un clic fuori lo chiudono.
  */
 @Component({
@@ -146,6 +147,9 @@ interface Group {
       line-height: 1.4;
     }
     .foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
       padding: 10px 16px 14px;
     }
     .foot button {
@@ -194,6 +198,8 @@ interface Group {
         }
         <div class="foot">
           <button type="button" (click)="reset()">Torna allo stato iniziale</button>
+          <!-- Svuota le preferenze salvate: box di benvenuto e box novità tornano visibili. -->
+          <button type="button" (click)="restoreBoxes()">Ripristina box chiusi</button>
         </div>
       </section>
     }
@@ -204,6 +210,7 @@ interface Group {
 })
 export class DemoPanel {
   private controls = inject(DemoControls);
+  private banners = inject(DismissedBanners);
   private toasts = inject(Toasts);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -276,6 +283,11 @@ export class DemoPanel {
     this.controls.reset();
     this.controls.setGlnAmount('molti');
     this.toasts.show('Pannello demo: stato iniziale');
+  }
+
+  protected restoreBoxes(): void {
+    this.banners.reset();
+    this.toasts.show('Box della home ripristinati: benvenuto e novità tornano visibili');
   }
 
   protected onDocumentClick(event: MouseEvent): void {
