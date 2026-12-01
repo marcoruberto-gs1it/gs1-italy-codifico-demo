@@ -56,6 +56,7 @@ export type TermId =
   | 'linkType'
   | 'defaultLink'
   | 'dataSource'
+  | 'dataSourceVariant'
   | 'visits'
   | 'glnCode';
 
@@ -70,19 +71,27 @@ export interface GlossaryEntry {
   lines?: string[];
 }
 
-/* ---- 3.2 Fonte dei dati (da valutare) ------------------------------------------------------ */
+/* ---- 3.2 Filtro per fonte dati (variante demo) --------------------------------------------- */
 
 export type DataSource = 'Locale' | 'GDSN' | 'Immagino';
 
 /**
- * Nomi delle fonti dei dati in tabella, nei filtri e nel tooltip. Da valutare: chiamare le fonti
- * con il nome del servizio, "Allineo" al posto di "GDSN", coerente con "Immagino". Per provarlo
- * basta cambiare l'etichetta qui. Il filtro di una fonte compare solo se l'azienda ha prodotti
- * arrivati da quella fonte.
+ * Nomi delle fonti dei dati in tabella, nei filtri, nel tooltip e nell'esportazione. Il filtro di
+ * una fonte compare solo se l'azienda ha prodotti arrivati da quella fonte (comportamento attuale).
  */
 export const DATA_SOURCES: Record<DataSource, string> = {
   Locale: 'Locale',
   GDSN: 'GDSN',
+  Immagino: 'Immagino',
+};
+
+/**
+ * Variante con i filtri in alto (pannello demo): le fonti hanno il nome del servizio, "Allineo" al
+ * posto di "GDSN", coerente con "Immagino".
+ */
+export const DATA_SOURCES_VARIANT: Record<DataSource, string> = {
+  Locale: 'Locale',
+  GDSN: 'Allineo',
   Immagino: 'Immagino',
 };
 
@@ -136,6 +145,17 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
       `${DATA_SOURCES.Locale}: inseriti in Codifico.`,
       `${DATA_SOURCES.GDSN}: prodotti pubblicati al Target Market Italia o al GLN di Codifico. Codifico registra solo i GTIN che mancano.`,
       `${DATA_SOURCES.Immagino}: se un dato arriva anche da ${DATA_SOURCES.GDSN}, vale quello di ${DATA_SOURCES.Immagino}, anche negli aggiornamenti.`,
+    ],
+  },
+  // 3.2 Lo stesso tooltip nella variante con i filtri in alto, con i nomi dei servizi.
+  dataSourceVariant: {
+    term: 'Fonte dei dati',
+    question: 'Da dove arrivano i dati dei prodotti?',
+    text: 'Da dove arrivano i dati della scheda prodotto:',
+    lines: [
+      `${DATA_SOURCES_VARIANT.Locale}: inseriti in Codifico.`,
+      `${DATA_SOURCES_VARIANT.GDSN} (GDSN): prodotti pubblicati al Target Market Italia o al GLN di Codifico. Codifico registra solo i GTIN che mancano.`,
+      `${DATA_SOURCES_VARIANT.Immagino}: se un dato arriva anche da ${DATA_SOURCES_VARIANT.GDSN}, vale quello di ${DATA_SOURCES_VARIANT.Immagino}, anche negli aggiornamenti.`,
     ],
   },
   visits: {

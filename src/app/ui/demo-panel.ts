@@ -266,7 +266,7 @@ export class DemoPanel {
         { value: 'destra', label: 'A destra, come oggi' },
         { value: 'alto', label: 'In alto' },
       ],
-      hint: 'In alto: aggregati cliccabili che filtrano la tabella, che guadagna spazio.',
+      hint: 'In alto: aggregati cliccabili che filtrano la tabella, che guadagna spazio; le fonti dei dati hanno il nome del servizio (Allineo, Immagino).',
     },
   ];
 

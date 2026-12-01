@@ -11,7 +11,7 @@ Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.t
 - soglie della completezza (50% e 90%): `COMPLETENESS`;
 - testo che sostituisce "il codice resta tuo": `MICROCOPY.keepHistory`;
 - elenco delle guide per sezione: `MANUALS`;
-- nome delle fonti dei dati ("Allineo" al posto di "GDSN"): `DATA_SOURCES`;
+- nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo" nella variante con i filtri in alto);
 - dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
 
 Componenti comuni: intestazione standard con breadcrumb (`ui/page-header.ts`) e percorso guidato di creazione e modifica (`ui/form/`), usato da GLN e prodotti.

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, DATA_SOURCES_VARIANT, SECTION_HEADERS } from '../../config';
 import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoControls } from '../../core/demo-controls';
@@ -70,7 +70,8 @@ export class ProductsPage {
   protected store = inject(DemoStore);
   protected tutorialOpen = signal(false);
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.fixed.title }];
-  protected readonly sources = DATA_SOURCES;
+  /** 3.2 Nella variante con i filtri in alto le fonti hanno il nome del servizio (Allineo). */
+  protected sources = computed(() => (this.filterPlace() === 'alto' ? DATA_SOURCES_VARIANT : DATA_SOURCES));
   /** 3.2 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
   private controls = inject(DemoControls);
   protected filterPlace = computed(() => this.controls.state().filters);
@@ -224,10 +225,10 @@ export class ProductsPage {
       {
         id: 'source',
         label: 'Fonte dei dati',
-        info: 'dataSource',
+        info: this.filterPlace() === 'alto' ? 'dataSourceVariant' : 'dataSource',
         // Una fonte compare solo se l'azienda ha prodotti arrivati da lì (o se il filtro è attivo).
         items: [item('source', 'Locale', '#7d8c99'), item('source', 'GDSN', '#d22630'), item('source', 'Immagino', '#f6a623')]
-          .map((i) => ({ ...i, label: DATA_SOURCES[i.value as Source] }))
+          .map((i) => ({ ...i, label: this.sources()[i.value as Source] }))
           .filter((i) => i.count > 0 || this.isOn('source', i.value)),
       },
     ];
@@ -305,7 +306,7 @@ export class ProductsPage {
   protected exportCsv(): void {
     const head = ['Codice prodotto', 'Tipo', 'Stato', 'Fonte', 'Descrizione', 'Data modifica', 'Mercato', 'GS1 Digital Link'];
     const lines = this.filtered().map((r) =>
-      [r.gtin, r.type, r.status, DATA_SOURCES[r.source], r.description, this.date(r.modified), r.markets.join(' '), this.linkCount(r.gtin)]
+      [r.gtin, r.type, r.status, this.sources()[r.source], r.description, this.date(r.modified), r.markets.join(' '), this.linkCount(r.gtin)]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(';'),
     );

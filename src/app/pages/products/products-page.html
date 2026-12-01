@@ -109,7 +109,7 @@
             <td class="col-status">
               <span class="badge" [class]="'badge ' + r.status.toLowerCase()">{{ r.status }}</span>
               @if (r.source !== 'Locale') {
-                <span class="badge" [class]="'badge ' + r.source.toLowerCase()">{{ sources[r.source] }}</span>
+                <span class="badge" [class]="'badge ' + r.source.toLowerCase()">{{ sources()[r.source] }}</span>
               }
               @if (isDemo(r.gtin)) {
                 <span class="badge demo" title="Prodotto consultabile nella demo">Demo</span>
