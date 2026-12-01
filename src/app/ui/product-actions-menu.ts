@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DemoStore } from '../core/demo-store';
 import { Icon } from './icon';
@@ -8,6 +8,8 @@ import { Toasts } from './toast';
  * Menu a tendina (⌄) di un prodotto, come in Codifico+: Genera barcode, Crea variante,
  * Crea imballo. In più la novità: "Gestisci GS1 Digital Link".
  * Usato nell'elenco prodotti e negli ultimi codici registrati della home.
+ * Il menu è in posizione fissa, calcolata all'apertura: le tabelle scorrono nel loro riquadro e
+ * lo taglierebbero. Se sotto non c'è spazio si apre verso l'alto; si chiude se la pagina scorre.
  */
 @Component({
   selector: 'app-product-actions-menu',
@@ -35,10 +37,8 @@ import { Toasts } from './toast';
       border-color: var(--gs1-blue);
     }
     ul {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 2px);
-      z-index: 20;
+      position: fixed;
+      z-index: 60;
       min-width: 220px;
       margin: 0;
       padding: 6px 0;
@@ -119,12 +119,20 @@ import { Toasts } from './toast';
       <app-icon name="chevron-down" [size]="16" [stroke]="2" />
     </button>
     @if (open()) {
-      <ul role="menu">
-        <li><button type="button" role="menuitem" class="item" (click)="generate()">Genera barcode</button></li>
-        <li><button type="button" role="menuitem" class="item" (click)="notInDemo()">Crea variante</button></li>
-        <li><button type="button" role="menuitem" class="item" (click)="notInDemo()">Crea imballo</button></li>
+      <ul role="menu" [style.top.px]="pos().top" [style.bottom.px]="pos().bottom" [style.right.px]="pos().right">
+        <li role="none"><button type="button" role="menuitem" class="item" (click)="generate()">Genera barcode</button></li>
+        <li role="none"><button type="button" role="menuitem" class="item" (click)="createVariant()">Crea variante</button></li>
+        <li role="none">
+          <!-- Un imballo contiene solo prodotti finalizzati (4.3). -->
+          <button type="button" role="menuitem" class="item" [disabled]="status() === 'Bozza'" (click)="createCase()">
+            Crea imballo
+            @if (status() === 'Bozza') {
+              <span class="item-hint">Disponibile dopo la finalizzazione</span>
+            }
+          </button>
+        </li>
         <li class="sep" role="presentation"></li>
-        <li>
+        <li role="none">
           <!-- Digital Link solo sui prodotti finalizzati (specifica §4.1, §8). -->
           <button
             type="button"
@@ -157,11 +165,42 @@ export class ProductActionsMenu {
   private host = inject(ElementRef<HTMLElement>);
 
   protected open = signal(false);
+  protected pos = signal<{ top: number | null; bottom: number | null; right: number }>({ top: null, bottom: null, right: 0 });
   protected isDemo = () => this.store.has(this.gtin());
+
+  constructor() {
+    const close = () => this.open() && this.open.set(false);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    });
+  }
 
   protected toggle(event: Event): void {
     event.stopPropagation();
+    if (!this.open()) {
+      const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      const up = window.innerHeight - r.bottom < 280 && r.top > 280;
+      this.pos.set({
+        top: up ? null : r.bottom + 2,
+        bottom: up ? window.innerHeight - r.top + 2 : null,
+        right: document.documentElement.clientWidth - r.right,
+      });
+    }
     this.open.update((v) => !v);
+  }
+
+  protected createVariant(): void {
+    this.open.set(false);
+    void this.router.navigate(['/prodotti/nuovo'], { queryParams: { da: this.gtin() } });
+  }
+
+  protected createCase(): void {
+    this.open.set(false);
+    if (this.status() === 'Bozza') return;
+    void this.router.navigate(['/imballi/nuovo'], { queryParams: { contenuto: this.gtin() } });
   }
 
   protected generate(): void {
@@ -179,11 +218,6 @@ export class ProductActionsMenu {
     if (this.status() === 'Bozza') return;
     if (!this.isDemo()) return this.onlyDemoProduct();
     void this.router.navigate(['/prodotti', this.gtin(), 'digital-link']);
-  }
-
-  protected notInDemo(): void {
-    this.open.set(false);
-    this.toasts.show('Funzione non inclusa nella demo', 'info');
   }
 
   private onlyDemoProduct(): void {
