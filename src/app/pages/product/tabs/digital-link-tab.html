@@ -58,20 +58,24 @@
           </p>
         </div>
       </div>
-      <button type="button" class="qr-card" (click)="previewOpen.set(true)">
-        <app-symbol-view class="qr" [drawing]="qr()" label="QR Code GS1 Digital Link del prodotto" />
-        <span class="qr-text">
-          <span class="qr-title">QR Code Standard GS1</span>
-          <span class="qr-sub">Scansiona e controlla esattamente cosa i consumatori vedranno con l’anteprima</span>
-        </span>
-      </button>
+      <!-- QR code in anteprima con il microcopy accanto: anteprima e download. -->
+      <div class="qr-card">
+        <button type="button" class="qr-preview" [attr.aria-label]="ps.qrPreview" (click)="previewOpen.set(true)">
+          <app-symbol-view class="qr" [drawing]="qr()" label="QR Code GS1 Digital Link del prodotto" />
+        </button>
+        <div class="qr-text">
+          <span class="qr-title">{{ ps.qrTitle }}</span>
+          <button type="button" class="qr-link" aria-haspopup="dialog" (click)="previewOpen.set(true)">{{ ps.qrPreview }}</button>
+          <button type="button" class="qr-download" aria-haspopup="dialog" (click)="generateQr.emit()">
+            <app-icon name="download" [size]="15" [stroke]="2" /> {{ ps.qrDownload }}
+          </button>
+        </div>
+      </div>
     </div>
     <p class="base-note">
       <app-icon name="info" [size]="16" [stroke]="1.8" />
       <span>
-        Il QR code con l’URL base è l’<strong>indice di tutti i link</strong> del prodotto: passando dal resolver di GS1 Italy porta
-        al link predefinito o alla pagina nella lingua preferita del consumatore. È un QR code <strong>statico</strong>: contiene solo il
-        GTIN, non lotto, scadenza o numero di serie.
+        {{ ps.qrNote }}
         @if (brindoRows().length) {
           Le annate Brindo hanno un QR code proprio, con il codice variante.
         }

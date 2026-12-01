@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DEFAULT_LINK } from '../../../config';
+import { DEFAULT_LINK, PRODUCT_SHEET } from '../../../config';
 import { qrCode } from '../../../core/barcode/symbols';
 import { DigitalLinkEntry, GeneratedLink } from '../../../core/demo-data';
 import { DemoStore, isActive } from '../../../core/demo-store';
@@ -36,6 +36,9 @@ import { ScanPreview } from '../previews/scan-preview';
 })
 export class DigitalLinkTab {
   protected readonly dl = DEFAULT_LINK;
+  protected readonly ps = PRODUCT_SHEET;
+  /** "Scarica / Configura QR": la scheda apre la generazione del QR code. */
+  readonly generateQr = output<void>();
   protected store = inject(DemoStore);
   private toasts = inject(Toasts);
 

@@ -14,51 +14,46 @@
     </span>
     <p subtitle class="subtitle">{{ store.product().description }}</p>
 
-  <div actions class="split">
+  <!-- Due CTA in alto a destra: la principale e "Altre azioni" (variante, imballo). -->
+  <div actions class="split head-btns">
     <button
       type="button"
       class="btn btn-primary split-main"
       [disabled]="!store.finalized()"
-      [attr.title]="store.finalized() ? null : 'Disponibile dopo la finalizzazione del prodotto'"
+      [attr.title]="store.finalized() ? null : ps.generateDisabled"
       (click)="openWizard()"
     >
-      Genera barcode/QR code
+      {{ ps.generate }}
     </button>
-    <button
-      type="button"
-      [disabled]="!store.finalized()"
-      class="split-toggle"
-      aria-label="Altre opzioni di generazione"
-      [attr.aria-expanded]="splitOpen()"
-      (click)="toggleSplit($event)"
-    >
-      <app-icon name="chevron-down" [size]="16" [stroke]="2.2" />
-    </button>
-    @if (splitOpen()) {
-      <ul class="split-menu" role="menu">
-        <li>
-          <button type="button" role="menuitem" (click)="openWizard('linear')">
-            <app-icon name="barcode" [size]="18" /> Barcode lineare EAN-13
-          </button>
-        </li>
-        <li>
-          <button
-            type="button"
-            role="menuitem"
-            [disabled]="!qrAvailable()"
-            [attr.title]="qrAvailable() ? null : 'Crea almeno un GS1 Digital Link per scaricare il QR code'"
-            (click)="openWizard('qr')"
-          >
-            <app-icon name="qrcode" [size]="18" /> QR Code GS1 Digital Link
-            @if (!qrAvailable()) {
-              <span class="menu-hint">Crea prima un GS1 Digital Link</span>
-            } @else if (!store.activeLinks().length) {
-              <span class="menu-hint">Per ora solo per le annate Brindo</span>
-            }
-          </button>
-        </li>
-      </ul>
-    }
+    <div class="more">
+      <button
+        type="button"
+        class="btn btn-secondary more-btn"
+        aria-haspopup="menu"
+        aria-controls="more-menu"
+        [attr.aria-expanded]="moreOpen()"
+        (click)="toggleMore($event)"
+      >
+        {{ ps.more }} <app-icon name="chevron-down" [size]="16" [stroke]="2.2" [class.flip]="moreOpen()" />
+      </button>
+      @if (moreOpen()) {
+        <ul class="split-menu" id="more-menu" role="menu" [attr.aria-label]="ps.more">
+          <li>
+            <button type="button" role="menuitem" (click)="createVariant()">
+              <app-icon name="layers" [size]="18" /> {{ ps.variant }}
+            </button>
+          </li>
+          <li>
+            <button type="button" role="menuitem" [disabled]="!store.finalized()" (click)="createCase()">
+              <app-icon name="package" [size]="18" /> {{ ps.case }}
+              @if (!store.finalized()) {
+                <span class="menu-hint">{{ ps.caseDisabled }}</span>
+              }
+            </button>
+          </li>
+        </ul>
+      }
+    </div>
   </div>
   </app-page-header>
 
@@ -92,7 +87,7 @@
           <app-brindo-tab />
         }
         @default {
-          <app-digital-link-tab />
+          <app-digital-link-tab (generateQr)="openWizard('qr')" />
         }
       }
     </div>

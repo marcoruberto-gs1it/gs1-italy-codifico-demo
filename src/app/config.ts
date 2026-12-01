@@ -547,6 +547,22 @@ export const DEFAULT_LINK = {
   updated: 'Link predefinito aggiornato',
 } as const;
 
+/* ---- Scheda prodotto: azioni e QR code ------------------------------------------------------ */
+
+/** Le due CTA in alto a destra nella scheda prodotto e il microcopy accanto al QR code. */
+export const PRODUCT_SHEET = {
+  generate: 'Genera barcode/QR code',
+  generateDisabled: 'Disponibile dopo la finalizzazione del prodotto',
+  more: 'Altre azioni',
+  variant: 'Crea variante di prodotto',
+  case: 'Crea imballo',
+  caseDisabled: 'Disponibile dopo la finalizzazione',
+  qrTitle: 'QR Code Standard GS1',
+  qrPreview: 'Controlla con l’anteprima cosa vedranno i consumatori scansionando il QR code',
+  qrDownload: 'Scarica / Configura QR',
+  qrNote: 'Il QR code statico contiene solo questo indirizzo e non cambia: puoi modificare i link senza ristampare l’etichetta.',
+} as const;
+
 /* ---- 2.4 Azienda attiva --------------------------------------------------------------------- */
 
 /**

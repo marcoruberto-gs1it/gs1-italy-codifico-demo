@@ -55,14 +55,16 @@
   animation: appear 0.35s var(--ease);
 }
 
+/* URL e QR code affiancati se c'è spazio; altrimenti il QR code va sotto, con il microcopy accanto. */
 .base-row {
   display: flex;
-  gap: 19px;
+  flex-wrap: wrap;
+  gap: 16px 19px;
   margin-top: 13px;
 }
 
 .url-box {
-  flex: 1 1 890px;
+  flex: 1 1 540px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -101,45 +103,82 @@
   font-size: 14.5px;
 }
 
+/* QR code in anteprima con il microcopy accanto: titolo, link all'anteprima, download. */
 .qr-card {
-  flex: 0 1 416px;
+  flex: 1 1 360px;
   display: flex;
   align-items: center;
-  gap: 17px;
+  gap: 18px;
   min-height: 91px;
-  padding: 6px 14px 6px 22px;
-  border: 1px solid var(--border);
-  background: #fff;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.qr-card:hover {
+.qr-preview {
+  flex: none;
+  padding: 4px;
+  border: 1px solid var(--border-soft);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.qr-preview:hover {
   border-color: var(--gs1-blue-text);
-  box-shadow: 0 6px 18px rgb(0 44 108 / 0.1);
 }
 
 .qr {
-  flex: none;
+  display: block;
   width: 86px;
 }
 
 .qr-text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .qr-title {
   color: var(--gs1-blue-text);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 
-.qr-sub {
-  color: var(--muted);
+.qr-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gs1-link);
+  font: inherit;
   font-size: 13.5px;
-  line-height: 1.25;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.qr-link:hover {
+  color: var(--gs1-blue);
+}
+
+.qr-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--gs1-orange-hover);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qr-download:hover {
+  border-color: var(--gs1-orange);
 }
 
 /* ---- Link associati ----------------------------------------------------------------------- */

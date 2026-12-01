@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { BREADCRUMB, Crumb } from '../../config';
+import { Router, RouterLink } from '@angular/router';
+import { BREADCRUMB, Crumb, PRODUCT_SHEET } from '../../config';
 import { DemoStore } from '../../core/demo-store';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
@@ -19,11 +19,13 @@ export type ProductTab = 'base' | 'ecologicamente' | 'brindo' | 'digital-link';
   selector: 'app-product-page',
   imports: [Icon, InfoTip, PageHeader, RouterLink, BaseTab, EcoTab, BrindoTab, DigitalLinkTab, ProductSidebar, BarcodeWizard],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:click)': 'onDocumentClick($event)' },
+  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'moreOpen.set(false)' },
   templateUrl: './product-page.html',
   styleUrl: './product-page.css',
 })
 export class ProductPage {
+  protected readonly ps = PRODUCT_SHEET;
+  private router = inject(Router);
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, BREADCRUMB.fixed, { label: BREADCRUMB.productSheet }];
 
   /** Parametro di rotta :tab (withComponentInputBinding). */
@@ -66,25 +68,37 @@ export class ProductPage {
 
   protected wizardOpen = signal(false);
   protected wizardKind = signal<BarcodeKind | null>(null);
-  protected splitOpen = signal(false);
+  protected moreOpen = signal(false);
 
   ngOnInit(): void {
     if (this.genera() && this.store.finalized()) this.openWizard();
   }
 
   protected openWizard(kind: BarcodeKind | null = null): void {
-    this.splitOpen.set(false);
+    this.moreOpen.set(false);
     this.wizardKind.set(kind);
     this.wizardOpen.set(true);
   }
 
-  protected toggleSplit(event: Event): void {
+  protected toggleMore(event: Event): void {
     event.stopPropagation();
-    this.splitOpen.update((v) => !v);
+    this.moreOpen.update((v) => !v);
+  }
+
+  /** Altre azioni › Crea variante di prodotto: nuovo prodotto a partire da questo. */
+  protected createVariant(): void {
+    this.moreOpen.set(false);
+    void this.router.navigate(['/prodotti/nuovo'], { queryParams: { da: this.store.product().gtin } });
+  }
+
+  /** Altre azioni › Crea imballo: imballo omogeneo che contiene questo prodotto. */
+  protected createCase(): void {
+    this.moreOpen.set(false);
+    void this.router.navigate(['/imballi/nuovo'], { queryParams: { contenuto: this.store.product().gtin } });
   }
 
   protected onDocumentClick(event: MouseEvent): void {
-    const split = this.host.nativeElement.querySelector('.split');
-    if (split && !split.contains(event.target as Node)) this.splitOpen.set(false);
+    const more = this.host.nativeElement.querySelector('.more');
+    if (more && !more.contains(event.target as Node)) this.moreOpen.set(false);
   }
 }

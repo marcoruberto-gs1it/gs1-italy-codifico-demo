@@ -37,6 +37,25 @@
   padding: 0 22px;
 }
 
+.head-btns {
+  gap: 8px;
+}
+
+.more {
+  position: relative;
+}
+
+.more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 41px;
+}
+
+.more-btn .flip {
+  transform: rotate(180deg);
+}
+
 .split-toggle {
   width: 41px;
   height: 41px;
