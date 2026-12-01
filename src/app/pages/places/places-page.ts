@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BREADCRUMB, Crumb, GLN_SECTION } from '../../config';
-import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GLN_USES, GlnAi, GlnRecord, GlnType } from '../../core/gln-data';
+import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GlnRecord, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
@@ -15,10 +15,11 @@ type FilterGroup = 'type' | 'status' | 'registry';
 
 /**
  * "GLN" (ex "I miei GLN"): l'elenco dei GLN dell'azienda, con la stessa struttura
- * di Prodotti a peso fisso (ricerca, ordinamento, paginazione, filtri a destra).
- * Rispetto a oggi: un'introduzione che spiega cosa sono e a cosa servono, tipi in parole
- * semplici, una sola colonna di stato e una per il registro GS1 al posto di tre badge, un
- * invito a completare i GLN con il tipo da specificare.
+ * di Prodotti a peso fisso (ricerca, ordinamento, paginazione, filtri in alto).
+ * Rispetto a oggi: cosa sono i GLN in breve sotto il titolo (SECTION_HEADERS.gln), tipi in
+ * parole semplici, una sola colonna di stato e una per il registro GS1 al posto di tre badge,
+ * un invito a completare i GLN con il tipo da specificare. I tipi sono spiegati nel modulo
+ * «Nuovo GLN», dove servono.
  */
 @Component({
   selector: 'app-places-page',
@@ -37,13 +38,6 @@ export class PlacesPage {
   protected readonly info = GLN_TYPE_INFO;
   protected readonly types = GLN_TYPES;
   protected readonly ai = GLN_AI;
-  /** I tipi raggruppati per AI, per l'introduzione. */
-  protected readonly families = (['417', '414'] as GlnAi[]).map((ai) => ({
-    ai,
-    ...GLN_AI[ai],
-    types: GLN_TYPES.filter((t) => GLN_TYPE_INFO[t].ai === ai),
-  }));
-  protected readonly uses = GLN_USES;
 
   protected pageSize = signal(10);
   protected page = signal(0);

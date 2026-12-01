@@ -19,7 +19,6 @@ import {
 } from '../../config';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPE_INFO } from '../../core/gln-data';
-import { GlnStore } from '../../core/gln-store';
 import { Meter, Part, SegmentedBar, Sparkline, VIZ } from '../../ui/charts';
 import { HelpPanel } from '../../ui/help-panel';
 import { InfoTip } from '../../ui/info-tip';
@@ -69,7 +68,6 @@ const DEMO_ONLY = 'Nella demo sono consultabili i prodotti con l’etichetta “
 export class DashboardPage {
   protected m = inject(DashboardModel);
   private toasts = inject(Toasts);
-  private places = inject(GlnStore);
   private router = inject(Router);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private injector = inject(Injector);
@@ -401,9 +399,8 @@ export class DashboardPage {
     return this.plural(n, one, many);
   }
 
-  /** Dalla Guida: apre la pagina dei GLN con l'introduzione "Cosa sono e a cosa servono". */
-  protected openPlacesIntro(): void {
-    this.places.introClosed.set(false);
+  /** Dalla Guida: apre la pagina dei GLN, che spiega in breve cosa sono sotto il titolo. */
+  protected openPlaces(): void {
     this.helpOpen.set(false);
     void this.router.navigate(['/gln']);
   }

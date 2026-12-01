@@ -298,7 +298,7 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   gln: {
     title: GLN_SECTION.pageTitle,
     description:
-      'I codici GLN che identificano la tua azienda, i suoi luoghi e i suoi reparti. Li usano clienti, fornitori ed enti di certificazione per sapere chi sei e dove consegnare.',
+      'Il GLN è il codice GS1 che identifica un soggetto, come la tua azienda o un suo reparto, oppure un luogo, come un magazzino, un punto vendita o un furgone. Clienti, fornitori e trasportatori lo usano in ordini, fatture e consegne.',
     manual: 'gln',
   },
   digitalLink: {

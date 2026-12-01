@@ -58,6 +58,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - La voce è la terza fra le sezioni del menu (Prefissi, Prodotti, GLN), subito accanto a Prodotti. Il sottomenu ha «Visualizza i GLN» e «+ Nuovo GLN».
 - Gli indirizzi diventano `/gln`, `/gln/nuovo` e `/gln/{codice}`; i vecchi indirizzi portano ai nuovi.
 - Perché: è il termine con cui gli utenti cercano la sezione, perché lo usano i certificatori (per esempio IFS).
+- Nella pagina GLN non c’è più il blocco «Cosa sono i GLN». Una spiegazione breve sta sotto il titolo, nell’intestazione standard (2.7): «Il GLN è il codice GS1 che identifica un soggetto, come la tua azienda o un suo reparto, oppure un luogo, come un magazzino, un punto vendita o un furgone. Clienti, fornitori e trasportatori lo usano in ordini, fatture e consegne.» I tipi di GLN restano spiegati nel modulo «Nuovo GLN», con schede ed esempi, e nel tooltip accanto al titolo.
 
 **1.2 GLN in dashboard – Deciso**
 - Nel riquadro «La tua azienda» c’è il GLN di base, con la definizione «Il GLN che identifica la tua azienda come soggetto giuridico».
@@ -206,6 +207,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - I pulsanti in testata hanno le stesse icone in tutte le sezioni: ↑ Importa, ↓ Esporta, + Aggiungi.
 - Dashboard: sotto i 1200 px la colonna «La tua azienda» va sotto, così le tre schede di sintesi restano leggibili. Le tabelle che non entrano scorrono nel loro riquadro.
 - Il menu ⌄ delle righe non viene più tagliato dalla tabella; se sotto non c’è spazio si apre verso l’alto.
+- Le voci dei menu non vanno a capo. Su tablet e telefono, dove la barra del menu scorre, i pannelli restano interi e dentro lo schermo.
 - Controllo automatico a 390, 768, 1024 e 1440 px: nessun controllo disallineato sulla stessa riga e nessun elemento che esce dal suo riquadro.
 
 **Accessibilità**

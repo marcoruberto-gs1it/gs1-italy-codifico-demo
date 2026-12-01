@@ -2,7 +2,6 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 import { GlnRecord, SEED_GLNS, nextGln } from './gln-data';
 
 const STORAGE_KEY = 'codifico-demo:gln:v3';
-const INTRO_KEY = 'codifico-demo:gln:intro-chiusa';
 
 /** Tempo simulato perché un GLN pubblicato diventi visibile ai partner sul registro. */
 export const PUBLISH_DELAY_MS = 4000;
@@ -18,14 +17,10 @@ export class GlnStore {
   private readonly state = signal<GlnRecord[]>(load());
   readonly all = this.state.asReadonly();
 
-  /** L'introduzione "Cosa sono e a cosa servono" è stata chiusa con "Ho capito". */
-  readonly introClosed = signal(loadIntro());
-
   readonly legalEntity = computed(() => this.all().find((g) => g.type === 'Azienda') ?? null);
 
   constructor() {
     effect(() => save(STORAGE_KEY, this.state()));
-    effect(() => save(INTRO_KEY, this.introClosed()));
   }
 
   find(gln: string): GlnRecord | undefined {
@@ -87,7 +82,6 @@ export class GlnStore {
 
   reset(): void {
     this.state.set(structuredClone(SEED_GLNS));
-    this.introClosed.set(false);
   }
 
   /** Pannello demo: solo il GLN di base dell'azienda oppure tutti i GLN di esempio. */
@@ -114,14 +108,6 @@ function load(): GlnRecord[] {
     // Storage non disponibile o dati corrotti: si riparte dai dati di esempio.
   }
   return structuredClone(SEED_GLNS);
-}
-
-function loadIntro(): boolean {
-  try {
-    return sessionStorage.getItem(INTRO_KEY) === 'true';
-  } catch {
-    return false;
-  }
 }
 
 function save(key: string, value: unknown): void {

@@ -88,25 +88,6 @@ export const GLN_TYPE_INFO: Record<GlnType, GlnTypeInfo> = {
   },
 };
 
-/** Per che cosa i partner usano un GLN. */
-export const GLN_USES = [
-  {
-    icon: 'link' as IconName,
-    title: 'Ordini e fatture elettroniche',
-    text: 'Nei documenti scambiati con clienti e fornitori il GLN indica chi compra, chi vende e a chi fatturare.',
-  },
-  {
-    icon: 'truck' as IconName,
-    title: 'Consegne e logistica',
-    text: 'Sui documenti di trasporto e sulle etichette dei colli dice esattamente dove consegnare.',
-  },
-  {
-    icon: 'shield-check' as IconName,
-    title: 'Tracciabilità e certificazioni',
-    text: 'Identifica in modo univoco stabilimenti e magazzini nei percorsi di certificazione e di filiera.',
-  },
-];
-
 /** Lo stato del GLN in Codifico: una sola colonna al posto di Bozza/Finalizzato + Attivo/Non attivo. */
 export type GlnStatus = 'Bozza' | 'Attivo' | 'Non attivo';
 

@@ -1,13 +1,6 @@
 <!-- 2.7 Intestazione standard: titolo, testo e manuale da config.ts (SECTION_HEADERS.gln). -->
 <app-page-header section="gln" [crumbs]="crumbs">
   <app-info titleExtra term="gln" place="below" [size]="18" />
-  <span descExtra>
-    @if (store.introClosed()) {
-      <button type="button" class="link-inline" aria-controls="gln-intro" (click)="store.introClosed.set(false)">
-        Cosa sono e a cosa servono?
-      </button>
-    }
-  </span>
   <div actions class="head-actions">
     <a class="btn btn-outline" routerLink="/gln/importa"><app-icon name="upload" [size]="15" [stroke]="2" /> Importa</a>
     <button type="button" class="btn btn-outline" (click)="exportCsv()"><app-icon name="download" [size]="15" [stroke]="2" /> Esporta</button>
@@ -16,51 +9,6 @@
     </a>
   </div>
 </app-page-header>
-
-<!-- Introduzione: cosa sono i GLN, a cosa servono, quali tipi. Si chiude con "Ho capito". -->
-@if (!store.introClosed()) {
-  <section class="intro" id="gln-intro" aria-labelledby="intro-title">
-    <button type="button" class="intro-close" (click)="store.introClosed.set(true)">
-      Ho capito <app-icon name="close" [size]="15" [stroke]="2" />
-    </button>
-    <h2 id="intro-title">Cosa sono i GLN</h2>
-    <p class="intro-lead">
-      Il <strong>GLN</strong> (Global Location Number) è il codice GS1 che dice <strong>chi</strong> e <strong>dove</strong>: la tua
-      azienda, un magazzino, un ufficio. È per i luoghi quello che il GTIN è per i prodotti: un codice unico al mondo che clienti,
-      fornitori e trasportatori leggono nei loro sistemi.
-    </p>
-    <ul class="uses">
-      @for (u of uses; track u.title) {
-        <li>
-          <span class="use-icon"><app-icon [name]="u.icon" [size]="20" [stroke]="1.8" /></span>
-          <span><strong>{{ u.title }}</strong>{{ u.text }}</span>
-        </li>
-      }
-    </ul>
-    <h3 class="types-title">Un soggetto o un luogo: i due tipi di GLN secondo gli AI GS1</h3>
-    <div class="families">
-      @for (f of families; track f.ai) {
-        <div class="family">
-          <p class="family-head">
-            <span class="ai-tag" [attr.title]="'AI ' + f.ai + ' · ' + f.gs1">AI {{ f.ai }}</span>
-            <strong>{{ f.label }}</strong>
-          </p>
-          <p class="family-short">{{ f.short }}</p>
-          <ul class="types">
-            @for (t of f.types; track t) {
-              <li>
-                <app-icon [name]="info[t].icon" [size]="22" [stroke]="1.7" />
-                <strong>{{ t }}</strong>
-                <span>{{ info[t].short }}</span>
-                <span class="ex">Per esempio: {{ info[t].examples.join(', ') }}</span>
-              </li>
-            }
-          </ul>
-        </div>
-      }
-    </div>
-  </section>
-}
 
 @if (toSpecify().length) {
   <div class="notice" role="status">
