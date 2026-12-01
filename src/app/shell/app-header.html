@@ -95,13 +95,13 @@
             class="nav-link"
             [class.open]="openMenu() === entry.label"
             [attr.aria-expanded]="openMenu() === entry.label"
-            (click)="toggle(entry.label, $event)"
+            (click)="toggleNav(entry.label, $event)"
           >
             {{ entry.label }}
             <app-icon name="chevron-down" [size]="16" [stroke]="2" />
           </button>
           @if (openMenu() === entry.label) {
-            <ul class="menu nav-menu" role="menu">
+            <ul class="menu nav-menu" role="menu" [style.top.px]="navPos().top" [style.left.px]="navPos().left">
               @for (item of entry.items; track item.label) {
                 @if (item.caption) {
                   <li class="menu-group" role="presentation">{{ item.label }}</li>

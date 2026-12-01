@@ -260,11 +260,16 @@
   outline: none;
 }
 
-/* Pannelli del menu principale: attaccati alla barra, senza bordo, voci blu in grassetto. */
+/*
+ * Pannelli del menu principale: attaccati alla barra, senza bordo, voci blu in grassetto, su una
+ * riga. Posizione fissa calcolata all'apertura (app-header.ts): su tablet e telefono la barra
+ * scorre in orizzontale e taglierebbe il pannello.
+ */
 .nav-menu {
-  top: 100%;
-  left: 0;
+  position: fixed;
+  z-index: 70;
   min-width: 0;
+  max-width: calc(100vw - 16px);
   padding: 4px 0 6px;
   border: 0;
   box-shadow: 0 8px 20px rgb(0 20 50 / 0.14);
@@ -375,5 +380,10 @@
     height: auto;
     min-height: 40px;
     padding: 6px 10px;
+  }
+  /* Il pulsante va a destra: il menu si allinea al suo bordo destro e resta nello schermo. */
+  .company-menu {
+    left: auto;
+    right: 0;
   }
 }

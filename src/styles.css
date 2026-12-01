@@ -91,12 +91,15 @@ a:hover {
 }
 
 /* Link dentro un testo: sottolineati, così non si distinguono solo per il colore (WCAG 1.4.1). */
-/* Niente parole isolate a fine paragrafo o cella (per esempio «500 / g»). */
+/*
+ * Niente parole isolate a fine paragrafo o cella (per esempio «500 / g»). Solo lo stile
+ * (text-wrap-style): text-wrap è una scorciatoia che riattiverebbe l'a capo anche nei menu nowrap.
+ */
 p,
 li,
 td,
 dd {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 p a:not(.btn) {

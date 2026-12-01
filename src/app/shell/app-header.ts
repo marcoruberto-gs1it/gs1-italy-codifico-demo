@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ACTIVE_COMPANY, GLN_SECTION } from '../config';
 import { CatalogStore } from '../core/catalog-store';
@@ -67,8 +67,25 @@ export class AppHeader {
   private toasts = inject(Toasts);
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
+  private injector = inject(Injector);
 
   protected openMenu = signal<string | null>(null);
+  /** Posizione dei pannelli del menu principale (fissa: la barra scorre su tablet e telefono). */
+  protected navPos = signal({ top: 0, left: 0 });
+
+  constructor() {
+    // Un pannello del menu principale si chiude se la pagina o la barra scorrono.
+    const close = () => {
+      const open = this.openMenu();
+      if (open && this.nav.some((e) => e.label === open)) this.openMenu.set(null);
+    };
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    });
+  }
 
   /** Le voci di menu di Codifico+ in produzione; i GLN si inseriscono con insertGln. */
   protected readonly nav: NavEntry[] = insertGln([
@@ -103,6 +120,26 @@ export class AppHeader {
   protected toggle(menu: string, event: Event): void {
     event.stopPropagation();
     this.openMenu.update((m) => (m === menu ? null : menu));
+  }
+
+  /**
+   * Pannello del menu principale: sotto la voce, allineato a sinistra; se uscirebbe dallo
+   * schermo si sposta a sinistra quanto basta. Le voci non vanno a capo.
+   */
+  protected toggleNav(menu: string, event: Event): void {
+    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.navPos.set({ top: r.bottom, left: r.left });
+    this.toggle(menu, event);
+    afterNextRender(
+      () => {
+        const panel = this.host.nativeElement.querySelector('.nav-menu') as HTMLElement | null;
+        if (!panel) return;
+        const vw = document.documentElement.clientWidth;
+        const w = panel.getBoundingClientRect().width;
+        if (r.left + w > vw - 8) this.navPos.set({ top: r.bottom, left: Math.max(8, vw - 8 - w) });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected go(item: MenuItem | NavEntry): void {
