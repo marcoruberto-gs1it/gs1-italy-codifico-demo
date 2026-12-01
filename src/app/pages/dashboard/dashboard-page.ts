@@ -7,6 +7,7 @@ import {
   BoxId,
   COMPLETENESS,
   DASHBOARD_LAYOUT,
+  DL_NEWS,
   GLN_DASHBOARD,
   GLN_SECTION,
   MANUALS,
@@ -137,18 +138,19 @@ export class DashboardPage {
     }));
   });
 
-  /** Un solo annuncio alla volta: benvenuto senza prodotti finalizzati, altrimenti il Digital Link. */
-  protected banner = computed<'welcome' | 'dl'>(() => (this.m.dl().scope === 0 ? 'welcome' : 'dl'));
-
   /**
-   * Annunci chiusi con "Ho capito" (2.4): la scelta resta salvata per utente. Per mostrarli di
-   * nuovo: "Mostra di nuovo l'annuncio" nella Guida, oppure "Ripristina la demo" nel menu utente.
+   * Box della home chiusi con la X (2.4 benvenuto, 2.5 novità): la scelta resta salvata per utente.
+   * Si riaprono da "Mostra di nuovo i box chiusi" nella Guida o da "Ripristina box chiusi" nel
+   * pannello demo.
    */
   private dismissed = inject(DismissedBanners);
-  protected bannerDismissed = computed(() => this.dismissed.ids().includes(this.banner()));
-  protected bannerTitle = computed(() =>
-    this.banner() === 'dl' ? 'Arriva il GS1 Digital Link' : 'Inizia dal tuo primo prodotto',
-  );
+  protected readonly news = DL_NEWS;
+  protected welcomeClosed = computed(() => this.dismissed.ids().includes('welcome'));
+  protected newsClosed = computed(() => this.dismissed.ids().includes('dl'));
+  protected anyClosed = computed(() => this.welcomeClosed() || this.newsClosed());
+
+  /** 2.4 Box di benvenuto al posto della dashboard: senza GTIN registrati e se l'utente non l'ha chiuso. */
+  protected showWelcome = computed(() => this.m.firstAccess() && !this.welcomeClosed());
 
   constructor() {
     // I vecchi link ?scenario=a|b|c impostano lo stesso stato del pannello demo.
@@ -232,22 +234,20 @@ export class DashboardPage {
 
   /* ---- Annunci ---- */
 
-  /** L'utente ha preso atto dell'annuncio: sparisce e resta richiamabile dalla Guida. */
-  protected dismissBanner(): void {
-    this.setDismissed(true);
+  /** Chiude un box con la X: sparisce, la scelta resta salvata e si riapre dalla Guida. */
+  protected closeBox(id: 'welcome' | 'dl'): void {
+    this.dismissed.set(id, true);
     this.toasts.show(TUTORIAL_ACCESS.dismissedToast, 'info');
+    // Il focus va sui pulsanti Video tutorial e Guida, che restano sempre visibili.
     afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.guide-btn')?.focus(), {
       injector: this.injector,
     });
   }
 
-  protected restoreBanner(): void {
-    this.setDismissed(false);
+  protected restoreBoxes(): void {
+    this.dismissed.set('welcome', false);
+    this.dismissed.set('dl', false);
     this.helpOpen.set(false);
-  }
-
-  private setDismissed(value: boolean): void {
-    this.dismissed.set(this.banner(), value);
   }
 
   protected openVideo(): void {

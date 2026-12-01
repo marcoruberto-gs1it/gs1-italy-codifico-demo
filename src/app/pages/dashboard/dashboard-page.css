@@ -124,31 +124,30 @@ h1 {
   text-decoration: none !important;
 }
 
-/* "Ho capito": chiude l'annuncio. Testo e X insieme, area di clic ampia. */
-.close-banner {
+/* X di chiusura, uguale nei box di benvenuto e novità (2.4, 2.5): area di clic di 44 px. */
+.box-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  right: 10px;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid rgb(255 255 255 / 0.45);
   background: rgb(255 255 255 / 0.08);
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
 }
 
-.close-banner:hover {
+.box-close:hover {
   background: rgb(255 255 255 / 0.18);
 }
 
-.close-banner:focus-visible {
-  outline-color: #fff;
+.box-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .flip {

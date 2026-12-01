@@ -448,6 +448,8 @@ export const WELCOME = {
    */
   greeting: 'Benvenuto in Codifico,',
   title: 'Tre passi per iniziare',
+  /** Nome accessibile della X: il box si chiude e la scelta resta salvata (nel prototipo in localStorage). */
+  close: 'Chiudi il box Tre passi per iniziare',
   intro:
     'Codifico è il servizio di GS1 Italy per creare e gestire i codici della tua azienda: i GTIN dei prodotti, i GLN dei luoghi, i codici a barre e i QR code GS1 Digital Link.',
   steps: [
@@ -473,6 +475,23 @@ export const WELCOME = {
   ] as WelcomeStep[],
 } as const;
 
+/* ---- 2.5 Box novità GS1 Digital Link ------------------------------------------------------- */
+
+/**
+ * Il box "Arriva il GS1 Digital Link" è visibile a tutti gli utenti, finché non lo chiudono con la
+ * X (scelta salvata, come per il box di benvenuto). Stesso stile del box di benvenuto. Senza
+ * prodotti finalizzati l'azione principale è il video, perché non c'è ancora un prodotto da collegare.
+ */
+export const DL_NEWS = {
+  pill: 'Novità',
+  title: 'Arriva il GS1 Digital Link',
+  text: 'Un solo QR code in etichetta per tutti i contenuti del prodotto: pagina prodotto, allergeni, sostenibilità, in ogni lingua. Decidi tu dove arriva chi lo inquadra.',
+  pick: 'Scegli un prodotto da collegare',
+  how: 'Come funziona',
+  video: 'Guarda il video',
+  close: 'Chiudi il box Arriva il GS1 Digital Link',
+} as const;
+
 /* ---- 2.6 Tutorial e manuali ---------------------------------------------------------------- */
 
 /**
@@ -483,7 +502,10 @@ export const WELCOME = {
 export const TUTORIAL_ACCESS = {
   homeLink: 'Video tutorial',
   guideLink: 'Guida',
-  dismissedToast: 'Annuncio chiuso. Il video tutorial resta in alto, accanto a Guida, e nel pannello Guida.',
+  dismissedToast: 'Box chiuso. Video tutorial e Guida restano in alto a destra; lo riapri dal pannello Guida.',
+  /** Nel pannello Guida, se l'utente ha chiuso uno dei box della home. */
+  restoreBoxes: 'Mostra di nuovo i box chiusi',
+  restoreBoxesHint: 'Li ritrovi in cima alla dashboard',
   manualsTitle: 'Manuali per sezione',
   manualsText: 'Una guida breve per ogni sezione di Codifico: apri solo quella che ti serve.',
   /** Nel prototipo esiste solo la guida al GS1 Digital Link: le altre rispondono con questo avviso. */
