@@ -1021,3 +1021,11 @@ h1 {
     display: none;
   }
 }
+
+/* Tablet: con la colonna laterale le tabelle non entrano intere; scorrono nel loro riquadro. */
+@media (max-width: 1100px) {
+  .table-wrap {
+    position: relative;
+    overflow-x: auto;
+  }
+}
