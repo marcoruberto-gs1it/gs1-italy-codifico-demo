@@ -1,7 +1,25 @@
 /*
- * Nuovo prodotto e bozza da completare. Passi, schede del tipo, campi, errori e azioni sono quelli
+ * Nuovo prodotto a peso fisso e bozza da completare. Passi, campi, errori e azioni sono quelli
  * comuni del percorso guidato (ui/form/guided-form.css); qui solo le parti dei prodotti.
  */
+
+/* Variante di un prodotto esistente: i dati vengono dal prodotto di partenza. */
+.variant-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  background: var(--url-box);
+  border-left: 4px solid var(--gs1-blue);
+  font-size: 14px;
+}
+
+.variant-note app-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gs1-blue);
+}
 
 /* Contenuto netto: numero e unità di misura sulla stessa riga. */
 .inline-fields {
@@ -23,14 +41,6 @@
   height: 42px;
   border-color: var(--border);
   font-size: 14px;
-}
-
-/* Quantità e tipo di imballo affiancati. */
-.field-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
-  max-width: 560px;
 }
 
 /* Paesi di vendita: fieldset senza bordo, caselle in riga. */
@@ -63,10 +73,4 @@
   width: 18px;
   height: 18px;
   accent-color: var(--gs1-blue);
-}
-
-@media (max-width: 640px) {
-  .field-row {
-    grid-template-columns: 1fr;
-  }
 }

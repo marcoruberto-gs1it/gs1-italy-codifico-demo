@@ -335,7 +335,7 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   },
   productNew: {
     title: 'Nuovo prodotto',
-    description: 'Scegli cosa vuoi codificare: compaiono solo i campi che servono. Il GTIN lo assegna Codifico dal prefisso della tua azienda.',
+    description: 'Un prodotto a peso fisso: descrivilo, il GTIN lo assegna Codifico dal prefisso della tua azienda. Imballi e prodotti a peso variabile hanno la loro sezione.',
     manual: 'fixed',
   },
   productEdit: {
@@ -452,53 +452,17 @@ export const VARIABLE_FORM = {
   codeTypeLabel: { prezzo: 'Con il prezzo', peso: 'Con il peso' } as Record<'prezzo' | 'peso', string>,
 } as const;
 
-/* ---- 4 Percorso guidato di creazione ------------------------------------------------------- */
-
-export type ProductKind = 'fixed' | 'case' | 'variable';
+/* ---- 4 Percorso guidato: nuovo prodotto a peso fisso ---------------------------------------- */
 
 /**
  * Creazione e modifica usano gli stessi componenti in tutte le sezioni (ui/form), sul modello del
- * percorso guidato di creazione GLN: prima si sceglie il tipo, poi compaiono solo i campi di quel
- * tipo. Per i prodotti: peso fisso, imballo, peso variabile. Il manuale nell'intestazione segue il
- * tipo scelto.
+ * percorso guidato di creazione GLN, con campi che cambiano in base al tipo: tipo di GLN, imballo
+ * omogeneo o misto, codice a peso variabile con il prezzo o con il peso. Il prodotto a peso fisso
+ * ha un solo tipo: si parte dalla descrizione. Le marche vengono dalla sezione Marche.
  */
 export const PRODUCT_FORM = {
-  kinds: [
-    {
-      value: 'fixed',
-      icon: 'barcode',
-      title: 'Prodotto a peso fisso',
-      text: 'Venduto a unità, con un peso o un volume sempre uguale.',
-      examples: ['un pacco di pasta da 500 g', 'una bottiglia d’acqua da 1,5 l'],
-      manual: 'fixed',
-      /** Valore di ?tipo= nell'indirizzo, per arrivare con il tipo già scelto. */
-      param: 'peso-fisso',
-    },
-    {
-      value: 'case',
-      icon: 'package',
-      title: 'Imballo',
-      text: 'Un cartone, un fardello o un pallet che contiene più unità di un tuo prodotto.',
-      examples: ['un cartone da 12 bottiglie', 'un fardello da 6 confezioni'],
-      manual: 'cases',
-      param: 'imballo',
-    },
-    {
-      value: 'variable',
-      icon: 'scale',
-      title: 'Prodotto a peso variabile',
-      text: 'Venduto a peso: il prezzo cambia da un pezzo all’altro. Il codice lo assegna GS1 Italy.',
-      examples: ['un formaggio a tranci', 'un salume affettato al banco'],
-      manual: 'variable',
-      param: 'peso-variabile',
-    },
-  ] as { value: ProductKind; icon: IconName; title: string; text: string; examples: string[]; manual: ManualId; param: string }[],
-  /** Marche registrate dell'azienda (di fantasia). */
-  brands: ['GS1 Italy', 'Linea Esempio', 'Demo Bio'],
   units: ['g', 'kg', 'ml', 'cl', 'l', 'pezzi'],
   countries: ['Italia', 'Francia', 'Germania', 'Spagna', 'Stati Uniti'],
-  packTypes: ['Cartone', 'Fardello', 'Vassoio', 'Pallet'],
-  categories: ['Formaggi', 'Salumi', 'Carne', 'Pesce', 'Frutta e verdura', 'Pane e prodotti da forno'],
 } as const;
 
 /* ---- 2.8 Breadcrumb ------------------------------------------------------------------------- */

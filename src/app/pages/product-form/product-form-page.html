@@ -1,230 +1,110 @@
 <div class="page-head">
-  <!-- 2.7 Intestazione standard con breadcrumb (2.8); il manuale segue il tipo scelto. -->
+  <!-- 2.7 Intestazione standard con breadcrumb (2.8). -->
   <app-page-header
     [section]="editing() ? 'productEdit' : 'productNew'"
     [crumbs]="crumbs()"
-    [heading]="editing() ? 'Modifica GTIN ' + gtin() : undefined"
-    [manual]="kindInfo()?.manual ?? 'fixed'"
+    [heading]="editing() ? 'Modifica GTIN ' + gtin() : origin() ? 'Nuova variante di prodotto' : undefined"
   >
     <div subtitle>
       @if (editing()) {
         <p class="subtitle">{{ description() || 'Bozza senza descrizione' }}</p>
+      } @else if (origin(); as o) {
+        <p class="subtitle">A partire da {{ o.description }} ({{ o.gtin }})</p>
       }
     </div>
   </app-page-header>
 </div>
 
-<!-- 4 Percorso guidato: gli stessi componenti del modulo GLN (ui/form). -->
+<!-- 4 Percorso guidato: gli stessi componenti dei moduli GLN, imballi, marche e peso variabile. -->
 <form class="page-body guided-form" novalidate (submit)="$event.preventDefault(); submit()">
   <app-error-summary [errors]="errorItems()" (pick)="focusField($event)" />
 
-  <app-form-step [n]="1" legend="Cosa vuoi codificare?" [invalid]="!!errors().kind">
-    @if (editing()) {
-      <p class="type-fixed">
-        <app-icon name="barcode" [size]="20" [stroke]="1.8" />
-        <strong>Prodotto a peso fisso</strong>
-        <span class="hint">Il tipo non si cambia: la bozza ha già il suo GTIN.</span>
-      </p>
-    } @else {
-      <app-choice-cards name="product-kind" [options]="kinds" [value]="kind()" [columns]="3" (changed)="chooseKind($event)" />
-      @if (errors().kind) {
-        <p class="field-error"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().kind }}</p>
-      }
-    }
-  </app-form-step>
-
-  @if (kind(); as k) {
-    <app-form-step [n]="2" [legend]="k === 'case' ? 'Cosa contiene l’imballo' : 'Descrivi il prodotto'">
-      @switch (k) {
-        @case ('fixed') {
-          <ng-container *ngTemplateOutlet="descField; context: { $implicit: 'Come il prodotto si presenta: nome, varietà e formato, ad esempio “Biscotti frollini 350 g”.' }" />
-
-          <div class="field">
-            <label for="p-brand">Marca</label>
-            <p class="field-hint" id="h-brand">Le marche che hai registrato in Le tue marche.</p>
-            <span class="select">
-              <select id="p-brand" aria-describedby="h-brand" (change)="brand.set($any($event.target).value)">
-                @for (b of f.brands; track b) {
-                  <option [value]="b" [selected]="brand() === b">{{ b }}</option>
-                }
-              </select>
-            </span>
-          </div>
-
-          <div class="field">
-            <label for="p-content">Contenuto netto <span class="req" aria-hidden="true">*</span></label>
-            <p class="field-hint" id="h-content">Quello scritto in etichetta, ad esempio 500 g o 1,5 l.</p>
-            <div class="inline-fields">
-              <input
-                id="p-content"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                [attr.aria-describedby]="errors().content ? 'h-content e-content' : 'h-content'"
-                [attr.aria-invalid]="!!errors().content"
-                [value]="content()"
-                (input)="content.set($any($event.target).value)"
-              />
-              <span class="select unit">
-                <select aria-label="Unità di misura" (change)="unit.set($any($event.target).value)">
-                  @for (u of f.units; track u) {
-                    <option [value]="u" [selected]="unit() === u">{{ u }}</option>
-                  }
-                </select>
-              </span>
-            </div>
-            @if (errors().content) {
-              <p class="field-error" id="e-content"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().content }}</p>
-            }
-          </div>
-
-          <fieldset class="field checks-field">
-            <legend class="label">Paesi di vendita <span class="opt">(facoltativo)</span></legend>
-            <div class="checks">
-              @for (c of f.countries; track c) {
-                <label class="check-inline">
-                  <input type="checkbox" [checked]="countries().includes(c)" (change)="toggleCountry(c, $any($event.target).checked)" />
-                  {{ c }}
-                </label>
-              }
-            </div>
-          </fieldset>
-        }
-
-        @case ('case') {
-          <div class="field">
-            <label for="p-contained">Prodotto contenuto <span class="req" aria-hidden="true">*</span></label>
-            <p class="field-hint" id="h-contained">Un tuo prodotto a peso fisso già finalizzato.</p>
-            <span class="select">
-              <select
-                id="p-contained"
-                [attr.aria-describedby]="errors().contained ? 'h-contained e-contained' : 'h-contained'"
-                [attr.aria-invalid]="!!errors().contained"
-                (change)="contained.set($any($event.target).value)"
-              >
-                <option value="" [selected]="!contained()">Scegli un prodotto</option>
-                @for (p of containable(); track p.gtin) {
-                  <option [value]="p.gtin" [selected]="contained() === p.gtin">{{ p.description }} ({{ p.gtin }})</option>
-                }
-              </select>
-            </span>
-            @if (errors().contained) {
-              <p class="field-error" id="e-contained"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().contained }}</p>
-            }
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="p-quantity">Quantità <span class="req" aria-hidden="true">*</span></label>
-              <p class="field-hint" id="h-quantity">Quante unità del prodotto contiene.</p>
-              <input
-                id="p-quantity"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                [attr.aria-describedby]="errors().quantity ? 'h-quantity e-quantity' : 'h-quantity'"
-                [attr.aria-invalid]="!!errors().quantity"
-                [value]="quantity()"
-                (input)="quantity.set($any($event.target).value)"
-              />
-              @if (errors().quantity) {
-                <p class="field-error" id="e-quantity"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().quantity }}</p>
-              }
-            </div>
-            <div class="field">
-              <label for="p-pack">Tipo di imballo</label>
-              <p class="field-hint" id="h-pack">Come si presenta l’imballo.</p>
-              <span class="select">
-                <select id="p-pack" aria-describedby="h-pack" (change)="packType.set($any($event.target).value)">
-                  @for (t of f.packTypes; track t) {
-                    <option [value]="t" [selected]="packType() === t">{{ t }}</option>
-                  }
-                </select>
-              </span>
-            </div>
-          </div>
-
-          <ng-container *ngTemplateOutlet="descField; context: { $implicit: 'Ad esempio “Cartone da 12 bottiglie di acqua minerale 1,5 l”.' }" />
-        }
-
-        @case ('variable') {
-          <div class="field">
-            <label for="p-category">Categoria <span class="req" aria-hidden="true">*</span></label>
-            <p class="field-hint" id="h-category">Serve a GS1 Italy per assegnare il codice giusto.</p>
-            <span class="select">
-              <select
-                id="p-category"
-                [attr.aria-describedby]="errors().category ? 'h-category e-category' : 'h-category'"
-                [attr.aria-invalid]="!!errors().category"
-                (change)="category.set($any($event.target).value)"
-              >
-                <option value="" [selected]="!category()">Scegli una categoria</option>
-                @for (c of f.categories; track c) {
-                  <option [value]="c" [selected]="category() === c">{{ c }}</option>
-                }
-              </select>
-            </span>
-            @if (errors().category) {
-              <p class="field-error" id="e-category"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().category }}</p>
-            }
-          </div>
-
-          <ng-container *ngTemplateOutlet="descField; context: { $implicit: 'Ad esempio “Formaggio stagionato a tranci”.' }" />
-
-          <div class="field">
-            <label for="p-notes">Note per GS1 Italy <span class="opt">(facoltativo)</span></label>
-            <textarea id="p-notes" rows="3" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
-          </div>
-        }
-      }
-    </app-form-step>
-
-    <app-form-step [n]="3" legend="Codice">
-      @if (k === 'variable') {
-        <div class="code-box">
-          <span class="code-label">Codice assegnato da GS1 Italy</span>
-          <span class="hint">
-            Per i prodotti a peso variabile il codice lo assegna GS1 Italy dopo aver verificato la richiesta. Segui lo stato in
-            Richieste in corso, nella dashboard.
-          </span>
-        </div>
-      } @else if (code(); as c) {
-        <div class="code-box">
-          <span class="code-label">{{ editing() ? 'GTIN della bozza' : k === 'case' ? 'GTIN-14 che verrà assegnato' : 'GTIN che verrà assegnato' }}</span>
-          <span class="code-value">{{ c }}</span>
-          <span class="hint">
-            @if (k === 'case') {
-              Indicatore, il GTIN del prodotto contenuto senza la cifra di controllo, e una nuova cifra di controllo.
-            } @else {
-              Prefisso della tua azienda 8032089, numero successivo libero e cifra di controllo.
-            }
-          </span>
-        </div>
-      } @else {
-        <p class="step-help">Scegli il prodotto contenuto: Codifico calcola il GTIN dell’imballo.</p>
-      }
-    </app-form-step>
+  @if (origin()) {
+    <p class="variant-note">
+      <app-icon name="info" [size]="18" [stroke]="1.9" />
+      <span>I dati vengono dal prodotto di partenza: cambia solo quello che è diverso. La variante avrà un GTIN nuovo.</span>
+    </p>
   }
 
-  <app-form-actions cancelLink="/prodotti" [draftLabel]="draftLabel()" [primaryLabel]="primaryLabel()" (draft)="saveDraft()" />
-</form>
+  <app-form-step [n]="1" legend="Descrivi il prodotto">
+    <div class="field">
+      <label for="p-description">Descrizione <span class="req" aria-hidden="true">*</span></label>
+      <p class="field-hint" id="h-description">Come il prodotto si presenta: nome, varietà e formato, ad esempio “Biscotti frollini 350 g”.</p>
+      <input
+        id="p-description"
+        type="text"
+        autocomplete="off"
+        [attr.aria-describedby]="errors().description ? 'h-description e-description' : 'h-description'"
+        [attr.aria-invalid]="!!errors().description"
+        [value]="description()"
+        (input)="description.set($any($event.target).value)"
+      />
+      @if (errors().description) {
+        <p class="field-error" id="e-description"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().description }}</p>
+      }
+    </div>
 
-<!-- Campo Descrizione: lo stesso in tutti i tipi, con un esempio diverso. -->
-<ng-template #descField let-hint>
-  <div class="field">
-    <label for="p-description">Descrizione <span class="req" aria-hidden="true">*</span></label>
-    <p class="field-hint" id="h-description">{{ hint }}</p>
-    <input
-      id="p-description"
-      type="text"
-      autocomplete="off"
-      [attr.aria-describedby]="errors().description ? 'h-description e-description' : 'h-description'"
-      [attr.aria-invalid]="!!errors().description"
-      [value]="description()"
-      (input)="description.set($any($event.target).value)"
-    />
-    @if (errors().description) {
-      <p class="field-error" id="e-description"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().description }}</p>
-    }
-  </div>
-</ng-template>
+    <div class="field">
+      <label for="p-brand">Marca</label>
+      <p class="field-hint" id="h-brand">Le marche registrate nella sezione Marche.</p>
+      <span class="select">
+        <select id="p-brand" aria-describedby="h-brand" (change)="brand.set($any($event.target).value)">
+          @for (b of brands(); track b) {
+            <option [value]="b" [selected]="brand() === b">{{ b }}</option>
+          } @empty {
+            <option value="" selected>Nessuna marca registrata</option>
+          }
+        </select>
+      </span>
+    </div>
+
+    <div class="field">
+      <label for="p-content">Contenuto netto <span class="req" aria-hidden="true">*</span></label>
+      <p class="field-hint" id="h-content">Quello scritto in etichetta, ad esempio 500 g o 1,5 l.</p>
+      <div class="inline-fields">
+        <input
+          id="p-content"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          [attr.aria-describedby]="errors().content ? 'h-content e-content' : 'h-content'"
+          [attr.aria-invalid]="!!errors().content"
+          [value]="content()"
+          (input)="content.set($any($event.target).value)"
+        />
+        <span class="select unit">
+          <select aria-label="Unità di misura" (change)="unit.set($any($event.target).value)">
+            @for (u of f.units; track u) {
+              <option [value]="u" [selected]="unit() === u">{{ u }}</option>
+            }
+          </select>
+        </span>
+      </div>
+      @if (errors().content) {
+        <p class="field-error" id="e-content"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().content }}</p>
+      }
+    </div>
+
+    <fieldset class="field checks-field">
+      <legend class="label">Paesi di vendita <span class="opt">(facoltativo)</span></legend>
+      <div class="checks">
+        @for (c of f.countries; track c) {
+          <label class="check-inline">
+            <input type="checkbox" [checked]="countries().includes(c)" (change)="toggleCountry(c, $any($event.target).checked)" />
+            {{ c }}
+          </label>
+        }
+      </div>
+    </fieldset>
+  </app-form-step>
+
+  <app-form-step [n]="2" legend="Codice">
+    <div class="code-box">
+      <span class="code-label">{{ editing() ? 'GTIN della bozza' : 'GTIN che verrà assegnato' }}</span>
+      <span class="code-value">{{ code() }}</span>
+      <span class="hint">Prefisso della tua azienda 8032089, numero successivo libero e cifra di controllo.</span>
+    </div>
+  </app-form-step>
+
+  <app-form-actions cancelLink="/prodotti" draftLabel="Salva come bozza" [primaryLabel]="primaryLabel()" (draft)="saveDraft()" />
+</form>
