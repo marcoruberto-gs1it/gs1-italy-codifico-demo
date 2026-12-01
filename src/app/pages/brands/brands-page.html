@@ -1,0 +1,98 @@
+<!-- 2.7 Intestazione standard con il breadcrumb (2.8): titolo, testo e manuale da config.ts. -->
+<app-page-header section="brands" [crumbs]="crumbs">
+  <div actions class="head-actions">
+    <a class="btn btn-primary" routerLink="/marche/nuova"><app-icon name="plus" [size]="15" [stroke]="2.2" /> Aggiungi marca</a>
+  </div>
+</app-page-header>
+
+@if (filterPlace() === 'alto' && list.total()) {
+  <app-filter-overview
+    [groups]="groups()"
+    [active]="list.filters()"
+    [total]="list.total()"
+    [shown]="list.filtered().length"
+    noun="marche"
+    (toggle)="list.toggle($event.group, $event.value)"
+    (clear)="list.clear()"
+  />
+}
+
+<div class="panel" [class.with-column]="filterPlace() === 'destra' && list.total()">
+  @if (!list.total()) {
+    <div class="empty-state">
+      <app-icon name="tag" [size]="34" [stroke]="1.6" />
+      <h2>Nessuna marca registrata</h2>
+      <p>Registra la prima marca: poi la scegli quando crei un prodotto, senza riscriverla ogni volta.</p>
+      <a class="btn btn-primary" routerLink="/marche/nuova">Aggiungi marca</a>
+    </div>
+  } @else {
+    <div class="list">
+      <div class="toolbar">
+        <label class="show">
+          Mostra
+          <span class="select small">
+            <select (change)="list.setPageSize($any($event.target).value)" aria-label="Elementi per pagina">
+              @for (n of [10, 20, 50]; track n) {
+                <option [value]="n" [selected]="n === list.pageSize()">{{ n }}</option>
+              }
+            </select>
+          </span>
+          elementi
+        </label>
+        <label class="search">
+          Cerca:
+          <input type="search" placeholder="Nome della marca" [value]="list.query()" (input)="list.setQuery($any($event.target).value)" />
+        </label>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th class="col-name">
+              <button type="button" class="sort" [attr.data-dir]="list.sortIcon('name')" (click)="list.sortOn('name')">Marca</button>
+            </th>
+            <th>
+              <button type="button" class="sort" [attr.data-dir]="list.sortIcon('lang')" (click)="list.sortOn('lang')">Lingua</button>
+            </th>
+            <th class="col-num">Prodotti in bozza</th>
+            <th class="col-num">Prodotti finalizzati</th>
+            <th class="col-actions"><span class="visually-hidden">Azioni</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of list.visible(); track b.id) {
+            <tr>
+              <td class="col-name"><a class="name-link" [routerLink]="['/marche', b.id]">{{ b.name }}</a></td>
+              <td>{{ b.lang }}</td>
+              <td class="col-num">{{ num(b.drafts) }}</td>
+              <td class="col-num">{{ num(b.finalized) }}</td>
+              <td class="col-actions">
+                <a class="btn-row" [routerLink]="['/marche', b.id, 'modifica']">Modifica<span class="visually-hidden"> {{ b.name }}</span></a>
+                <button type="button" class="btn-row" (click)="duplicate(b)">Duplica<span class="visually-hidden"> {{ b.name }}</span></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">Nessuna marca corrisponde alla ricerca o ai filtri.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="pager">
+        <span>Elementi da {{ list.range().from }} a {{ list.range().to }} di {{ list.range().of }}</span>
+        <span class="pages">
+          <button type="button" [disabled]="list.page() === 0" (click)="list.page.set(list.page() - 1)">Precedente</button>
+          @for (p of list.pages(); track p) {
+            <button type="button" class="num" [class.on]="p === list.page()" (click)="list.page.set(p)">{{ p + 1 }}</button>
+          }
+          <button type="button" [disabled]="list.page() >= list.pageCount() - 1" (click)="list.page.set(list.page() + 1)">Successivo</button>
+        </span>
+      </div>
+    </div>
+
+    @if (filterPlace() === 'destra') {
+      <app-filter-column [groups]="groups()" [active]="list.filters()" (toggle)="list.toggle($event.group, $event.value)" (clear)="list.clear()" />
+    }
+  }
+</div>

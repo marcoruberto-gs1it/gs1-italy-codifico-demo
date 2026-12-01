@@ -1,0 +1,224 @@
+/*
+ * Schede di Marche, Imballi e Prodotti a peso variabile. Card piatte sullo sfondo della pagina,
+ * senza contenitori annidati (4): un solo livello di riquadro, gruppi separati da una riga.
+ */
+:host {
+  display: block;
+  padding: 0 15px 40px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.main-col,
+.side-col {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.sheet {
+  padding: 24px 28px 26px;
+  background: #fff;
+  border: 1px solid var(--border-soft);
+}
+
+.sheet-title {
+  margin: 0 0 4px;
+  color: var(--gs1-blue-text);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.group {
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.sheet-title + .group {
+  margin-top: 12px;
+}
+
+.group:last-child {
+  padding-bottom: 0;
+}
+
+.group h3 {
+  margin: 0 0 12px;
+  color: var(--gs1-blue-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(130px, 28%) 1fr;
+  gap: 9px 24px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.kv dt {
+  color: var(--text);
+}
+
+.kv dd {
+  margin: 0;
+  color: var(--text-strong);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.side-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.side-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--gs1-link);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Tabella del contenuto (imballi). */
+.contents {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.contents th {
+  padding: 6px 8px 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.contents td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.contents .num {
+  text-align: right;
+}
+
+.contents a {
+  color: var(--gs1-link);
+  font-weight: 600;
+}
+
+.code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Avviso in cima al corpo della scheda (es. richiesta in verifica). */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  background: #fff8ec;
+  border-left: 4px solid #d98a00;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notice app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: #b06f00;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.not-found {
+  padding: 40px 28px;
+  background: #fff;
+  border: 1px solid var(--border-soft);
+  text-align: center;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status-badge.bozza {
+  background: #0f6fb5;
+}
+
+.status-badge.finalizzato {
+  background: #3f8a2a;
+}
+
+.status-badge.in-verifica {
+  background: #8a5a00;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.head-actions .btn {
+  min-height: 42px;
+  text-decoration: none !important;
+}
+
+.subtitle {
+  margin-top: 6px;
+  color: var(--gs1-blue);
+  font-size: 17px;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    padding: 18px 16px 20px;
+  }
+  .kv {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .kv dt {
+    margin-top: 8px;
+  }
+}
+
+/* Moduli del percorso guidato (4): un solo riquadro bianco, come Nuovo GLN. */
+.form-box {
+  background: #fff;
+  border: 1px solid var(--border-soft);
+}

@@ -36,7 +36,9 @@ export type IconName =
   | 'play'
   | 'upload'
   | 'package'
-  | 'scale';
+  | 'scale'
+  | 'layers'
+  | 'tag';
 
 /** Icone a tratto, disegnate in SVG inline: niente font di icone da caricare. */
 @Component({
@@ -167,6 +169,14 @@ export type IconName =
           <path d="M12 4.5V20M7.5 20h9M5 7.5h14" />
           <path d="M5 7.5 2.5 13.5a2.5 2.5 0 0 0 5 0ZM19 7.5l-2.5 6a2.5 2.5 0 0 0 5 0Z" />
           <circle cx="12" cy="4.5" r="1.2" />
+        }
+        @case ('layers') {
+          <path d="m12 3 9 4.5-9 4.5-9-4.5Z" />
+          <path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+        }
+        @case ('tag') {
+          <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.6 1.6 0 0 1 0 2.3l-6.8 6.8a1.6 1.6 0 0 1-2.3 0Z" />
+          <circle cx="8.3" cy="8.3" r="1.5" />
         }
         @case ('upload') {
           <path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5" />

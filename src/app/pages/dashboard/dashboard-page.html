@@ -413,12 +413,49 @@
             </div>
           }
           @case ('variable') {
-            <p class="empty">
-              Nessun prodotto a peso variabile {{ mc.registeredOne }}. Servono per i prodotti venduti a peso, come salumi e formaggi al banco.
-            </p>
-            <div class="block-actions">
-              <a class="btn btn-primary" routerLink="/prodotti/nuovo" [queryParams]="{ tipo: 'peso-variabile' }">Nuovo prodotto a peso variabile</a>
-            </div>
+            <!-- Gli stessi dati della sezione Prodotti a peso variabile. -->
+            @if (m.recentVariables().length) {
+              <div class="table-wrap"><table class="recent">
+                <thead>
+                  <tr>
+                    <th scope="col">Chiave GS1</th>
+                    <th scope="col">Descrizione</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Stato</th>
+                    <th scope="col" class="num">Data</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of m.recentVariables(); track v.id) {
+                    <tr>
+                      <td>
+                        @if (v.code) {
+                          <a class="code" [routerLink]="['/peso-variabile', v.id]">{{ v.code }}</a>
+                        } @else {
+                          <a class="code pending-code" [routerLink]="['/peso-variabile', v.id]">In attesa</a>
+                        }
+                      </td>
+                      <td class="desc">{{ v.name }}</td>
+                      <td>{{ v.category }}</td>
+                      <td>
+                        <span class="badge" [class.final]="v.status === 'Finalizzato'" [class.draft]="v.status !== 'Finalizzato'">{{ v.status }}</span>
+                      </td>
+                      <td class="num">{{ date(v.date) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table></div>
+              <div class="block-actions">
+                <a routerLink="/peso-variabile">Vedi tutti i prodotti a peso variabile <app-icon name="arrow-right" [size]="14" [stroke]="2" /></a>
+              </div>
+            } @else {
+              <p class="empty">
+                Nessun prodotto a peso variabile {{ mc.registeredOne }}. Servono per i prodotti venduti a peso, come salumi e formaggi al banco.
+              </p>
+              <div class="block-actions">
+                <a class="btn btn-primary" routerLink="/peso-variabile/nuovo">Nuovo prodotto a peso variabile</a>
+              </div>
+            }
           }
           @case ('gln') {
             <div class="table-wrap"><table class="recent">
@@ -690,9 +727,9 @@
       <h2 id="quick-title" class="side-title">Accesso rapido</h2>
       <ul class="quick">
         <li>
-          <a routerLink="/prodotti/nuovo" [queryParams]="{ tipo: 'imballo' }">Crea un imballo <app-icon name="arrow-right" [size]="15" [stroke]="2" /></a>
+          <a routerLink="/imballi/nuovo">Crea un imballo <app-icon name="arrow-right" [size]="15" [stroke]="2" /></a>
         </li>
-        <li><button type="button" (click)="notInDemo()">Gestisci le tue marche <app-icon name="arrow-right" [size]="15" [stroke]="2" /></button></li>
+        <li><a routerLink="/marche">Gestisci le tue marche <app-icon name="arrow-right" [size]="15" [stroke]="2" /></a></li>
         <li>
           <button type="button" (click)="notInDemo()">
             Esporta i tuoi dati (prodotti e GLN) <app-icon name="arrow-right" [size]="15" [stroke]="2" />

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ACTIVE_COMPANY, GLN_SECTION } from '../config';
+import { CatalogStore } from '../core/catalog-store';
 import { DemoControls } from '../core/demo-controls';
 import { DemoStore } from '../core/demo-store';
 import { DashboardLayout } from '../pages/dashboard/dashboard-layout';
@@ -60,6 +61,7 @@ export class AppHeader {
   protected controls = inject(DemoControls);
   protected readonly ac = ACTIVE_COMPANY;
   private glns = inject(GlnStore);
+  private catalog = inject(CatalogStore);
   private banners = inject(DismissedBanners);
   private layout = inject(DashboardLayout);
   private toasts = inject(Toasts);
@@ -77,11 +79,11 @@ export class AppHeader {
       items: [
         { label: 'Unità singole', caption: true },
         { label: 'Prodotti a peso fisso', route: '/prodotti' },
-        { label: 'Prodotti a peso variabile' },
+        { label: 'Prodotti a peso variabile', route: '/peso-variabile' },
         { label: 'Aggregati', caption: true },
-        { label: 'Imballi' },
+        { label: 'Imballi', route: '/imballi' },
         { label: 'Marche', caption: true },
-        { label: 'Le tue marche' },
+        { label: 'Le tue marche', route: '/marche' },
       ],
     },
     {
@@ -129,11 +131,12 @@ export class AppHeader {
   protected reset(): void {
     this.store.reset();
     this.glns.reset();
+    this.catalog.reset();
     // Anche le scelte salvate per utente: annunci chiusi e layout della dashboard.
     this.banners.reset();
     this.layout.reset();
     this.openMenu.set(null);
-    this.toasts.show('Demo ripristinata: nessun link creato, annunci e layout predefiniti');
+    this.toasts.show('Demo ripristinata: dati di esempio, box e layout predefiniti');
   }
 
   protected onDocumentClick(event: MouseEvent): void {

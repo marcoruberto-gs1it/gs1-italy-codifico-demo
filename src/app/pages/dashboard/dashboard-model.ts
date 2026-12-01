@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoStore } from '../../core/demo-store';
 import { CatalogItem, Gln, buildScenario } from '../../core/dashboard-data';
+import { CatalogStore } from '../../core/catalog-store';
 import { DemoControls } from '../../core/demo-controls';
 import { GLN_TYPES, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
@@ -38,6 +39,7 @@ export class DashboardModel {
   private store = inject(DemoStore);
   private places = inject(GlnStore);
   private controls = inject(DemoControls);
+  private catalogStore = inject(CatalogStore);
 
   /** I dati della dashboard nello stato scelto dal pannello demo. */
   readonly scenario = computed(() => buildScenario(this.controls.state()));
@@ -187,4 +189,9 @@ export class DashboardModel {
   );
 
   readonly recentGlns = computed(() => this.glns().slice(0, 5));
+
+  /** Gli ultimi prodotti a peso variabile, dalla stessa fonte della sezione dedicata. */
+  readonly recentVariables = computed(() =>
+    [...this.catalogStore.variables()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
+  );
 }

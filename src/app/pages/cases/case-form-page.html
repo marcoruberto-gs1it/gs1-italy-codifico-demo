@@ -1,0 +1,181 @@
+<!-- 2.7 Intestazione standard con il breadcrumb (2.8). -->
+<app-page-header
+  [section]="editing() ? 'caseEdit' : 'caseNew'"
+  [crumbs]="crumbs()"
+  [heading]="editing() ? 'Modifica imballo ' + gtin() : undefined"
+/>
+
+<!-- 4 Percorso guidato: gli stessi componenti dei moduli GLN, prodotti, marche e peso variabile. -->
+<form class="guided-form form-box" novalidate (submit)="$event.preventDefault(); submit()">
+  <app-error-summary [errors]="errorItems()" (pick)="focusField($event)" />
+
+  <app-form-step [n]="1" legend="Che tipo di imballo devi creare?" [invalid]="!!errors().kind">
+    @if (editing() && kind(); as k) {
+      <p class="type-fixed">
+        <app-icon [name]="k === 'omogeneo' ? 'package' : 'layers'" [size]="20" [stroke]="1.8" />
+        <strong>{{ k === 'omogeneo' ? 'Omogeneo' : 'Misto' }}</strong>
+        <span class="hint">Il tipo non si cambia: il codice dell’imballo dipende dal tipo.</span>
+      </p>
+    } @else {
+      <app-choice-cards name="case-kind" [options]="f.kinds" [value]="kind()" (changed)="chooseKind($event)" />
+      @if (errors().kind) {
+        <p class="field-error"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().kind }}</p>
+      }
+    }
+  </app-form-step>
+
+  @if (kind(); as k) {
+    <app-form-step [n]="2" legend="Cosa contiene">
+      @if (k === 'omogeneo') {
+        <div class="field">
+          <label for="c-product">Prodotto contenuto <span class="req" aria-hidden="true">*</span></label>
+          <p class="field-hint" id="h-product">Un tuo prodotto a peso fisso già finalizzato.</p>
+          <span class="select">
+            <select
+              id="c-product"
+              [attr.aria-describedby]="errors().product ? 'h-product e-product' : 'h-product'"
+              [attr.aria-invalid]="!!errors().product"
+              (change)="product.set($any($event.target).value)"
+            >
+              <option value="" [selected]="!product()">Scegli un prodotto</option>
+              @for (p of products(); track p.gtin) {
+                <option [value]="p.gtin" [selected]="product() === p.gtin">{{ p.description }} ({{ p.gtin }})</option>
+              }
+            </select>
+          </span>
+          @if (errors().product) {
+            <p class="field-error" id="e-product"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().product }}</p>
+          }
+        </div>
+        <div class="field">
+          <span class="label" id="l-qty">Quantità</span>
+          <p class="field-hint">Quante unità del prodotto contiene l’imballo.</p>
+          <span class="stepper" role="group" aria-labelledby="l-qty">
+            <button type="button" aria-label="Una unità in meno" [disabled]="quantity() <= 1" (click)="step(-1)">−</button>
+            <input type="number" min="1" aria-labelledby="l-qty" [value]="quantity()" (change)="quantity.set(+$any($event.target).value || 1)" />
+            <button type="button" aria-label="Una unità in più" (click)="step(1)">+</button>
+          </span>
+        </div>
+      } @else {
+        <p class="step-help">Aggiungi ogni prodotto una volta e indica quante unità ne contiene l’imballo.</p>
+        <div class="mixed" role="group" aria-label="Prodotti contenuti">
+          @for (r of rows(); track $index; let i = $index) {
+            <div class="mixed-row">
+              <span class="select">
+                <select
+                  [id]="'c-row-' + i"
+                  [attr.aria-label]="'Prodotto ' + (i + 1)"
+                  [attr.aria-invalid]="!!errors().mixed"
+                  (change)="setRow(i, { gtin: $any($event.target).value })"
+                >
+                  <option value="" [selected]="!r.gtin">Scegli un prodotto</option>
+                  @for (p of products(); track p.gtin) {
+                    <option [value]="p.gtin" [selected]="r.gtin === p.gtin">{{ p.description }} ({{ p.gtin }})</option>
+                  }
+                </select>
+              </span>
+              <span class="stepper" role="group" [attr.aria-label]="'Quantità del prodotto ' + (i + 1)">
+                <button type="button" aria-label="Una unità in meno" [disabled]="r.quantity <= 1" (click)="stepRow(i, -1)">−</button>
+                <input type="number" min="1" [attr.aria-label]="'Quantità del prodotto ' + (i + 1)" [value]="r.quantity" (change)="setRow(i, { quantity: +$any($event.target).value || 1 })" />
+                <button type="button" aria-label="Una unità in più" (click)="stepRow(i, 1)">+</button>
+              </span>
+              <button type="button" class="btn-icon" [attr.aria-label]="'Togli il prodotto ' + (i + 1)" [disabled]="rows().length <= 2" (click)="removeRow(i)">
+                <app-icon name="close" [size]="16" [stroke]="2" />
+              </button>
+            </div>
+          }
+          @if (errors().mixed) {
+            <p class="field-error"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ errors().mixed }}</p>
+          }
+          <button type="button" class="btn btn-secondary add-row" (click)="addRow()">
+            <app-icon name="plus" [size]="14" [stroke]="2.2" /> Aggiungi prodotto
+          </button>
+        </div>
+      }
+    </app-form-step>
+
+    <app-form-step [n]="3" legend="Peso, dimensioni e paesi di vendita">
+      <p class="step-help">Facoltativi: servono ai partner per la logistica. Puoi completarli anche dopo.</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="c-net">Peso netto</label>
+          <input id="c-net" type="text" inputmode="decimal" [value]="netWeight()" (input)="netWeight.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="c-gross">Peso lordo</label>
+          <input id="c-gross" type="text" inputmode="decimal" [value]="grossWeight()" (input)="grossWeight.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="c-wunit">Unità</label>
+          <span class="select">
+            <select id="c-wunit" (change)="weightUnit.set($any($event.target).value)">
+              @for (u of f.weightUnits; track u) {
+                <option [value]="u" [selected]="weightUnit() === u">{{ u }}</option>
+              }
+            </select>
+          </span>
+        </div>
+      </div>
+      <div class="field-row four">
+        <div class="field">
+          <label for="c-depth">Profondità</label>
+          <input id="c-depth" type="text" inputmode="decimal" [value]="depth()" (input)="depth.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="c-width">Larghezza</label>
+          <input id="c-width" type="text" inputmode="decimal" [value]="width()" (input)="width.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="c-height">Altezza</label>
+          <input id="c-height" type="text" inputmode="decimal" [value]="height()" (input)="height.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label for="c-sunit">Unità</label>
+          <span class="select">
+            <select id="c-sunit" (change)="sizeUnit.set($any($event.target).value)">
+              @for (u of f.sizeUnits; track u) {
+                <option [value]="u" [selected]="sizeUnit() === u">{{ u }}</option>
+              }
+            </select>
+          </span>
+        </div>
+      </div>
+      <fieldset class="field checks-field">
+        <legend class="label">Paesi di vendita</legend>
+        <div class="checks">
+          @for (c of f.countries; track c) {
+            <label class="check-inline">
+              <input type="checkbox" [checked]="countries().includes(c)" (change)="toggleCountry(c, $any($event.target).checked)" />
+              {{ c }}
+            </label>
+          }
+        </div>
+      </fieldset>
+    </app-form-step>
+
+    <app-form-step [n]="4" legend="Codice">
+      @if (code(); as c) {
+        <div class="code-box">
+          <span class="code-label">{{ editing() ? 'GTIN dell’imballo' : (k === 'omogeneo' ? 'GTIN-14 che verrà assegnato' : 'GTIN-13 che verrà assegnato') }}</span>
+          <span class="code-value">{{ c }}</span>
+          <span class="hint">
+            @if (k === 'omogeneo') {
+              Indicatore, il GTIN del prodotto contenuto senza la cifra di controllo, e una nuova cifra di controllo.
+            } @else {
+              Prefisso della tua azienda, numero successivo libero e cifra di controllo, come per un prodotto.
+            }
+          </span>
+        </div>
+      } @else {
+        <p class="step-help">Scegli il prodotto contenuto: Codifico calcola il GTIN dell’imballo.</p>
+      }
+    </app-form-step>
+  }
+
+  <app-form-actions
+    [cancelLink]="editing() ? ['/imballi', gtin()!] : '/imballi'"
+    draftLabel="Salva come bozza"
+    [primaryLabel]="primaryLabel()"
+    (draft)="saveDraft()"
+  />
+</form>

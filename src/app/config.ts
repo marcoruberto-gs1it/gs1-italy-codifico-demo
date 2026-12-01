@@ -248,7 +248,14 @@ export type SectionId =
   | 'glnNew'
   | 'glnEdit'
   | 'productNew'
-  | 'productEdit';
+  | 'productEdit'
+  | 'brandSheet'
+  | 'brandNew'
+  | 'brandEdit'
+  | 'caseNew'
+  | 'caseEdit'
+  | 'variableSheet'
+  | 'variableNew';
 
 export interface SectionHeader {
   title: string;
@@ -336,7 +343,114 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
     description: 'Completa i dati e finalizza: avrai il codice a barre da stampare.',
     manual: 'fixed',
   },
+  brandSheet: {
+    title: 'Scheda marca',
+    description: 'La marca, la lingua in cui è registrata e in quanti prodotti la usi.',
+    manual: 'brands',
+  },
+  brandNew: {
+    title: 'Nuova marca',
+    description: 'Registra la marca una volta sola: poi la scegli quando crei un prodotto.',
+    manual: 'brands',
+  },
+  brandEdit: {
+    title: 'Modifica marca',
+    description: 'Correggi il nome o la lingua della marca.',
+    manual: 'brands',
+  },
+  caseNew: {
+    title: 'Nuovo imballo',
+    description: 'Scegli il tipo di imballo e indica cosa contiene: il GTIN lo assegna Codifico.',
+    manual: 'cases',
+  },
+  caseEdit: {
+    title: 'Modifica imballo',
+    description: 'Completa i dati e finalizza: avrai il codice a barre da stampare.',
+    manual: 'cases',
+  },
+  variableSheet: {
+    title: 'Scheda prodotto a peso variabile',
+    description: 'Il codice a peso variabile, il tipo di codice e la descrizione del prodotto.',
+    manual: 'variable',
+  },
+  variableNew: {
+    title: 'Nuovo prodotto a peso variabile',
+    description: 'Richiedi a GS1 Italy il codice per un prodotto fresco venduto a peso: lo assegna dopo una verifica.',
+    manual: 'variable',
+  },
 };
+
+/* ---- Sezioni Marche, Imballi e Prodotti a peso variabile (2.7, 2.8, 4) --------------------- */
+
+/** Colori degli stati, gli stessi dei badge in tabella. */
+export const STATUS_COLORS: Record<string, string> = {
+  Bozza: '#0f6fb5',
+  Finalizzato: '#6dbb3c',
+  Cancellato: '#a8b3bd',
+  'In verifica': '#d98a00',
+};
+
+export const BRAND_FORM = {
+  langs: ['Italiano', 'Inglese', 'Francese', 'Tedesco', 'Spagnolo'],
+  nameHint:
+    'Detta anche brand: il nome con cui vendi il prodotto, per esempio «Linea Esempio». Maiuscole e minuscole non fanno una marca nuova.',
+  duplicate: (name: string, lang: string): string =>
+    `Esiste già la marca «${name}» in ${lang.toLowerCase()}: maiuscole e minuscole non fanno una marca nuova.`,
+  required: 'Scrivi il nome della marca.',
+} as const;
+
+export const CASE_FORM = {
+  kinds: [
+    {
+      value: 'omogeneo',
+      icon: 'package',
+      title: 'Omogeneo',
+      text: 'Contiene unità dello stesso prodotto, con lo stesso GTIN.',
+      examples: ['un cartone da 12 bottiglie della stessa acqua'],
+    },
+    {
+      value: 'misto',
+      icon: 'layers',
+      title: 'Misto',
+      text: 'Contiene prodotti diversi, ognuno con il suo GTIN.',
+      examples: ['una confezione regalo con pasta, olio e biscotti'],
+    },
+  ] as { value: 'omogeneo' | 'misto'; icon: IconName; title: string; text: string; examples: string[] }[],
+  weightUnits: ['g', 'kg'],
+  sizeUnits: ['mm', 'cm'],
+  countries: ['Italia', 'Francia', 'Germania', 'Spagna', 'Stati Uniti'],
+} as const;
+
+export const VARIABLE_FORM = {
+  rulesTitle: 'Prima di richiedere un codice a peso variabile',
+  rules: [
+    'È una soluzione nazionale: i codici assegnati da GS1 Italy non si usano per i prodotti esportati e venduti in altri paesi.',
+    'Si usano solo per i prodotti freschi confezionati e messi in vendita a libero servizio, pronti per essere portati in cassa.',
+    'Non si usano per altro: per esempio la gestione del magazzino («carico» e «scarico»), la prezzatura dei prodotti porzionati al banco assistito o l’identificazione degli imballi.',
+  ],
+  casesNote: 'Per gli imballi a peso variabile c’è una raccomandazione di GS1 Italy.',
+  casesLink: 'Leggi la raccomandazione',
+  codeTypes: [
+    {
+      value: 'prezzo',
+      icon: 'tag',
+      title: 'Con il prezzo',
+      text: 'Per i prodotti porzionati e prezzati, destinati al libero servizio e alla barriera casse della GDO (cliente finale).',
+      examples: [],
+    },
+    {
+      value: 'peso',
+      icon: 'scale',
+      title: 'Con il peso',
+      text: 'Per i prodotti destinati alla barriera casse del canale Cash & Carry.',
+      examples: [],
+    },
+  ] as { value: 'prezzo' | 'peso'; icon: IconName; title: string; text: string; examples: string[] }[],
+  categories: ['Carne', 'Salumi', 'Formaggi', 'Pesce', 'Frutta e verdura', 'Gastronomia', 'Pane e prodotti da forno'],
+  packs: ['Vaschetta', 'Vassoio', 'Sottovuoto', 'Busta', 'Carta alimentare'],
+  noBrand: 'Senza marca',
+  codeTypeLabel: { prezzo: 'Con il prezzo', peso: 'Con il peso' } as Record<'prezzo' | 'peso', string>,
+} as const;
 
 /* ---- 4 Percorso guidato di creazione ------------------------------------------------------- */
 
@@ -407,6 +521,12 @@ export const BREADCRUMB = {
   products: { label: 'Prodotti', link: '/prodotti' } as Crumb,
   fixed: { label: SECTION_HEADERS.fixed.title, link: '/prodotti' } as Crumb,
   gln: { label: GLN_SECTION.pageTitle, link: '/gln' } as Crumb,
+  variable: { label: SECTION_HEADERS.variable.title, link: '/peso-variabile' } as Crumb,
+  cases: { label: SECTION_HEADERS.cases.title, link: '/imballi' } as Crumb,
+  brands: { label: SECTION_HEADERS.brands.title, link: '/marche' } as Crumb,
+  caseSheet: SECTION_HEADERS.caseSheet.title,
+  brandSheet: SECTION_HEADERS.brandSheet.title,
+  variableSheet: SECTION_HEADERS.variableSheet.title,
   productSheet: SECTION_HEADERS.productSheet.title,
   glnSheet: SECTION_HEADERS.glnSheet.title,
   edit: 'Modifica',

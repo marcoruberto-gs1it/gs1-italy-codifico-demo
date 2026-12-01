@@ -45,6 +45,62 @@ export const routes: Routes = [
     title: `Modifica GLN · Codifico+`,
     loadComponent: () => import('./pages/places/place-form-page').then((m) => m.PlaceFormPage),
   },
+  // Prodotti a peso variabile, Imballi e Marche: elenco, scheda e percorso guidato (2.7, 2.8, 4).
+  {
+    path: 'peso-variabile',
+    title: 'Prodotti a peso variabile · Codifico+',
+    loadComponent: () => import('./pages/variable/variable-list-page').then((m) => m.VariableListPage),
+  },
+  {
+    path: 'peso-variabile/nuovo',
+    title: 'Nuovo prodotto a peso variabile · Codifico+',
+    loadComponent: () => import('./pages/variable/variable-form-page').then((m) => m.VariableFormPage),
+  },
+  {
+    path: 'peso-variabile/:id',
+    title: 'Scheda prodotto a peso variabile · Codifico+',
+    loadComponent: () => import('./pages/variable/variable-page').then((m) => m.VariablePage),
+  },
+  {
+    path: 'imballi',
+    title: 'Imballi · Codifico+',
+    loadComponent: () => import('./pages/cases/cases-page').then((m) => m.CasesPage),
+  },
+  {
+    path: 'imballi/nuovo',
+    title: 'Nuovo imballo · Codifico+',
+    loadComponent: () => import('./pages/cases/case-form-page').then((m) => m.CaseFormPage),
+  },
+  {
+    path: 'imballi/:gtin',
+    title: 'Scheda imballo · Codifico+',
+    loadComponent: () => import('./pages/cases/case-page').then((m) => m.CasePage),
+  },
+  {
+    path: 'imballi/:gtin/modifica',
+    title: 'Modifica imballo · Codifico+',
+    loadComponent: () => import('./pages/cases/case-form-page').then((m) => m.CaseFormPage),
+  },
+  {
+    path: 'marche',
+    title: 'Marche · Codifico+',
+    loadComponent: () => import('./pages/brands/brands-page').then((m) => m.BrandsPage),
+  },
+  {
+    path: 'marche/nuova',
+    title: 'Nuova marca · Codifico+',
+    loadComponent: () => import('./pages/brands/brand-form-page').then((m) => m.BrandFormPage),
+  },
+  {
+    path: 'marche/:id',
+    title: 'Scheda marca · Codifico+',
+    loadComponent: () => import('./pages/brands/brand-page').then((m) => m.BrandPage),
+  },
+  {
+    path: 'marche/:id/modifica',
+    title: 'Modifica marca · Codifico+',
+    loadComponent: () => import('./pages/brands/brand-form-page').then((m) => m.BrandFormPage),
+  },
   // Vecchi indirizzi della sezione "Sedi e località", usati nei documenti precedenti.
   { path: 'sedi-localita', pathMatch: 'full', redirectTo: 'gln' },
   { path: 'sedi-localita/nuova', pathMatch: 'full', redirectTo: 'gln/nuovo' },

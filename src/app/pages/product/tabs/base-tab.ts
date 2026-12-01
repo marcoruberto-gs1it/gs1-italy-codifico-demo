@@ -156,14 +156,14 @@ import { TutorialModal } from '../../../ui/tutorial';
           <tbody>
             @for (pack of p().packs; track pack.gtin) {
               <tr>
-                <td><button type="button" class="pack-gtin" (click)="notInDemo()">{{ pack.gtin }}</button></td>
+                <td><a class="pack-gtin" [routerLink]="['/imballi', pack.gtin]">{{ pack.gtin }}</a></td>
                 <td><span class="status">{{ pack.status }}</span></td>
                 <td class="qty">{{ pack.quantity }}</td>
                 <td class="date">{{ shortDate(pack.modified) }}</td>
                 <td class="actions">
-                  <button type="button" class="row-toggle" [attr.aria-label]="'Azioni per l’imballo ' + pack.gtin" (click)="notInDemo()">
-                    <app-icon name="chevron-down" [size]="16" [stroke]="2" />
-                  </button>
+                  <a class="row-toggle" [routerLink]="['/imballi', pack.gtin]" [attr.aria-label]="'Apri l’imballo ' + pack.gtin">
+                    <app-icon name="arrow-right" [size]="16" [stroke]="2" />
+                  </a>
                 </td>
               </tr>
             }

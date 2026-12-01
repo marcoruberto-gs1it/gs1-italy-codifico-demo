@@ -1,0 +1,188 @@
+/*
+ * Parti dei moduli di Imballi e Prodotti a peso variabile che non sono nel percorso guidato comune
+ * (ui/form/guided-form.css): righe di campi, quantità con − e +, caselle in riga, regole d'uso.
+ */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+  max-width: 680px;
+}
+
+.field-row.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 820px;
+}
+
+.field-row .field {
+  max-width: none;
+}
+
+.field .select select {
+  height: 42px;
+  border-color: var(--border);
+  font-size: 14px;
+}
+
+/* Quantità: − e + con un'area di clic di 40 px, e il numero scrivibile. */
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+}
+
+.stepper button {
+  width: 40px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--gs1-orange-hover);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  color: #b5bcc2;
+  cursor: not-allowed;
+}
+
+.stepper input {
+  width: 72px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-inline: 0;
+  font: inherit;
+  font-size: 15px;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+.mixed {
+  display: grid;
+  gap: 10px;
+  max-width: 820px;
+}
+
+.mixed-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 12px;
+}
+
+.mixed-row .btn-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.add-row {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.checks-field {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.checks-field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check-inline input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gs1-blue);
+}
+
+/* Regole d'uso del peso variabile, prima del modulo. */
+.rules {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: var(--url-box);
+  border-left: 4px solid var(--gs1-blue);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rules app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gs1-blue);
+}
+
+.rules h2 {
+  margin: 0 0 6px;
+  color: var(--gs1-blue);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rules ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.rules li + li {
+  margin-top: 4px;
+}
+
+.rules p {
+  margin: 8px 0 0;
+}
+
+.rules a,
+.rules button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gs1-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .field-row,
+  .field-row.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mixed-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .mixed-row .stepper {
+    grid-row: 2;
+  }
+}
+
+.mixed-row .btn-icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

@@ -9,20 +9,25 @@ import { Icon, IconName } from '../icon';
  * <form class="guided-form">.
  */
 
-/** Un passo numerato del percorso: fieldset con il numero e la domanda come legenda. */
+/** Un passo del percorso: fieldset con il numero e la domanda come legenda (senza numero se è l'unico passo). */
 @Component({
   selector: 'app-form-step',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: block' },
   template: `
     <fieldset class="step" [attr.aria-invalid]="invalid() || null">
-      <legend><span class="step-n" aria-hidden="true">{{ n() }}</span> {{ legend() }}</legend>
+      <legend>
+        @if (n()) {
+          <span class="step-n" aria-hidden="true">{{ n() }}</span>
+        }
+        {{ legend() }}
+      </legend>
       <ng-content />
     </fieldset>
   `,
 })
 export class FormStep {
-  n = input.required<number>();
+  n = input<number>();
   legend = input.required<string>();
   invalid = input(false);
 }
