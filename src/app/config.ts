@@ -511,6 +511,285 @@ export const DEFAULT_LINK = {
   updated: 'Link predefinito aggiornato',
 } as const;
 
+/* ---- Importazione massiva --------------------------------------------------------------------- */
+
+export type ImportId = 'fixed' | 'cases' | 'brands' | 'gln';
+
+export interface ImportTemplate {
+  /** 'export': i dati che l'azienda ha già, nel formato del modello. */
+  kind: 'export' | 'template';
+  icon: IconName;
+  title: string;
+  text: string;
+  points: string[];
+  button: string;
+  /** Colonne del modello; con l'asterisco quelle obbligatorie. */
+  columns: string[];
+  file: string;
+}
+
+export interface ImportRowError {
+  row: number;
+  column: string;
+  problem: string;
+  fix: string;
+}
+
+export interface ImportSection {
+  /** Sezione da cui prendere guida e breadcrumb. */
+  section: SectionId;
+  title: string;
+  description: string;
+  /** "prodotti", "imballi": nel pulsante e nei messaggi. */
+  noun: string;
+  back: string;
+  templates: ImportTemplate[];
+  /** Regole del passo 2, oltre a quelle comuni. */
+  tips: string[];
+  /** Esempio di controllo, per i file Excel (nella demo non vengono letti) e "Prova con un file di esempio". */
+  sample: { rows: number; errors: ImportRowError[] };
+  done: (n: number) => string;
+}
+
+const FIXED_SIMPLE = [
+  'GTIN (vuoto: lo assegna Codifico)',
+  'Descrizione*',
+  'Marca*',
+  'Contenuto netto*',
+  'Unità di misura*',
+  'Classificazione GPC',
+  'Paese di vendita',
+  'Finalizza (SI/NO)*',
+];
+
+/**
+ * Importazione massiva nelle sezioni, con lo stesso percorso guidato dei moduli (4): scarica il
+ * modello, compila il file, caricalo e controlla. Codifico controlla ogni riga prima di importarla
+ * e importa solo quelle corrette; per le altre c'è il report degli errori da scaricare.
+ * I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica.
+ */
+export const IMPORT_COMMON = {
+  steps: ['Scarica il modello', 'Compila il file', 'Carica il file e controlla'],
+  tips: [
+    'Compila le colonne con l’asterisco: sono obbligatorie. Più dati inserisci, più complete sono le schede.',
+    'Non cambiare il nome e l’ordine delle colonne e non aggiungere fogli: Codifico non riconoscerebbe il file.',
+  ],
+  manualTip: 'Hai dubbi? La guida della sezione spiega ogni colonna:',
+  drop: 'Trascina qui il file Excel o CSV',
+  or: 'oppure',
+  choose: 'Scegli il file',
+  change: 'Cambia file',
+  formats: 'Formati .xlsx, .xls o .csv, al massimo 10 MB.',
+  sample: 'Prova con un file di esempio',
+  checking: (n: number): string => `Controllo di ${n} righe in corso…`,
+  read: 'righe lette',
+  ok: 'pronte da importare',
+  ko: 'con errori',
+  allOk: 'Tutte le righe sono corrette: puoi importarle.',
+  someErrors: 'Le righe con errori non vengono importate. Correggile nel file e ricaricalo, oppure importa adesso le righe corrette.',
+  report: 'Scarica il report degli errori',
+  demoNote: 'Nella demo i file Excel non vengono letti: il controllo mostra un esempio. I file CSV vengono letti davvero.',
+  missing: 'Carica il file da importare.',
+  nothing: 'Nessuna riga da importare: correggi il file e ricaricalo.',
+  tooBig: 'Il file supera i 10 MB: dividilo in più file.',
+  wrongType: 'Formato non riconosciuto: carica un file .xlsx, .xls o .csv.',
+  primary: (n: number, noun: string): string => (n ? `Importa ${n} ${noun}` : 'Importa'),
+} as const;
+
+export const IMPORTS: Record<ImportId, ImportSection> = {
+  fixed: {
+    section: 'fixed',
+    title: 'Importa prodotti a peso fisso',
+    description: 'Carica molti prodotti in una volta: scarica il modello, compilalo e caricalo. Codifico controlla ogni riga prima di importarla.',
+    noun: 'prodotti',
+    back: '/prodotti',
+    templates: [
+      {
+        kind: 'export',
+        icon: 'download',
+        title: 'Parti dai tuoi codici',
+        text: 'I prodotti che hai già, nel formato del modello.',
+        points: ['Per aggiornare dati già inseriti', 'Le colonne sono già quelle giuste'],
+        button: 'Scarica i tuoi prodotti',
+        columns: FIXED_SIMPLE,
+        file: 'prodotti-a-peso-fisso.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'barcode',
+        title: 'Modello semplice',
+        text: 'Per la maggior parte delle aziende.',
+        points: ['Vendi in un solo paese', 'Usi una sola lingua', 'Ti bastano i dati essenziali'],
+        button: 'Scarica il modello semplice',
+        columns: FIXED_SIMPLE,
+        file: 'modello-prodotti-semplice.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'globe',
+        title: 'Modello esteso',
+        text: 'Per chi vende in più paesi o gestisce più dati.',
+        points: ['Vendi all’estero, in più lingue', 'Mercati diversi per GTIN', 'Pesi e misure del prodotto'],
+        button: 'Scarica il modello esteso',
+        columns: [
+          ...FIXED_SIMPLE,
+          'Lingua',
+          'Descrizione in inglese',
+          'Mercati (codici paese)',
+          'Peso netto',
+          'Peso lordo',
+          'Profondità',
+          'Larghezza',
+          'Altezza',
+          'Unità delle dimensioni',
+        ],
+        file: 'modello-prodotti-esteso.csv',
+      },
+    ],
+    tips: [
+      'Lascia vuota la colonna GTIN: Codifico assegna i codici dal prefisso della tua azienda.',
+      'Per la classificazione GPC usa il Browser GPC di GS1.',
+      'Scrivi SI nella colonna «Finalizza» per avere subito il codice a barre; con NO il prodotto resta in bozza.',
+    ],
+    sample: {
+      rows: 24,
+      errors: [
+        { row: 7, column: 'Contenuto netto', problem: 'Cella vuota', fix: 'Scrivi il contenuto netto, ad esempio 500' },
+        { row: 12, column: 'GTIN', problem: 'Cifra di controllo errata (8032089001107)', fix: 'Controlla il GTIN o lascia la cella vuota' },
+        { row: 19, column: 'Marca', problem: 'Marca non registrata («Bontà Demo»)', fix: 'Registrala in Marche o usa una marca registrata' },
+      ],
+    },
+    done: (n) => `${n} prodotti importati: i prodotti con «Finalizza» NO sono in bozza. Nella demo l’elenco non cambia.`,
+  },
+  cases: {
+    section: 'cases',
+    title: 'Importa imballi',
+    description: 'Carica molti imballi in una volta, omogenei e misti: scarica il modello, compilalo e caricalo. Codifico controlla ogni riga.',
+    noun: 'imballi',
+    back: '/imballi',
+    templates: [
+      {
+        kind: 'export',
+        icon: 'download',
+        title: 'Parti dai tuoi imballi',
+        text: 'Gli imballi che hai già, nel formato del modello.',
+        points: ['Per aggiornare dati già inseriti', 'Le colonne sono già quelle giuste'],
+        button: 'Scarica i tuoi imballi',
+        columns: [],
+        file: 'imballi.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'package',
+        title: 'Modello imballi',
+        text: 'Imballi omogenei e misti nello stesso file.',
+        points: ['Una riga per ogni prodotto contenuto', 'Stesso riferimento per i prodotti di un imballo misto'],
+        button: 'Scarica il modello',
+        columns: [
+          'Riferimento imballo*',
+          'Tipo (omogeneo/misto)*',
+          'GTIN prodotto contenuto*',
+          'Quantità*',
+          'Peso netto',
+          'Peso lordo',
+          'Dimensioni',
+          'Paesi di vendita',
+          'Finalizza (SI/NO)*',
+        ],
+        file: 'modello-imballi.csv',
+      },
+    ],
+    tips: [
+      'Il prodotto contenuto deve essere finalizzato.',
+      'Per un imballo misto usa lo stesso «Riferimento imballo» su più righe, una per prodotto.',
+    ],
+    sample: {
+      rows: 9,
+      errors: [
+        { row: 4, column: 'GTIN prodotto contenuto', problem: 'Prodotto in bozza (8032089415217)', fix: 'Finalizza il prodotto prima di creare l’imballo' },
+        { row: 7, column: 'Quantità', problem: 'Valore non numerico («dodici»)', fix: 'Scrivi un numero, ad esempio 12' },
+      ],
+    },
+    done: (n) => `${n} imballi importati. Nella demo l’elenco non cambia.`,
+  },
+  brands: {
+    section: 'brands',
+    title: 'Importa marche',
+    description: 'Registra molte marche in una volta: scarica il modello, compilalo e caricalo. Codifico segnala le marche che hai già.',
+    noun: 'marche',
+    back: '/marche',
+    templates: [
+      {
+        kind: 'export',
+        icon: 'download',
+        title: 'Parti dalle tue marche',
+        text: 'Le marche che hai già, nel formato del modello.',
+        points: ['Per vedere cosa hai già registrato', 'Le colonne sono già quelle giuste'],
+        button: 'Scarica le tue marche',
+        columns: [],
+        file: 'marche.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'tag',
+        title: 'Modello marche',
+        text: 'Due colonne: marca e lingua.',
+        points: ['Una riga per marca', 'Per un’altra lingua, una riga in più'],
+        button: 'Scarica il modello',
+        columns: ['Marca*', 'Lingua*'],
+        file: 'modello-marche.csv',
+      },
+    ],
+    tips: ['Una marca che differisce solo per maiuscole e minuscole da una che hai già non è nuova: la riga viene segnalata.'],
+    sample: {
+      rows: 6,
+      errors: [{ row: 3, column: 'Marca', problem: 'Esiste già («pastificio gs1» in italiano)', fix: 'Togli la riga: maiuscole e minuscole non fanno una marca nuova' }],
+    },
+    done: (n) => `${n} marche registrate. Nella demo l’elenco non cambia.`,
+  },
+  gln: {
+    section: 'gln',
+    title: 'Importa GLN',
+    description: 'Crea molti GLN in una volta, per esempio tutti i punti vendita: scarica il modello, compilalo e caricalo. Codifico assegna i codici.',
+    noun: 'GLN',
+    back: '/gln',
+    templates: [
+      {
+        kind: 'export',
+        icon: 'download',
+        title: 'Parti dai tuoi GLN',
+        text: 'I GLN che hai già, nel formato del modello.',
+        points: ['Per aggiornare dati già inseriti', 'Le colonne sono già quelle giuste'],
+        button: 'Scarica i tuoi GLN',
+        columns: [],
+        file: 'gln.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'map-pin',
+        title: 'Modello GLN',
+        text: 'Il tipo decide quali colonne servono.',
+        points: ['Una riga per GLN', 'L’indirizzo serve ai luoghi fissi'],
+        button: 'Scarica il modello',
+        columns: ['Tipo*', 'Nome*', 'Fa parte di (GLN)', 'Via e numero civico', 'CAP', 'Comune', 'Provincia', 'Nazione', 'Pubblica sul registro (SI/NO)'],
+        file: 'modello-gln.csv',
+      },
+    ],
+    tips: [
+      'Nella colonna «Tipo» scrivi Azienda, Reparto o funzione, Luogo fisso o Luogo mobile.',
+      'Per i luoghi fissi l’indirizzo è obbligatorio: via, CAP, comune e provincia.',
+    ],
+    sample: {
+      rows: 8,
+      errors: [
+        { row: 5, column: 'CAP', problem: 'Il CAP è di 5 cifre («2010»)', fix: 'Scrivi il CAP completo, ad esempio 20100' },
+        { row: 6, column: 'Tipo', problem: 'Tipo non valido («Magazzino»)', fix: 'Per magazzini e punti vendita usa Luogo fisso' },
+      ],
+    },
+    done: (n) => `${n} GLN creati. Nella demo l’elenco non cambia.`,
+  },
+};
+
 /* ---- Scheda prodotto: azioni e QR code ------------------------------------------------------ */
 
 /** Le due CTA in alto a destra nella scheda prodotto e il microcopy accanto al QR code. */

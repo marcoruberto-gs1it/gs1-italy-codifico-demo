@@ -273,7 +273,7 @@ export class DashboardPage {
         void this.router.navigate(['/prodotti/nuovo']);
         break;
       case 'import':
-        this.toasts.show('Importazione dello storico non inclusa nella demo', 'info');
+        void this.router.navigate(['/prodotti/importa']);
         break;
     }
   }

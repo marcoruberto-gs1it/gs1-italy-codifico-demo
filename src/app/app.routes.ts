@@ -19,6 +19,12 @@ export const routes: Routes = [
     title: 'Benvenuto in Codifico · Codifico+',
     loadComponent: () => import('./pages/dashboard/dashboard-page').then((m) => m.DashboardPage),
   },
+  // Importazione massiva: la stessa pagina per ogni sezione, scelta con i dati della rotta.
+  // Prima delle rotte con un parametro (es. marche/:id), che altrimenti prenderebbero "importa".
+  { path: 'prodotti/importa', title: 'Importa prodotti a peso fisso · Codifico+', data: { importId: 'fixed' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },
+  { path: 'imballi/importa', title: 'Importa imballi · Codifico+', data: { importId: 'cases' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },
+  { path: 'marche/importa', title: 'Importa marche · Codifico+', data: { importId: 'brands' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },
+  { path: 'gln/importa', title: 'Importa GLN · Codifico+', data: { importId: 'gln' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },
   {
     path: 'prodotti',
     title: 'Prodotti a peso fisso · Codifico+',

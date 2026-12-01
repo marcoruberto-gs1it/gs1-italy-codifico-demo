@@ -2,7 +2,7 @@
 <app-page-header section="fixed" [crumbs]="crumbs">
   <app-info titleExtra term="gtin" place="below" [size]="18" />
   <div actions class="head-actions">
-    <button type="button" class="btn btn-outline" (click)="notInDemo()">Importa</button>
+    <a class="btn btn-outline" routerLink="/prodotti/importa"><app-icon name="upload" [size]="15" [stroke]="2" /> Importa</a>
     <button type="button" class="btn btn-outline" (click)="exportCsv()">Esporta</button>
     <a class="btn btn-primary" routerLink="/prodotti/nuovo">Aggiungi prodotto</a>
   </div>

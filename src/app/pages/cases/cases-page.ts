@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { BREADCRUMB, Crumb, SECTION_HEADERS, STATUS_COLORS } from '../../config';
 import { CaseRecord, caseLines } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
+import { downloadCsv } from '../../core/csv';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
@@ -65,8 +66,14 @@ export class CasesPage {
     return `${d}/${m}/${y}`;
   }
 
-  protected notInDemo(): void {
-    this.toasts.show('Funzione non inclusa nella demo', 'info');
+  /** "Esporta": l'elenco filtrato, una riga per prodotto contenuto. */
+  protected exportCsv(): void {
+    downloadCsv(
+      'imballi.csv',
+      ['Codice imballo', 'Tipo', 'Stato', 'GTIN prodotto contenuto', 'Descrizione', 'Quantità', 'Data modifica'],
+      this.list.filtered().flatMap((c) => c.contents.map((x) => [c.gtin, kindLabel(c), c.status, x.gtin, x.description, x.quantity, this.date(c.modified)])),
+    );
+    this.toasts.show('Esportato imballi.csv');
   }
 }
 

@@ -14,6 +14,11 @@
   font-size: 14px;
 }
 
+a.btn-outline,
+a.btn-outline:hover {
+  text-decoration: none;
+}
+
 .btn-outline {
   background: #fff;
   color: var(--gs1-orange);

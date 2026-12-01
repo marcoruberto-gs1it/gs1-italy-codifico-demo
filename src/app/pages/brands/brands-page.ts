@@ -3,11 +3,13 @@ import { Router, RouterLink } from '@angular/router';
 import { BREADCRUMB, Crumb, SECTION_HEADERS } from '../../config';
 import { Brand } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
+import { downloadCsv } from '../../core/csv';
 import { formatNumber } from '../../core/format';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
 import { PageHeader } from '../../ui/page-header';
+import { Toasts } from '../../ui/toast';
 
 /**
  * Marche (Prodotti › Le tue marche): l'elenco delle marche dell'azienda, con quanti prodotti le
@@ -24,6 +26,7 @@ import { PageHeader } from '../../ui/page-header';
 export class BrandsPage {
   private store = inject(CatalogStore);
   private router = inject(Router);
+  private toasts = inject(Toasts);
 
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.brands.title }];
 
@@ -54,6 +57,16 @@ export class BrandsPage {
   /** "Duplica": la stessa marca, da registrare per esempio in un'altra lingua. */
   protected duplicate(b: Brand): void {
     void this.router.navigate(['/marche/nuova'], { state: { name: b.name, lang: b.lang } });
+  }
+
+  /** "Esporta": l'elenco filtrato. */
+  protected exportCsv(): void {
+    downloadCsv(
+      'marche.csv',
+      ['Marca', 'Lingua', 'Prodotti in bozza', 'Prodotti finalizzati'],
+      this.list.filtered().map((b) => [b.name, b.lang, b.drafts, b.finalized]),
+    );
+    this.toasts.show('Esportato marche.csv');
   }
 
   protected num(n: number): string {

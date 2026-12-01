@@ -82,8 +82,15 @@ th.col-num {
 }
 
 .empty-state .btn {
-  margin-top: 6px;
   text-decoration: none !important;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
 }
 
 a.btn-row {

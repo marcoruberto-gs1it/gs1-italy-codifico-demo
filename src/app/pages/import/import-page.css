@@ -1,0 +1,330 @@
+/*
+ * Importazione massiva: modelli da scaricare, regole, area di caricamento e controllo. Passi,
+ * errori e azioni sono quelli comuni del percorso guidato (ui/form/guided-form.css).
+ */
+
+/* Passo 1: un modello per card, con l'azione di download in fondo, allineata in tutte le card. */
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
+.template.export {
+  background: var(--url-box);
+  border-color: var(--url-box-border);
+}
+
+.tpl-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #eef3f9;
+  color: var(--gs1-blue);
+}
+
+.template.export .tpl-icon {
+  background: #fff;
+}
+
+.template h3 {
+  margin: 4px 0 0;
+  color: var(--gs1-blue);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tpl-text {
+  margin: 0;
+  font-size: 14px;
+}
+
+.tpl-points {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+
+.tpl-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tpl-points app-icon {
+  margin-top: 2px;
+  color: var(--gs1-green-dark);
+}
+
+.tpl-points {
+  margin-bottom: 14px;
+}
+
+/* Il pulsante in fondo alla card: allineato in tutte le card della riga. */
+.tpl-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* Passo 2: regole in un elenco con le icone della libreria. */
+.tips {
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tips li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.tips app-icon {
+  margin-top: 2px;
+  color: var(--gs1-blue);
+}
+
+.tips li:first-child app-icon,
+.tips li:nth-child(2) app-icon {
+  color: var(--gs1-green-dark);
+}
+
+/* Passo 3: area di caricamento, con il pulsante per chi non trascina e la tastiera. */
+.dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 860px;
+  padding: 28px 20px 24px;
+  border: 2px dashed var(--url-box-border);
+  background: #f7f9fc;
+  text-align: center;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.dropzone.over {
+  border-color: var(--gs1-blue);
+  background: #eef3f9;
+}
+
+.dropzone app-icon {
+  color: var(--gs1-blue);
+}
+
+.dropzone p {
+  margin: 0;
+}
+
+.drop-title {
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.drop-or,
+.drop-formats {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* L'input resta raggiungibile da tastiera; il focus si vede sul pulsante. */
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file-input:focus-visible + label {
+  outline: 2px solid var(--gs1-link);
+  outline-offset: 2px;
+}
+
+.dropzone label.btn {
+  cursor: pointer;
+}
+
+.link-sample {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gs1-link);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 860px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
+.file-row app-icon {
+  color: var(--gs1-blue);
+}
+
+.file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.check-result {
+  max-width: 860px;
+  margin-top: 16px;
+}
+
+.checking {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+
+.progress span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gs1-blue);
+  animation: slide 0.9s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress span {
+    width: 100%;
+    animation: none;
+  }
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.counts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.counts strong {
+  font-size: 18px;
+}
+
+.counts .ok {
+  color: var(--gs1-green-dark);
+}
+
+.counts .ko {
+  color: var(--gs1-orange);
+}
+
+.check-note {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.ok-note {
+  color: var(--gs1-green-dark);
+  font-weight: 600;
+}
+
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.errors {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.errors th {
+  padding: 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.errors td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+
+.errors .num {
+  width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-btn {
+  margin-top: 14px;
+}
+
+.demo-note {
+  margin: 12px 0 0;
+}

@@ -1,8 +1,8 @@
 <!-- 2.7 Intestazione standard con il breadcrumb (2.8): titolo, testo e manuale da config.ts. -->
 <app-page-header section="cases" [crumbs]="crumbs">
   <div actions class="head-actions">
-    <button type="button" class="btn btn-outline" (click)="notInDemo()">Importa</button>
-    <button type="button" class="btn btn-outline" (click)="notInDemo()">Esporta</button>
+    <a class="btn btn-outline" routerLink="/imballi/importa"><app-icon name="upload" [size]="15" [stroke]="2" /> Importa</a>
+    <button type="button" class="btn btn-outline" (click)="exportCsv()">Esporta</button>
     <a class="btn btn-primary" routerLink="/imballi/nuovo"><app-icon name="plus" [size]="15" [stroke]="2.2" /> Aggiungi imballo</a>
   </div>
 </app-page-header>
@@ -25,7 +25,10 @@
       <app-icon name="package" [size]="34" [stroke]="1.6" />
       <h2>Nessun imballo</h2>
       <p>Codifica il primo imballo: un cartone, un fardello o un pallet che contiene i tuoi prodotti.</p>
-      <a class="btn btn-primary" routerLink="/imballi/nuovo">Aggiungi imballo</a>
+      <div class="empty-actions">
+        <a class="btn btn-primary" routerLink="/imballi/nuovo">Aggiungi imballo</a>
+        <a class="btn btn-secondary" routerLink="/imballi/importa">Importa da file</a>
+      </div>
     </div>
   } @else {
     <div class="list">
