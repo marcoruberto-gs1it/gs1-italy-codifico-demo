@@ -116,11 +116,15 @@
   font-size: 12px;
 }
 
+/*
+ * 4 Niente box dentro box: le card della scheda stanno direttamente sullo sfondo della pagina e
+ * le tab sono sottolineate, non più linguette attaccate a un riquadro che contiene altri riquadri.
+ */
 .tabs {
   display: flex;
   align-items: flex-end;
-  margin: 22px 0 -1px 0;
-  padding-left: 22px;
+  margin: 22px 0 24px;
+  border-bottom: 1px solid var(--border);
 }
 
 .tab {
@@ -128,42 +132,43 @@
   display: flex;
   align-items: center;
   height: 46px;
-  padding: 0 18px;
+  margin-bottom: -1px;
+  padding: 0 20px;
   color: var(--gs1-link);
   font-size: 16px;
   font-weight: 500;
   text-decoration: none !important;
-  border-top: 3px solid transparent;
-  transition: color 0.15s, background-color 0.15s;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .tab:hover {
   color: var(--gs1-blue);
+  border-bottom-color: var(--border);
 }
 
 .tab.active {
-  padding: 0 36px 0 34px;
-  background: #fff;
   color: var(--gs1-blue);
-  font-size: 15px;
   font-weight: 600;
-  border-top-color: var(--gs1-orange);
-  z-index: 1;
+  border-bottom-color: var(--gs1-orange);
 }
 
 .page-body {
   margin: 0 15px;
+}
+
+/* I moduli restano un unico riquadro bianco, con i campi dentro. */
+form.page-body {
   background: #fff;
   border: 1px solid var(--border);
-  min-height: 1600px;
 }
 
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 438px;
-  gap: 25px;
+  gap: 24px;
   align-items: start;
-  padding: 22px 21px 30px 37px;
+  padding: 0 0 30px;
 }
 
 .main-col {
@@ -176,7 +181,6 @@
 @media (max-width: 1200px) {
   .layout {
     grid-template-columns: 1fr;
-    padding: 20px;
   }
 }
 

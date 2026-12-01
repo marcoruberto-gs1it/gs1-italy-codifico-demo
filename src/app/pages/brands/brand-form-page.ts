@@ -67,10 +67,6 @@ type Field = 'name';
     </form>
   `,
   styles: `
-    .form-box {
-      background: #fff;
-      border: 1px solid var(--border-soft);
-    }
     .guided-form .step {
       border-bottom: 0;
     }

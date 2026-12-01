@@ -62,11 +62,11 @@ import { InfoTip } from './info-tip';
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
+    /* 4 Niente box dentro box: l'elenco dei valori non ha una cornice propria. */
     ul {
       margin: 0;
-      padding: 4px 0;
+      padding: 0;
       list-style: none;
-      border: 1px solid #e3e5e5;
     }
     button.item {
       display: flex;

@@ -24,7 +24,7 @@
 .sheet {
   padding: 24px 28px 26px;
   background: #fff;
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
 }
 
 .sheet-title {
@@ -155,7 +155,7 @@
 .not-found {
   padding: 40px 28px;
   background: #fff;
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
   text-align: center;
 }
 
@@ -220,5 +220,5 @@
 /* Moduli del percorso guidato (4): un solo riquadro bianco, come Nuovo GLN. */
 .form-box {
   background: #fff;
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
 }
