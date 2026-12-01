@@ -1,20 +1,41 @@
-# GS1 Italy Codifico+ — demo GS1 Digital Link
+# GS1 Italy Codifico+ — prototipo
 
-Ambiente demo di Codifico+ che mostra la nuova funzionalità di creazione e gestione dei GS1 Digital Link di un prodotto.
+Prototipo di Codifico+: dashboard, prodotti a peso fisso con il GS1 Digital Link, prodotti a peso variabile, imballi, marche e GLN. È il riferimento visivo e funzionale del PRD «Redesign Frontend Piattaforma Codifico+» (versione di riferimento: tag `v1.0-prd-fornitore`).
 
 Demo online: https://marcoruberto-gs1it.github.io/gs1-italy-codifico-demo/
 
+Cosa è cambiato e perché: [docs/evolutive.md](docs/evolutive.md).
+
 ## Dove si cambiano le decisioni
 
-Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.ts](src/app/config.ts). Ogni blocco indica il punto deciso nella call del 30/11/2026. Le scelte ancora aperte si cambiano lì:
+Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.ts](src/app/config.ts). Ogni blocco indica il punto del brief per il fornitore. Le scelte ancora aperte si cambiano lì:
 
 - soglie della completezza (50% e 90%): `COMPLETENESS`;
 - testo che sostituisce "il codice resta tuo": `MICROCOPY.keepHistory`;
 - elenco delle guide per sezione: `MANUALS`;
+- testi delle intestazioni di sezioni e schede: `SECTION_HEADERS`;
 - nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo" nella variante con i filtri in alto);
 - dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
 
-Componenti comuni: intestazione standard con breadcrumb (`ui/page-header.ts`) e percorso guidato di creazione e modifica (`ui/form/`), usato da GLN e prodotti.
+Altri testi: box di benvenuto e novità (`WELCOME`, `DL_NEWS`), link predefinito (`DEFAULT_LINK`), azioni e QR code della scheda prodotto (`PRODUCT_SHEET`), moduli di marche, imballi e peso variabile (`BRAND_FORM`, `CASE_FORM`, `VARIABLE_FORM`), tooltip (`GLOSSARY`). I colori, con i contrasti WCAG 2.1 AA, sono in [src/styles.css](src/styles.css).
+
+Componenti comuni:
+- intestazione standard con breadcrumb: `ui/page-header.ts`;
+- percorso guidato di creazione e modifica, usato da tutti i moduli: `ui/form/`;
+- tooltip delle sigle: `ui/info-tip.ts`;
+- filtri a destra o in alto: `ui/filter-column.ts`, `ui/filter-overview.ts`;
+- stato degli elenchi: `ui/list-state.ts`.
+
+## Sezioni
+
+| Sezione | Indirizzo |
+|---|---|
+| Dashboard | `#/dashboard` |
+| Prodotti a peso fisso, scheda, nuovo prodotto | `#/prodotti`, `#/prodotti/{gtin}/base`, `#/prodotti/nuovo` |
+| Prodotti a peso variabile | `#/peso-variabile`, `#/peso-variabile/nuovo` |
+| Imballi | `#/imballi`, `#/imballi/nuovo` |
+| Marche | `#/marche`, `#/marche/nuova` |
+| GLN | `#/gln`, `#/gln/nuovo` |
 
 ## Pannello demo
 
@@ -25,9 +46,9 @@ In basso a sinistra, solo nel prototipo. Cambia lo stato dei dati:
 - completezza delle schede bassa o alta;
 - una o più aziende collegate (con più aziende compare "Cambia azienda" in alto; cambia il nome, non i dati);
 - visite ai contenuti con i dati o in arrivo;
-- filtri di Prodotti e GLN nella colonna a destra, come oggi, o in alto (3.2, da valutare).
+- filtri degli elenchi nella colonna a destra, come oggi, o in alto (3.2, variante demo).
 
-I vecchi indirizzi `#/dashboard?scenario=a|b|c` e `#/sedi-localita/...` restano validi. "Ripristina la demo", nel menu utente, azzera anche layout e annunci chiusi.
+"Ripristina box chiusi" riapre il box di benvenuto e il box novità. "Ripristina la demo", nel menu utente, azzera anche dati creati, layout e box chiusi. I vecchi indirizzi `#/dashboard?scenario=a|b|c`, `#/sedi-localita/...` e `#/prodotti/nuovo?tipo=...` restano validi.
 
 ## Avvio in locale
 

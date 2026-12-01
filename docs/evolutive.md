@@ -1,0 +1,230 @@
+# Codifico+ – evolutive del prototipo
+
+Il prototipo Codifico+ è il riferimento visivo e funzionale del PRD «Redesign Frontend Piattaforma Codifico+» (ticket 5764). Qui sono raccolte le modifiche al prototipo, con il perché e i requisiti per lo sviluppo.
+
+- Demo: https://marcoruberto-gs1it.github.io/gs1-italy-codifico-demo/
+- Versione di riferimento del PRD: tag `v1.0-prd-fornitore`.
+
+## Modifiche dopo la call del 30/11/2026
+
+La call del 30/11/2026 ha deciso come rivedere il prototipo a partire dai feedback raccolti dal 25 al 30/11/2026; dopo la call sono arrivate alcune integrazioni. Questa sezione dice cosa è cambiato nel prototipo e perché, ed è pronta per il ticket al fornitore insieme agli appunti della call.
+
+Ogni punto ha uno stato:
+- **Deciso**: implementato nel prototipo.
+- **Variante demo**: nel prototipo ci sono le due versioni, si sceglie dal pannello demo.
+- **Da verificare**, **Futuro**, **Fuori perimetro**: nessuna modifica.
+
+I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototipo, `src/app/config.ts`. Le scelte ancora aperte si cambiano lì, in un punto solo.
+
+### Cosa resta com’è
+
+- Il look & feel, chiaro e immediato.
+- Le schede di sintesi con i grafici in alto.
+- La gestione delle richieste PV e il pannello Guida. Nel pannello si aggiunge solo l’elenco delle guide (2.6).
+- Il tracciamento dei codici e la sezione «Visite ai contenuti».
+- Le spiegazioni e il percorso guidato per creare i GLN, che diventa il modello per tutti i moduli (4).
+- Il flusso di aggiunta dei link del GS1 Digital Link. Cambiano solo i testi del link predefinito (3.1).
+
+### Le modifiche in breve
+
+| § | Modifica | Stato |
+|---|---|---|
+| 1.1 | La sezione si chiama «GLN» ovunque, subito accanto a Prodotti | Deciso |
+| 1.2 | GLN di base e «Altri N GLN creati» | Deciso |
+| 1.3 | Tooltip accessibili su sigle e concetti tecnici | Deciso |
+| 2.1 | Layout fisso della dashboard, senza «Personalizza» | Deciso |
+| 2.2 | Completezza subito sotto le schede di sintesi | Deciso |
+| 2.3 | Semaforo della completezza | Deciso, soglie iniziali |
+| 2.4 | Box «Tre passi per iniziare», chiudibile | Deciso |
+| 2.5 | Box «Arriva il GS1 Digital Link», per tutti, chiudibile | Deciso |
+| 2.6 | Video tutorial, Guida e guide per sezione | Deciso, guide da definire |
+| 2.7 | Intestazione standard di ogni sezione e scheda | Deciso |
+| 2.8 | Breadcrumb | Deciso |
+| 2.9 | Microcopy | Deciso, un testo provvisorio |
+| 3.1 | Testo del link predefinito | Deciso |
+| 3.2 | Filtro per fonte dati: filtri in alto e «Allineo» | Variante demo |
+| 4 | Stessi componenti per creazione e modifica; niente box dentro box | Deciso |
+| – | Sezioni Marche, Imballi, Prodotti a peso variabile | Integrazione |
+| – | Scheda prodotto: «Altre azioni» e microcopy accanto al QR code | Integrazione |
+| – | Accessibilità: contrasti WCAG 2.1 AA | Integrazione |
+| 5 | Pannello demo | Solo prototipo |
+
+### 1. Menu e GLN
+
+**1.1 Voce di menu «GLN» – Deciso**
+- La sezione si chiama «GLN» in menu, titoli, breadcrumb, tab e messaggi. «Sedi e località» non c’è più.
+- La voce è la terza fra le sezioni del menu (Prefissi, Prodotti, GLN), subito accanto a Prodotti. Il sottomenu ha «Visualizza i GLN» e «+ Nuovo GLN».
+- Gli indirizzi diventano `/gln`, `/gln/nuovo` e `/gln/{codice}`; i vecchi indirizzi portano ai nuovi.
+- Perché: è il termine con cui gli utenti cercano la sezione, perché lo usano i certificatori (per esempio IFS).
+
+**1.2 GLN in dashboard – Deciso**
+- Nel riquadro «La tua azienda» c’è il GLN di base, con la definizione «Il GLN che identifica la tua azienda come soggetto giuridico».
+- Sotto, «Altri N GLN creati» porta all’elenco completo, da cui si aggiungono nuovi GLN. Con un solo GLN si vede solo quello di base.
+- Requisito: il conteggio esclude il GLN di base e le bozze.
+
+**1.3 Tooltip – Deciso**
+- Icona «i» con tooltip su tutte le sigle e i concetti tecnici: GLN, GTIN, GS1 Digital Link, tipo di link, fonte dati, link predefinito.
+- In homepage un tooltip sul GLN di base spiega a cosa serve e perché è già assegnato: molti utenti se lo trovano senza averlo chiesto.
+- Requisiti da chiedere al fornitore:
+  - il testo è nel codice, legato all’icona con `aria-describedby`;
+  - si apre al focus da tastiera, al passaggio del mouse e al tocco;
+  - si chiude con Esc (WCAG 1.4.13);
+  - l’icona ha come nome accessibile la domanda, per esempio «Cos’è il link predefinito?».
+
+### 2. Dashboard
+
+**2.1 Layout – Deciso**
+- Layout uguale per tutti: schede di sintesi fisse in alto, CTA sempre visibili. Il pulsante «Personalizza» non c’è.
+- La dashboard personalizzabile è uno sviluppo futuro. Nel prototipo c’è una prima versione, spenta in config (`DASHBOARD_LAYOUT.customizable`).
+
+**2.2 Ordine dei blocchi – Deciso**
+- Sotto le schede di sintesi vengono, nell’ordine:
+  1. Completezza delle schede prodotto;
+  2. GS1 Digital Link nel dettaglio;
+  3. Richieste in corso;
+  4. Ultimi codici registrati.
+- Perché: la completezza è il blocco su cui l’azienda può agire subito.
+
+**2.3 Completezza delle schede (semaforo) – Deciso**
+- Le barre sono arancio, gialle o blu secondo la copertura del dato. Soglie iniziali: sotto 50% arancio, 50-89% giallo, da 90% blu (`COMPLETENESS`).
+- Accanto alla barra c’è la percentuale scritta e, sotto soglia, un’icona di avviso: il colore non è mai l’unica informazione.
+- Dalla barra arancio un link porta ai prodotti a cui manca quel dato, per esempio «Aggiungi immagini».
+
+**2.4 Box «Tre passi per iniziare» – Deciso**
+- Il box è visibile finché l’azienda non ha un GTIN registrato, oppure finché l’utente non lo chiude con la X. La chiusura resta salvata; nel prototipo è in localStorage, dentro try/catch.
+- Il titolo della home mostra il nome dell’azienda attiva («Benvenuto in Codifico,» seguito dal nome) e sostituisce «Benvenuto nel futuro del tuo codice!».
+- I tre passi:
+  1. «Non ripartire da zero», con «Importa storico» (principale) e «Aggiungi codici singoli».
+  2. «Diventa Pro in 5 minuti», con «Scopri i trucchi in 60 secondi».
+  3. «Risposte rapide ai tuoi dubbi», con le guide per sezione.
+- Niente emoji: solo icone della libreria.
+
+**2.5 Box «Arriva il GS1 Digital Link» – Deciso**
+- Visibile a tutti gli utenti, con la stessa X, la stessa chiusura persistente e lo stesso stile del box di benvenuto.
+- Senza prodotti finalizzati l’azione principale è il video, perché non c’è ancora un prodotto da collegare.
+
+**2.6 Tutorial e guide – Deciso**
+- «Video tutorial» e «Guida» sono affiancati in home e restano sempre visibili, anche dopo la chiusura dei box.
+- Il pannello Guida elenca le guide per sezione. I link sono segnaposto e la suddivisione è da definire (`MANUALS`).
+
+**2.7 Intestazione standard di ogni sezione – Deciso**
+- Un solo componente, uguale in ogni sezione e scheda: breadcrumb, titolo, testo che spiega la sezione, link alla guida della sezione e azioni a destra.
+- Dove è applicato:
+  - sezioni: Prodotti a peso fisso, Prodotti a peso variabile, Imballi, Marche, GLN;
+  - schede: prodotto, imballo, peso variabile, marca, GLN;
+  - tutti i moduli.
+- Nella tab Digital Link della scheda prodotto il link porta alla guida del GS1 Digital Link. Testi in `SECTION_HEADERS`.
+
+**2.8 Breadcrumb – Deciso**
+- In tutte le pagine sotto la Dashboard, per esempio Dashboard › Prodotti › Prodotti a peso fisso › Scheda prodotto.
+- Ogni livello è cliccabile; l’ultimo è la pagina corrente, con `aria-current="page"`.
+- Da decidere: «Prodotti» è un gruppo del menu senza pagina propria. Nel prototipo porta all’elenco dei prodotti a peso fisso.
+
+**2.9 Microcopy – Deciso**
+- «il codice resta tuo» non c’è più: i codici sono concessi in licenza. Il testo provvisorio è «così lo storico non si perde» (`MICROCOPY.keepHistory`).
+- «censiti» diventa «registrati» in tutta l’interfaccia.
+
+### 3. Prodotti e GS1 Digital Link
+
+**3.1 Testo del link predefinito – Deciso**
+- Il campo «Destinazione Principale» diventa «Link predefinito».
+- Testo di aiuto: «Destinazione utilizzata in assenza di un link più specifico per la lingua dell’utente o per il tipo di informazione richiesto.»
+- Tooltip: «È la destinazione principale associata al prodotto. Viene utilizzata quando non è disponibile una destinazione più specifica, ad esempio un contenuto nella lingua dell’utente o un tipo di informazione richiesto espressamente.»
+- La stessa parola compare nell’etichetta in tabella, nella nota sul QR code e nella conferma di disattivazione.
+
+**3.2 Filtro per fonte dati – Variante demo**
+- Resta il comportamento attuale: filtri nella colonna a destra, e il filtro GDSN solo se l’azienda ha prodotti dal GDSN.
+- La variante si attiva dal pannello demo e vale per tutti gli elenchi:
+  - filtri in alto, come aggregati cliccabili che filtrano la tabella;
+  - le fonti hanno il nome del servizio, «Allineo» al posto di «GDSN», coerente con «Immagino» (`DATA_SOURCES_VARIANT`).
+
+### 4. Coerenza visiva – Deciso
+
+- Creazione e modifica usano gli stessi componenti in tutte le sezioni, sul modello del percorso guidato dei GLN:
+  - passi numerati;
+  - scelta del tipo con schede ed esempi;
+  - campi che cambiano in base al tipo;
+  - codice visibile prima di salvare;
+  - riepilogo degli errori con il link a ogni campo;
+  - una sola azione principale.
+- I moduli che lo usano: GLN (tipo di GLN), imballo (omogeneo o misto), prodotto a peso variabile (con il prezzo o con il peso), prodotto a peso fisso, marca.
+- Niente box dentro box: le card delle schede stanno direttamente sullo sfondo e le tab sono sottolineate. I moduli sono un unico riquadro bianco e i filtri a destra non hanno cornici interne.
+- Da chiedere al fornitore: il design system (componenti, palette, tipografia), da far revisionare alla Comunicazione prima di applicarlo.
+
+### Integrazioni
+
+**Sezioni Marche, Imballi e Prodotti a peso variabile**
+- Le tre sezioni hanno ciascuna elenco, scheda e modulo, e seguono 2.7, 2.8 e 4.
+- **Marche**:
+  - elenco con lingua, prodotti in bozza e finalizzati, «Modifica» e «Duplica»;
+  - scheda della marca;
+  - modulo «Nuova marca». Una marca che differisce solo per maiuscole e minuscole non è nuova: il modulo lo segnala.
+- **Imballi**:
+  - elenco con tipo, stato e contenuto;
+  - scheda con codice, contenuto, peso e dimensioni, paesi di vendita;
+  - modulo con il tipo: omogeneo ha un GTIN-14 (indicatore e GTIN del prodotto contenuto), misto ha un GTIN-13. Le quantità si cambiano con − e +.
+- **Prodotti a peso variabile**:
+  - elenco con chiave GS1, stato, tipo di codice e categoria;
+  - scheda del prodotto;
+  - richiesta con le regole d’uso e il tipo di codice («Con il prezzo» o «Con il peso»). Il codice lo assegna GS1 Italy dopo la verifica.
+
+**Scheda prodotto**
+- In alto a destra ci sono due CTA: «Genera barcode/QR code» e «Altre azioni». «Altre azioni» apre «Crea variante di prodotto» e «Crea imballo».
+- Accanto al QR code in anteprima:
+  - il titolo «QR Code Standard GS1»;
+  - il link «Controlla con l’anteprima cosa vedranno i consumatori scansionando il QR code»;
+  - il pulsante «Scarica / Configura QR».
+
+**Accessibilità**
+- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 27 route e sugli stati interattivi: nessuna violazione, nessun errore in console.
+- Colori scuriti quanto basta per il contrasto, da confermare con la Comunicazione nella revisione del design system:
+  - arancio di pulsanti e testi #c4410f;
+  - azzurro dei link #00739c;
+  - grigio dei testi secondari #5f6b75.
+  L’arancio GS1 #f26334 resta per grafici e accenti decorativi.
+- Link nel testo sottolineati e menu con i ruoli ARIA corretti.
+- Su mobile e tablet nessuno scroll orizzontale: le tabelle scorrono dentro il loro riquadro.
+
+### 5. Pannello demo (solo prototipo)
+
+Il pannello demo simula:
+- primo accesso o utente attivo;
+- 1 GLN o molti GLN;
+- completezza bassa o alta;
+- una o più aziende collegate (il nome nel benvenuto cambia);
+- visite con i dati o in arrivo;
+- filtri attuali o filtri in alto.
+
+Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
+
+### Non implementato
+
+- **Da verificare**: link type predefinito «Pagina informativa di prodotto». Sembra già soddisfatto; si attende la risposta di chi l’ha richiesto.
+- **Futuro**: dashboard personalizzabile; nuovo link type «Product Description Page», in community review in GS1.
+- **Fuori perimetro**:
+  - flusso di inserimento prodotto a partire dalla marca;
+  - data capture da immagine;
+  - nuovo nome della voce Prodotti;
+  - spiegazione di marca e submarca nella scheda.
+
+### Testi e scelte provvisori da confermare
+
+- «così lo storico non si perde» al posto di «il codice resta tuo» (`MICROCOPY.keepHistory`).
+- Soglie della completezza, 50% e 90% (`COMPLETENESS`).
+- Elenco e suddivisione delle guide per sezione (`MANUALS`).
+- Testi sotto il titolo delle sezioni (`SECTION_HEADERS`) e del box di benvenuto (`WELCOME`).
+- Testo del tooltip sul GLN di base (glossario, `glnBase`).
+- Dove porta «Prodotti» nel breadcrumb (`BREADCRUMB`).
+- Colori accessibili di pulsanti, link e testi secondari (`src/styles.css`).
+
+### Come si prova
+
+- Demo online, oppure in locale con `npm start`.
+- Il tag `v1.0-prd-fornitore` è la versione citata nel PRD. C’è un commit per punto, con il numero nel messaggio.
+- Verifiche fatte:
+  - 51 test automatici;
+  - build di produzione senza avvisi;
+  - TypeScript in modalità strict;
+  - audit di accessibilità;
+  - controlli a 1440, 1024, 768 e 390 px.
+- Dati tutti di fantasia, su prefissi GS1 Italy: nessun dato di aziende associate.
