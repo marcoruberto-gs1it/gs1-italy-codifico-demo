@@ -255,7 +255,7 @@ export class DashboardPage {
     this.tutorialOpen.set(true);
   }
 
-  /** Guida per sezione non ancora disponibile (2.5): nella demo c'è solo quella del Digital Link. */
+  /** Guida per sezione non ancora disponibile (2.6): nella demo c'è solo quella del Digital Link. */
   protected manualSoon(): void {
     this.toasts.show(TUTORIAL_ACCESS.manualSoon, 'info');
   }

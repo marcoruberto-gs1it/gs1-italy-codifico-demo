@@ -4,7 +4,7 @@ import { BREADCRUMB, Crumb, ManualId, SECTION_HEADERS, SectionId } from '../conf
 import { ManualLink } from './manual-link';
 
 /**
- * Intestazione standard di ogni sezione e di ogni scheda (2.6): breadcrumb (2.7), titolo, sotto un
+ * Intestazione standard di ogni sezione e di ogni scheda (2.7): breadcrumb (2.8), titolo, sotto un
  * testo che spiega la sezione e il link al suo manuale. Titolo, testo e manuale vengono da config.ts
  * (SECTION_HEADERS); la pagina può cambiarli con `heading`, `description` e `manual`.
  *
@@ -144,7 +144,7 @@ export class PageHeader {
   description = input<string>();
   /** Manuale diverso da quello della sezione (es. il Digital Link nella sua tab). */
   manual = input<ManualId>();
-  /** Breadcrumb (2.7): dalla Dashboard alla pagina corrente, che è l'ultimo livello. */
+  /** Breadcrumb (2.8): dalla Dashboard alla pagina corrente, che è l'ultimo livello. */
   crumbs = input<Crumb[]>([]);
 
   protected readonly bc = BREADCRUMB;

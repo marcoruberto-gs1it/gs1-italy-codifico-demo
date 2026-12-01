@@ -63,7 +63,7 @@ export class ProductFormPage {
   protected editing = computed(() => !!this.gtin());
   protected kindInfo = computed(() => this.kinds.find((k) => k.value === this.kind()) ?? null);
 
-  /** Breadcrumb (2.7). */
+  /** Breadcrumb (2.8). */
   protected crumbs = computed<Crumb[]>(() =>
     this.editing()
       ? [BREADCRUMB.home, BREADCRUMB.products, BREADCRUMB.fixed, { label: BREADCRUMB.edit }]

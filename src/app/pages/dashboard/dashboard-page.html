@@ -1,4 +1,4 @@
-<!-- 2.5 Video tutorial e Guida affiancati: restano visibili a destra, anche durante lo scroll. -->
+<!-- 2.6 Video tutorial e Guida affiancati: restano visibili a destra, anche durante lo scroll. -->
 <div class="guide-dock">
   <button type="button" class="guide-btn video-btn" aria-haspopup="dialog" (click)="openVideo()">
     <span class="play"><app-icon name="play" [size]="11" [stroke]="1" /></span>
@@ -823,7 +823,7 @@
 @if (helpOpen()) {
   <app-help-panel title="Guida e assistenza" (closed)="helpOpen.set(false)">
     <div class="help">
-      <!-- 2.5 Tutte le guide per sezione (la suddivisione è da definire: MANUALS in config.ts). -->
+      <!-- 2.6 Tutte le guide per sezione (la suddivisione è da definire: MANUALS in config.ts). -->
       <section aria-labelledby="help-manuals">
         <h3 id="help-manuals">{{ ta.manualsTitle }}</h3>
         <p>{{ ta.manualsText }}</p>

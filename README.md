@@ -25,7 +25,7 @@ In basso a sinistra, solo nel prototipo. Cambia lo stato dei dati:
 - completezza delle schede bassa o alta;
 - una o più aziende collegate (con più aziende compare "Cambia azienda" in alto; cambia il nome, non i dati);
 - visite ai contenuti con i dati o in arrivo;
-- filtri di Prodotti e GLN nella colonna a destra, come oggi, o in alto (3.3, da valutare).
+- filtri di Prodotti e GLN nella colonna a destra, come oggi, o in alto (3.2, da valutare).
 
 I vecchi indirizzi `#/dashboard?scenario=a|b|c` e `#/sedi-localita/...` restano validi. "Ripristina la demo", nel menu utente, azzera anche layout e annunci chiusi.
 

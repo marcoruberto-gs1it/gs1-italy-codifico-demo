@@ -34,7 +34,7 @@ export interface DemoState {
   /** Azienda attiva, fra quelle collegate (si cambia da "Cambia azienda" nella barra in alto). */
   company: string;
   /**
-   * 3.3, da valutare: filtri degli elenchi (Prodotti, GLN) nella colonna a destra, come oggi,
+   * 3.2, da valutare: filtri degli elenchi (Prodotti, GLN) nella colonna a destra, come oggi,
    * oppure in alto come aggregati cliccabili che filtrano la tabella.
    */
   filters: 'destra' | 'alto';

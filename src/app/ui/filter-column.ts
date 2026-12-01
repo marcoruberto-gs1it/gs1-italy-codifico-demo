@@ -4,7 +4,7 @@ import { OverviewGroup, OverviewToggle } from './filter-overview';
 import { InfoTip } from './info-tip';
 
 /**
- * Filtri nella colonna a destra dell'elenco, come in Codifico oggi (3.3, variante attuale).
+ * Filtri nella colonna a destra dell'elenco, come in Codifico oggi (3.2, variante attuale).
  * Stessi gruppi e stessi conteggi del riepilogo in alto (ui/filter-overview.ts): le due varianti
  * si scambiano dal pannello demo, per valutarle.
  */

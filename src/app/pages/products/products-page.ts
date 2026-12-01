@@ -71,7 +71,7 @@ export class ProductsPage {
   protected tutorialOpen = signal(false);
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.fixed.title }];
   protected readonly sources = DATA_SOURCES;
-  /** 3.3 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
+  /** 3.2 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
   private controls = inject(DemoControls);
   protected filterPlace = computed(() => this.controls.state().filters);
 

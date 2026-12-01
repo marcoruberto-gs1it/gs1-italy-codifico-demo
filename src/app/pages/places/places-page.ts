@@ -37,7 +37,7 @@ export class PlacesPage {
   protected readonly c = GLN_SECTION;
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, { label: GLN_SECTION.pageTitle }];
   private controls = inject(DemoControls);
-  /** 3.3 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
+  /** 3.2 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
   protected filterPlace = computed(() => this.controls.state().filters);
   protected readonly info = GLN_TYPE_INFO;
   protected readonly types = GLN_TYPES;

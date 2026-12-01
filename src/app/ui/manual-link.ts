@@ -4,7 +4,7 @@ import { Icon } from './icon';
 import { Toasts } from './toast';
 
 /**
- * Link alla guida breve di una sezione (2.5, 2.6), con l'icona del libro. Le guide sono in
+ * Link alla guida breve di una sezione (2.6, 2.7), con l'icona del libro. Le guide sono in
  * config.ts (MANUALS): se la guida c'è si apre (o si scarica, se è un PDF), altrimenti un avviso
  * dice che è in preparazione.
  */

@@ -8,10 +8,10 @@ import type { IconName } from './ui/icon';
  * Qui stanno le scelte decise nella call del 30/11/2026, nate dai feedback del 25-30/11/2026.
  * Per cambiare una scelta ancora aperta (per esempio le soglie della completezza o il testo che
  * sostituisce "il codice resta tuo") basta modificare questo file: le pagine leggono tutte da qui.
- * Ogni blocco indica il punto del documento della call a cui si riferisce.
+ * Ogni blocco indica il punto del brief per il fornitore (PRD) a cui si riferisce.
  */
 
-/* ---- 2.8 Microcopy -------------------------------------------------------------------------- */
+/* ---- 2.9 Microcopy -------------------------------------------------------------------------- */
 
 /**
  * Parole usate in tutta l'interfaccia. "Registrati" al posto di "censiti" (deciso). "Così lo
@@ -61,7 +61,7 @@ export interface GlossaryEntry {
   lines?: string[];
 }
 
-/* ---- 3.3 Fonte dei dati (da valutare) ------------------------------------------------------ */
+/* ---- 3.2 Fonte dei dati (da valutare) ------------------------------------------------------ */
 
 export type DataSource = 'Locale' | 'GDSN' | 'Immagino';
 
@@ -198,7 +198,7 @@ export const DASHBOARD_LAYOUT = {
   demoUser: 'mario.rossi',
 } as const;
 
-/* ---- 2.6 Intestazione standard di ogni sezione --------------------------------------------- */
+/* ---- 2.7 Intestazione standard di ogni sezione --------------------------------------------- */
 
 export type SectionId =
   | 'fixed'
@@ -352,7 +352,7 @@ export const PRODUCT_FORM = {
   categories: ['Formaggi', 'Salumi', 'Carne', 'Pesce', 'Frutta e verdura', 'Pane e prodotti da forno'],
 } as const;
 
-/* ---- 2.7 Breadcrumb ------------------------------------------------------------------------- */
+/* ---- 2.8 Breadcrumb ------------------------------------------------------------------------- */
 
 /** Un livello del breadcrumb: senza link è la pagina corrente. */
 export interface Crumb {
@@ -443,7 +443,7 @@ export const WELCOME = {
   ] as WelcomeStep[],
 } as const;
 
-/* ---- 2.5 Tutorial e manuali ---------------------------------------------------------------- */
+/* ---- 2.6 Tutorial e manuali ---------------------------------------------------------------- */
 
 /**
  * Le CTA "Video tutorial" e "Guida" stanno affiancate in alto a destra nella home e restano sempre
@@ -475,7 +475,7 @@ export interface Manual {
 /**
  * Il manuale utente diventa una serie di guide brevi, una per sezione, al posto del PDF unico.
  * La suddivisione esatta è ancora da definire: questo è l'elenco di partenza. Il pannello Guida
- * le elenca tutte e l'intestazione di ogni sezione ha il link alla sua (2.6).
+ * le elenca tutte e l'intestazione di ogni sezione ha il link alla sua (2.7).
  */
 export const MANUALS: Record<ManualId, Manual> = {
   fixed: {
