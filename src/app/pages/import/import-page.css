@@ -114,7 +114,6 @@
   display: grid;
   justify-items: center;
   gap: 6px;
-  max-width: 860px;
   padding: 28px 20px 24px;
   border: 2px dashed var(--url-box-border);
   background: #f7f9fc;
@@ -184,7 +183,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 860px;
   padding: 10px 12px 10px 16px;
   border: 1px solid var(--border);
   background: #fff;
@@ -209,8 +207,8 @@
   font-size: 13px;
 }
 
+/* Area di caricamento, file e risultato larghi come le card dei modelli: stessi bordi. */
 .check-result {
-  max-width: 860px;
   margin-top: 16px;
 }
 

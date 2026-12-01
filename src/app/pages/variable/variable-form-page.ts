@@ -97,7 +97,7 @@ type Field = 'type' | 'name' | 'category';
               </select>
             </span>
           </div>
-          <div class="field-row">
+          <div class="field-row two">
             <div class="field">
               <label for="v-pack">Tipo di confezione</label>
               <span class="select">

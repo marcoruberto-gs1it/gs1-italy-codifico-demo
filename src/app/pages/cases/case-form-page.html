@@ -96,7 +96,7 @@
 
     <app-form-step [n]="3" legend="Peso, dimensioni e paesi di vendita">
       <p class="step-help">Facoltativi: servono ai partner per la logistica. Puoi completarli anche dopo.</p>
-      <div class="field-row">
+      <div class="field-row four">
         <div class="field">
           <label for="c-net">Peso netto</label>
           <input id="c-net" type="text" inputmode="decimal" [value]="netWeight()" (input)="netWeight.set($any($event.target).value)" />
@@ -105,7 +105,7 @@
           <label for="c-gross">Peso lordo</label>
           <input id="c-gross" type="text" inputmode="decimal" [value]="grossWeight()" (input)="grossWeight.set($any($event.target).value)" />
         </div>
-        <div class="field">
+        <div class="field unit">
           <label for="c-wunit">Unità</label>
           <span class="select">
             <select id="c-wunit" (change)="weightUnit.set($any($event.target).value)">

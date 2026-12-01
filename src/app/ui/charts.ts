@@ -228,9 +228,10 @@ export class Meter {
       position: relative;
       display: block;
     }
+    /* La linea lascia a destra mezzo pallino (5 px), così il pallino finale non esce dal riquadro. */
     svg {
       display: block;
-      width: 100%;
+      width: calc(100% - 5px);
       height: 40px;
       overflow: visible;
     }
@@ -272,9 +273,9 @@ export class Meter {
       }
     </svg>
     <!-- I punti sono in HTML per restare tondi anche con l'SVG deformato in larghezza. -->
-    <span class="dot" [style.left.%]="(x(last()) / W) * 100" [style.top.px]="(y(values()[last()]) / H) * 40"></span>
+    <span class="dot" [style.left]="along(last())" [style.top.px]="(y(values()[last()]) / H) * 40"></span>
     @if (hover() >= 0) {
-      <span class="readout" [style.left.%]="(x(hover()) / W) * 100">{{ dayLabel(hover()) }}: {{ fmt(values()[hover()]) }} {{ unit() }}</span>
+      <span class="readout" [style.left]="along(hover())">{{ dayLabel(hover()) }}: {{ fmt(values()[hover()]) }} {{ unit() }}</span>
     }
   `,
 })
@@ -295,6 +296,11 @@ export class Sparkline {
 
   protected x(i: number): number {
     return this.last() ? (i / this.last()) * this.W : 0;
+  }
+
+  /** Posizione orizzontale di un punto in CSS, sulla larghezza della linea (100% - 5 px). */
+  protected along(i: number): string {
+    return `calc((100% - 5px) * ${this.x(i) / this.W})`;
   }
 
   protected y(v: number): number {

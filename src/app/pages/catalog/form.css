@@ -14,17 +14,22 @@
   max-width: 820px;
 }
 
+/* Le unità di misura nell'ultima colonna, una sotto l'altra (peso e dimensioni). */
+.field-row.four .unit {
+  grid-column: 4;
+}
+
+/* Due campi: la stessa larghezza di un campo singolo, divisa a metà. */
+.field-row.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+
 .field-row .field {
   max-width: none;
 }
 
-.field .select select {
-  height: 42px;
-  border-color: var(--border);
-  font-size: 14px;
-}
-
-/* Quantità: − e + con un'area di clic di 40 px, e il numero scrivibile. */
+/* Quantità: − e + alti come gli altri campi (42 px), e il numero scrivibile. */
 .stepper {
   display: inline-flex;
   align-items: stretch;
@@ -48,7 +53,7 @@
 
 .stepper input {
   width: 72px;
-  height: 40px;
+  height: 42px;
   border: 1px solid var(--border);
   border-inline: 0;
   font: inherit;
@@ -70,14 +75,14 @@
 
 .mixed-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 44px;
+  grid-template-columns: minmax(0, 1fr) auto 42px;
   align-items: center;
   gap: 12px;
 }
 
 .mixed-row .btn-icon {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
 }
 
 .add-row {
@@ -174,8 +179,11 @@
   .field-row.four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .field-row.four .unit {
+    grid-column: auto;
+  }
   .mixed-row {
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) 42px;
   }
   .mixed-row .stepper {
     grid-row: 2;

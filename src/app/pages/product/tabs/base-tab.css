@@ -328,3 +328,13 @@
     text-align: left;
   }
 }
+
+/* Telefoni: celle più strette, così la tabella degli imballi entra nella card. */
+@media (max-width: 480px) {
+  .packs-table td {
+    padding-inline: 4px;
+  }
+  .qty {
+    padding-right: 8px;
+  }
+}

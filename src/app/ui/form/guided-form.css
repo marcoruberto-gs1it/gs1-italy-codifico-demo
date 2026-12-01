@@ -9,7 +9,9 @@
   padding: 24px 32px 28px;
 
   /* Passi (app-form-step) */
+  /* min-width 0: un fieldset si allarga quanto il suo contenuto e sfora sui telefoni. */
   .step {
+    min-width: 0;
     margin: 0 0 22px;
     padding: 0 0 22px;
     border: 0;
@@ -146,12 +148,44 @@
 
   .field input:not([type='checkbox']):not([type='radio']),
   .field textarea {
+    width: 100%;
+    min-width: 0;
     height: 42px;
     padding: 0 12px;
     border: 1px solid var(--border);
     background: #fff;
     font: inherit;
     font-size: 14px;
+  }
+
+  /* Tutti i controlli alti 42 px: campi, tendine, quantità, pulsanti di riga. */
+  .select select {
+    height: 42px;
+    border-color: var(--border);
+    font-size: 14px;
+  }
+
+  /*
+   * Campi affiancati: le righe della griglia sono condivise (subgrid), così etichette di una o due
+   * righe non spostano i campi, che restano sulla stessa linea; errori e suggerimenti vanno sotto.
+   */
+  .field-row > .field,
+  .field-grid > .field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-content: start;
+  }
+
+  .field-row > .field > label,
+  .field-grid > .field > label {
+    align-self: end;
+    padding-bottom: 4px;
+  }
+
+  .field-row > .field > :nth-child(n + 3),
+  .field-grid > .field > :nth-child(n + 3) {
+    margin-top: 4px;
   }
 
   .field textarea {

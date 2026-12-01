@@ -91,6 +91,14 @@ a:hover {
 }
 
 /* Link dentro un testo: sottolineati, così non si distinguono solo per il colore (WCAG 1.4.1). */
+/* Niente parole isolate a fine paragrafo o cella (per esempio «500 / g»). */
+p,
+li,
+td,
+dd {
+  text-wrap: pretty;
+}
+
 p a:not(.btn) {
   text-decoration: underline;
   text-underline-offset: 2px;

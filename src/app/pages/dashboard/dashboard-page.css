@@ -934,7 +934,11 @@ h1 {
   }
 }
 
-/* Sotto i 1280 px la colonna laterale si stringe; sotto i 1024 va sotto la principale. */
+/*
+ * Sotto i 1280 px la colonna laterale si stringe; sotto i 1200 va sotto la principale, così le
+ * tre card di stato restano larghe abbastanza (a 1024 sarebbero di 195 px e i pulsanti uscirebbero).
+ * Sotto i 1024 anche le card di stato vanno una sotto l'altra.
+ */
 @media (max-width: 1280px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -944,10 +948,17 @@ h1 {
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
+  .side-col {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 1023px) {
   .status-row {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
@@ -956,10 +967,6 @@ h1 {
   .stat {
     grid-row: auto;
     grid-template-rows: none;
-  }
-  .side-col {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    align-items: start;
   }
 }
 
@@ -1022,10 +1029,8 @@ h1 {
   }
 }
 
-/* Tablet: con la colonna laterale le tabelle non entrano intere; scorrono nel loro riquadro. */
-@media (max-width: 1100px) {
-  .table-wrap {
-    position: relative;
-    overflow-x: auto;
-  }
+/* Se la tabella non entra intera (colonna laterale, tablet), scorre nel suo riquadro. */
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
 }
