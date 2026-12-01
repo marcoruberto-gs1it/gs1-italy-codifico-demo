@@ -25,6 +25,13 @@
 }
 
 /* I filtri sono in alto (app-filter-overview): la tabella usa tutta la larghezza. */
+/* La tabella scorre dentro il riquadro sugli schermi stretti, non allarga la pagina. */
+.list {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+
 .panel {
   display: block;
   padding: 16px 16px 24px 26px;
@@ -208,12 +215,13 @@ td {
   background: #0f6fb5;
 }
 
+/* Colori dei badge con il testo bianco ad almeno 4,5:1 (WCAG 2.1 AA). */
 .badge.finalizzato {
-  background: #6dbb3c;
+  background: #2e7d32;
 }
 
 .badge.cancellato {
-  background: #a8b3bd;
+  background: #6b7680;
 }
 
 .badge.gdsn {
@@ -222,6 +230,7 @@ td {
 
 .badge.immagino {
   background: #f6a623;
+  color: #1f1f1f;
 }
 
 .badge.demo {
@@ -445,8 +454,9 @@ app-product-actions-menu {
 
 .news-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 10px 16px;
 }
 
 .news-actions .btn {

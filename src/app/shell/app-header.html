@@ -15,7 +15,7 @@
       @if (openMenu() === 'company') {
         <ul class="menu company-menu" role="menu" [attr.aria-label]="ac.menuLabel">
           @for (c of controls.companies(); track c) {
-            <li>
+            <li role="none">
               <button
                 type="button"
                 role="menuitemradio"
@@ -73,12 +73,12 @@
       </button>
       @if (openMenu() === 'user') {
         <ul class="menu menu-right" role="menu">
-          <li class="menu-caption">Demo GS1 Digital Link</li>
-          <li><button type="button" role="menuitem" (click)="loadSample()">Carica l’esempio completo</button></li>
-          <li><button type="button" role="menuitem" (click)="reset()">Ripristina la demo</button></li>
-          <li class="menu-sep" aria-hidden="true"></li>
-          <li><button type="button" role="menuitem" (click)="notInDemo(); openMenu.set(null)">Profilo</button></li>
-          <li><button type="button" role="menuitem" (click)="notInDemo(); openMenu.set(null)">Esci</button></li>
+          <li class="menu-caption" role="presentation">Demo GS1 Digital Link</li>
+          <li role="none"><button type="button" role="menuitem" (click)="loadSample()">Carica l’esempio completo</button></li>
+          <li role="none"><button type="button" role="menuitem" (click)="reset()">Ripristina la demo</button></li>
+          <li class="menu-sep" role="separator"></li>
+          <li role="none"><button type="button" role="menuitem" (click)="notInDemo(); openMenu.set(null)">Profilo</button></li>
+          <li role="none"><button type="button" role="menuitem" (click)="notInDemo(); openMenu.set(null)">Esci</button></li>
         </ul>
       }
     </div>
@@ -106,7 +106,7 @@
                 @if (item.caption) {
                   <li class="menu-group" role="presentation">{{ item.label }}</li>
                 } @else {
-                  <li>
+                  <li role="none">
                     <button type="button" role="menuitem" (click)="go(item)">
                       @if (item.create) {
                         <span class="plus" aria-hidden="true">+</span>

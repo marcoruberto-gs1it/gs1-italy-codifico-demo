@@ -38,12 +38,12 @@
       </button>
       @if (moreOpen()) {
         <ul class="split-menu" id="more-menu" role="menu" [attr.aria-label]="ps.more">
-          <li>
+          <li role="none">
             <button type="button" role="menuitem" (click)="createVariant()">
               <app-icon name="layers" [size]="18" /> {{ ps.variant }}
             </button>
           </li>
-          <li>
+          <li role="none">
             <button type="button" role="menuitem" [disabled]="!store.finalized()" (click)="createCase()">
               <app-icon name="package" [size]="18" /> {{ ps.case }}
               @if (!store.finalized()) {

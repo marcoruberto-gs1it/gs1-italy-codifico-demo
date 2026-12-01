@@ -14,17 +14,23 @@
 :root {
   --gs1-blue: #002c6c;
   --gs1-blue-text: #084487;
-  --gs1-orange: #f26334;
-  --gs1-orange-hover: #d9531f;
+  /*
+   * Contrasti WCAG 2.1 AA (brief per il fornitore): l'arancio dei pulsanti e dei testi, l'azzurro
+   * dei link e il grigio dei testi secondari sono scuriti quanto basta per arrivare ad almeno 4,5:1.
+   * L'arancio GS1 #f26334 resta per grafici e accenti decorativi (--gs1-orange-brand, --viz-2).
+   */
+  --gs1-orange: #c4410f;
+  --gs1-orange-hover: #a9370c;
+  --gs1-orange-brand: #f26334;
   --gs1-orange-soft: #f8b9a3;
-  --gs1-link: #018dbd;
+  --gs1-link: #00739c;
   --gs1-green: #85cb4a;
-  --gs1-green-dark: #3f8a2a;
+  --gs1-green-dark: #2e7d32;
   --gs1-red: #d22630;
 
   --text: #4a4545;
   --text-strong: #1f1f1f;
-  --muted: #7d8c99;
+  --muted: #5f6b75;
   --page-bg: #f4f4f4;
   --surface: #ffffff;
   --surface-input: #f4f4f4;
@@ -37,7 +43,7 @@
   /* Colori dei dati (grafici della dashboard): vedi ui/charts.ts. */
   --viz-1: #2e5eaa;
   --viz-2: #f26334;
-  --viz-3: #018dbd;
+  --viz-3: #00739c;
   --viz-track: #dde6f3;
   --viz-muted: #9aa6b2;
 
@@ -82,6 +88,12 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+/* Link dentro un testo: sottolineati, così non si distinguono solo per il colore (WCAG 1.4.1). */
+p a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 h1,

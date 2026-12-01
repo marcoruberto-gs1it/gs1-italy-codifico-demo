@@ -139,6 +139,7 @@
   font-weight: 500;
   text-decoration: none !important;
   border-bottom: 3px solid transparent;
+  white-space: nowrap;
   transition: color 0.15s, border-color 0.15s;
 }
 

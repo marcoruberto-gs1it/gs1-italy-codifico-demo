@@ -8,14 +8,14 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
  * separazione per daltonismo e contrasto su fondo bianco, tutti superati):
  *   --viz-1 #2e5eaa blu GS1 schiarito (il blu del marchio #002c6c è troppo scuro per i dati)
  *   --viz-2 #f26334 arancio GS1
- *   --viz-3 #018dbd azzurro GS1
+ *   --viz-3 #00739c azzurro GS1, scurito per il testo bianco nelle barre (WCAG 2.1 AA)
  * L'ordine è fisso: l'arancio sta in mezzo, così due vicini non sono mai blu e azzurro.
  */
 /** Gli stessi colori sono in styles.css come --viz-1, --viz-2, --viz-3, --viz-track, --viz-muted. */
 export const VIZ = {
   s1: '#2e5eaa',
   s2: '#f26334',
-  s3: '#018dbd',
+  s3: '#00739c',
   /** Traccia delle barre: un passo chiaro della stessa rampa del blu. */
   track: '#dde6f3',
   /** Colore di contesto (sparkline). */

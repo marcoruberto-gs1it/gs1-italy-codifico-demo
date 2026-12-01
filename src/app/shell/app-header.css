@@ -332,14 +332,48 @@
 
 @media (max-width: 900px) {
   .search,
-  .tools-divider,
-  .user-button span {
+  .tools-divider {
     display: none;
+  }
+  /* Il nome dell'utente resta per gli screen reader: il pulsante non perde il suo nome. */
+  .user-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .main-nav > ul {
     overflow-x: auto;
   }
   .nav-link {
     font-size: 16px;
+  }
+}
+
+/* Mobile: logo, strumenti e utente stanno nella larghezza dello schermo, senza scroll orizzontale. */
+@media (max-width: 600px) {
+  .brand-bar {
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .logo {
+    height: 46px;
+  }
+  .divider {
+    margin: 0 10px;
+  }
+  .product-name {
+    font-size: 15px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .company-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 40px;
+    padding: 6px 10px;
   }
 }
