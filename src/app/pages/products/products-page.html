@@ -41,20 +41,18 @@
   </div>
 }
 
-<!-- 3.2 Da valutare: filtri in alto (variante) o nella colonna a destra (come oggi), dal pannello demo. -->
-@if (filterPlace() === 'alto') {
-  <app-filter-overview
-    [groups]="overview()"
-    [active]="filters()"
-    [total]="rows().length"
-    [shown]="filtered().length"
-    noun="prodotti a peso fisso"
-    (toggle)="toggleFilter($any($event.group), $event.value)"
-    (clear)="clearFilters()"
-  />
-}
+<!-- 3.2 Filtri sempre in alto, come card: aggregati cliccabili che filtrano la tabella. -->
+<app-filter-overview
+  [groups]="overview()"
+  [active]="filters()"
+  [total]="rows().length"
+  [shown]="filtered().length"
+  noun="prodotti a peso fisso"
+  (toggle)="toggleFilter($any($event.group), $event.value)"
+  (clear)="clearFilters()"
+/>
 
-<div class="panel" [class.with-column]="filterPlace() === 'destra'">
+<div class="panel">
   <div class="list">
     <div class="toolbar">
       <label class="show">
@@ -188,12 +186,4 @@
     </div>
   </div>
 
-  @if (filterPlace() === 'destra') {
-    <app-filter-column
-      [groups]="overview()"
-      [active]="filters()"
-      (toggle)="toggleFilter($any($event.group), $event.value)"
-      (clear)="clearFilters()"
-    />
-  }
 </div>

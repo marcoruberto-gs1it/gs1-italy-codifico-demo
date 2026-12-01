@@ -3,8 +3,6 @@ import { RouterLink } from '@angular/router';
 import { BREADCRUMB, Crumb, SECTION_HEADERS, STATUS_COLORS } from '../../config';
 import { CaseRecord, caseLines } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
-import { DemoControls } from '../../core/demo-controls';
-import { FilterColumn } from '../../ui/filter-column';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
@@ -14,22 +12,20 @@ import { Toasts } from '../../ui/toast';
 /**
  * Imballi (Prodotti › Aggregati › Imballi): cartoni, fardelli e pallet con il loro GTIN. Omogenei
  * (un solo prodotto, GTIN-14) e misti (prodotti diversi, GTIN-13). Stessa struttura degli altri
- * elenchi: intestazione standard, ricerca, filtri a destra o in alto, tabella, pagine.
+ * elenchi: intestazione standard, ricerca, filtri in alto come card, tabella, pagine.
  */
 @Component({
   selector: 'app-cases-page',
-  imports: [RouterLink, Icon, PageHeader, FilterColumn, FilterOverview],
+  imports: [RouterLink, Icon, PageHeader, FilterOverview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cases-page.html',
   styleUrls: ['../products/products-page.css', '../catalog/list.css'],
 })
 export class CasesPage {
   private store = inject(CatalogStore);
-  private controls = inject(DemoControls);
   private toasts = inject(Toasts);
 
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.cases.title }];
-  protected filterPlace = computed(() => this.controls.state().filters);
   protected readonly lines = caseLines;
 
   protected list = new ListState<CaseRecord>(this.store.cases, {

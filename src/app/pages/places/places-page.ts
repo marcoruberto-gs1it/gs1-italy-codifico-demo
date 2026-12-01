@@ -3,8 +3,6 @@ import { Router, RouterLink } from '@angular/router';
 import { BREADCRUMB, Crumb, GLN_SECTION } from '../../config';
 import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GLN_USES, GlnAi, GlnRecord, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
-import { DemoControls } from '../../core/demo-controls';
-import { FilterColumn } from '../../ui/filter-column';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
@@ -24,7 +22,7 @@ type FilterGroup = 'type' | 'status' | 'registry';
  */
 @Component({
   selector: 'app-places-page',
-  imports: [Icon, RouterLink, InfoTip, PageHeader, RegistryBadge, FilterOverview, FilterColumn],
+  imports: [Icon, RouterLink, InfoTip, PageHeader, RegistryBadge, FilterOverview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './places-page.html',
   styleUrls: ['../products/products-page.css', './places-page.css'],
@@ -36,9 +34,6 @@ export class PlacesPage {
 
   protected readonly c = GLN_SECTION;
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, { label: GLN_SECTION.pageTitle }];
-  private controls = inject(DemoControls);
-  /** 3.2 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
-  protected filterPlace = computed(() => this.controls.state().filters);
   protected readonly info = GLN_TYPE_INFO;
   protected readonly types = GLN_TYPES;
   protected readonly ai = GLN_AI;

@@ -24,8 +24,8 @@ export interface GroupDef {
 
 /**
  * Stato di un elenco (Marche, Imballi, Prodotti a peso variabile): ricerca, filtri, ordinamento e
- * pagine, con lo stesso comportamento di Prodotti a peso fisso e GLN. I filtri si mostrano con
- * app-filter-column (a destra) o app-filter-overview (in alto), secondo il pannello demo.
+ * pagine, con lo stesso comportamento di Prodotti a peso fisso e GLN. I filtri si mostrano in alto,
+ * come card (app-filter-overview).
  */
 export class ListState<T> {
   readonly query = signal('');

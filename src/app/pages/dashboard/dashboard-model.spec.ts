@@ -132,12 +132,12 @@ describe('DashboardModel', () => {
     expect(controls.glnAmount()).toBe('uno');
   });
 
-  it('i vecchi link ?scenario= non cambiano aziende collegate e posizione dei filtri', () => {
-    use({ companies: 'piu', company: DEMO_COMPANIES[1], filters: 'alto' });
+  it('i vecchi link ?scenario= non cambiano aziende collegate e nomi delle fonti', () => {
+    use({ companies: 'piu', company: DEMO_COMPANIES[1], sources: 'servizio' });
     controls.applyLegacy('b');
     expect(controls.state().companies).toBe('piu');
     expect(controls.activeCompany()).toBe(DEMO_COMPANIES[1]);
-    expect(controls.state().filters).toBe('alto');
+    expect(controls.state().sources).toBe('servizio');
   });
 
   it('2.4 azienda attiva: con una sola azienda è sempre la prima, con più aziende quella scelta', () => {

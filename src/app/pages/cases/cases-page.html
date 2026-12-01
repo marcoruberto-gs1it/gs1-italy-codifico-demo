@@ -7,7 +7,7 @@
   </div>
 </app-page-header>
 
-@if (filterPlace() === 'alto' && list.total()) {
+@if (list.total()) {
   <app-filter-overview
     [groups]="groups()"
     [active]="list.filters()"
@@ -19,7 +19,7 @@
   />
 }
 
-<div class="panel" [class.with-column]="filterPlace() === 'destra' && list.total()">
+<div class="panel">
   @if (!list.total()) {
     <div class="empty-state">
       <app-icon name="package" [size]="34" [stroke]="1.6" />
@@ -108,8 +108,5 @@
       </div>
     </div>
 
-    @if (filterPlace() === 'destra') {
-      <app-filter-column [groups]="groups()" [active]="list.filters()" (toggle)="list.toggle($event.group, $event.value)" (clear)="list.clear()" />
-    }
   }
 </div>

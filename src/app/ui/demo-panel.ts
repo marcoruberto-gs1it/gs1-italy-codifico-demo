@@ -21,7 +21,7 @@ interface Group {
 /**
  * Pannello demo, solo nel prototipo: cambia lo stato dei dati per mostrare i casi discussi con i
  * colleghi (primo accesso o utente attivo, uno o molti GLN, completezza bassa o alta, una o più
- * aziende collegate, visite, filtri a destra o in alto) e riapre i box chiusi della home.
+ * aziende collegate, visite, nomi delle fonti dati) e riapre i box chiusi della home.
  * Un pulsante in basso a sinistra apre il pannello; Esc o un clic fuori lo chiudono.
  */
 @Component({
@@ -260,13 +260,13 @@ export class DemoPanel {
       ],
     },
     {
-      id: 'filters',
-      legend: 'Filtri di Prodotti e GLN (da valutare)',
+      id: 'sources',
+      legend: 'Nomi delle fonti dati (da valutare)',
       choices: [
-        { value: 'destra', label: 'A destra, come oggi' },
-        { value: 'alto', label: 'In alto' },
+        { value: 'attuali', label: 'GDSN, come oggi' },
+        { value: 'servizio', label: 'Allineo' },
       ],
-      hint: 'In alto: aggregati cliccabili che filtrano la tabella, che guadagna spazio; le fonti dei dati hanno il nome del servizio (Allineo, Immagino).',
+      hint: 'Allineo: le fonti con il nome del servizio, coerente con Immagino, in tabella, filtri e tooltip.',
     },
   ];
 

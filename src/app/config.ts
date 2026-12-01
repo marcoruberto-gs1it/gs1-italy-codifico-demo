@@ -86,8 +86,8 @@ export const DATA_SOURCES: Record<DataSource, string> = {
 };
 
 /**
- * Variante con i filtri in alto (pannello demo): le fonti hanno il nome del servizio, "Allineo" al
- * posto di "GDSN", coerente con "Immagino".
+ * Da valutare (pannello demo, "Nomi delle fonti dati"): le fonti con il nome del servizio,
+ * "Allineo" al posto di "GDSN", coerente con "Immagino". I filtri sono sempre in alto, come card.
  */
 export const DATA_SOURCES_VARIANT: Record<DataSource, string> = {
   Locale: 'Locale',

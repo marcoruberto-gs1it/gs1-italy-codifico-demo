@@ -35,10 +35,12 @@ export interface OverviewToggle {
 }
 
 /**
- * Riepilogo e filtri sopra un elenco (Prodotti, GLN), al posto della colonna di
- * filtri a destra (3.2, variante da valutare: si sceglie dal pannello demo). Per ogni gruppo: una barra sottile che mostra come si distribuiscono gli
- * elementi e i filtri a pulsante, che fanno anche da legenda (simbolo, nome, numero).
- * Con un filtro attivo, i segmenti non scelti si attenuano: si vede subito cosa si sta guardando.
+ * Filtri di tutti gli elenchi (Prodotti, Peso variabile, Imballi, Marche, GLN), sempre in alto
+ * come card (3.2): una card per gruppo, con una barra sottile che mostra come si distribuiscono gli
+ * elementi e i valori come aggregati cliccabili (simbolo, nome, numero) che filtrano la tabella.
+ * Sopra le card il totale e, con dei filtri attivi, quanti elementi restano e "Mostra tutti".
+ * Con un filtro attivo i segmenti non scelti si attenuano. Le card stanno sullo sfondo della
+ * pagina, non dentro un altro riquadro (4).
  */
 @Component({
   selector: 'app-filter-overview',
@@ -47,69 +49,80 @@ export interface OverviewToggle {
   styles: `
     :host {
       display: block;
-      margin-bottom: 16px;
-      padding: 16px 20px 18px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--gs1-blue);
+      margin-bottom: 18px;
     }
-    .head {
+    .summary {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      margin-bottom: 14px;
-      font-size: 13.5px;
+      align-items: baseline;
+      gap: 4px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
     }
-    .head .total {
+    .summary p {
+      margin: 0;
+    }
+    .total {
       color: var(--gs1-blue);
       font-size: 22px;
       font-weight: 600;
-      line-height: 1;
     }
-    .head .noun {
+    .noun {
+      margin-left: 6px;
       color: var(--text-strong);
       font-weight: 600;
     }
-    .head .hint {
+    .hint {
       color: var(--muted);
     }
     .active {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      margin-left: auto;
+      gap: 12px;
+      margin-left: auto !important;
       color: var(--gs1-blue);
       font-weight: 600;
     }
     .clear {
-      padding: 6px 12px;
+      min-height: 32px;
+      padding: 0 12px;
       border: 1px solid var(--gs1-blue);
       background: #fff;
       color: var(--gs1-blue);
-      font-size: 12.5px;
+      font: inherit;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
     .clear:hover {
       background: #eef3f9;
     }
-    .groups {
+    .cards {
       display: grid;
-      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-      gap: 18px 28px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
     }
-    .group + .group {
-      padding-left: 28px;
-      border-left: 1px solid #e6e9ec;
+    .filter-card {
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .group-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 24px;
+      margin-bottom: 10px;
     }
     h3 {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 8px;
+      margin: 0;
       color: var(--text-strong);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
     }
     .new-tag {
@@ -138,100 +151,81 @@ export interface OverviewToggle {
       opacity: 0.22;
     }
     ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      display: grid;
+      gap: 2px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    .group-head {
-      display: flex;
+    /* Ogni valore è un aggregato cliccabile: simbolo, nome, numero; scelto, ha il segno di spunta. */
+    button.opt {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr) auto 16px;
       align-items: center;
-      gap: 2px;
-    }
-    button.chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 0 10px;
-      border: 1px solid #d5d9dd;
-      border-radius: 999px;
-      background: #fff;
+      gap: 10px;
+      width: 100%;
+      min-height: 36px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 4px;
+      background: none;
       color: var(--text-strong);
-      font-size: 12.5px;
+      font: inherit;
+      font-size: 13.5px;
+      text-align: left;
       cursor: pointer;
-      transition:
-        border-color 0.15s,
-        background-color 0.15s;
+      transition: background-color 0.15s;
     }
-    button.chip:hover {
-      border-color: var(--gs1-blue);
+    button.opt:hover {
+      background: #f1f5fa;
     }
-    button.chip[aria-pressed='true'] {
-      border-color: var(--gs1-blue);
-      background: #e9f0f9;
+    button.opt[aria-pressed='true'] {
+      background: #e6eef8;
       color: var(--gs1-blue);
       font-weight: 600;
-      box-shadow: inset 0 0 0 1px var(--gs1-blue);
+      box-shadow: inset 3px 0 0 var(--gs1-blue);
     }
     .sw {
+      justify-self: center;
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      flex: none;
     }
     .n {
-      min-width: 22px;
-      padding: 0 6px;
+      min-width: 26px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: #eef1f4;
       color: var(--text-strong);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-align: center;
+      font-variant-numeric: tabular-nums;
     }
-    button.chip[aria-pressed='true'] .n {
+    button.opt[aria-pressed='true'] .n {
       background: var(--gs1-blue);
       color: #fff;
     }
-    .check {
-      margin-left: -2px;
-    }
-    @media (max-width: 1100px) {
-      .groups {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .group + .group {
-        padding-left: 0;
-        border-left: 0;
-      }
-    }
     @media (max-width: 640px) {
-      .groups {
-        grid-template-columns: 1fr;
-      }
       .active {
-        margin-left: 0;
+        margin-left: 0 !important;
       }
     }
   `,
   template: `
-    <div class="head">
-      <span class="total">{{ fmt(total()) }}</span>
-      <span class="noun">{{ noun() }}</span>
-      <span class="hint">Scegli uno o più valori per filtrare l’elenco.</span>
-      @if (activeCount()) {
-        <span class="active" role="status">
+    <div class="summary">
+      <p><span class="total">{{ fmt(total()) }}</span> <span class="noun">{{ noun() }}</span></p>
+      <p class="hint">Scegli uno o più valori per filtrare l’elenco.</p>
+      <p class="active" role="status">
+        @if (activeCount()) {
           {{ activeCount() === 1 ? '1 filtro attivo' : activeCount() + ' filtri attivi' }} · {{ fmt(shown()) }} in elenco
-          <button type="button" class="clear" (click)="clear.emit()">Pulisci filtri</button>
-        </span>
-      }
+          <button type="button" class="clear" (click)="clear.emit()">Mostra tutti</button>
+        }
+      </p>
     </div>
-    <div class="groups" [style.--cols]="groups().length">
+    <div class="cards">
       @for (g of groups(); track g.id) {
-        <div class="group" role="group" [attr.aria-labelledby]="'ov-' + g.id">
+        <section class="filter-card" role="group" [attr.aria-labelledby]="'ov-' + g.id">
           <div class="group-head">
             <h3 [id]="'ov-' + g.id">
               {{ g.label }}
@@ -253,23 +247,28 @@ export interface OverviewToggle {
               <li>
                 <button
                   type="button"
-                  class="chip"
+                  class="opt"
                   [attr.aria-pressed]="isOn(g.id, i.value)"
                   [attr.aria-label]="g.label + ': ' + (i.label ?? i.value) + ', ' + i.count"
                   (click)="toggle.emit({ group: g.id, value: i.value })"
                 >
                   @if (i.icon) {
-                    <app-icon [name]="i.icon" [size]="15" [stroke]="2" [style.color]="i.color" />
+                    <app-icon [name]="i.icon" [size]="16" [stroke]="2" [style.color]="i.color" />
                   } @else {
                     <span class="sw" [style.background]="i.color"></span>
                   }
-                  {{ i.label ?? i.value }}
+                  <span>{{ i.label ?? i.value }}</span>
                   <span class="n">{{ fmt(i.count) }}</span>
+                  @if (isOn(g.id, i.value)) {
+                    <app-icon name="check" [size]="16" [stroke]="2.6" />
+                  } @else {
+                    <span></span>
+                  }
                 </button>
               </li>
             }
           </ul>
-        </div>
+        </section>
       }
     </div>
   `,

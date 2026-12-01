@@ -3,8 +3,6 @@ import { RouterLink } from '@angular/router';
 import { BREADCRUMB, Crumb, SECTION_HEADERS, STATUS_COLORS, VARIABLE_FORM } from '../../config';
 import { VariableRecord } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
-import { DemoControls } from '../../core/demo-controls';
-import { FilterColumn } from '../../ui/filter-column';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
@@ -18,19 +16,17 @@ const CATEGORY_COLORS = ['#2e5eaa', '#018dbd', '#6b4fbb', '#3f8a2a', '#d98a00', 
  */
 @Component({
   selector: 'app-variable-list-page',
-  imports: [RouterLink, Icon, PageHeader, FilterColumn, FilterOverview],
+  imports: [RouterLink, Icon, PageHeader, FilterOverview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './variable-list-page.html',
   styleUrls: ['../products/products-page.css', '../catalog/list.css'],
 })
 export class VariableListPage {
   private store = inject(CatalogStore);
-  private controls = inject(DemoControls);
 
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.variable.title }];
   protected readonly codeTypes = VARIABLE_FORM.codeTypeLabel;
   protected readonly noBrand = VARIABLE_FORM.noBrand;
-  protected filterPlace = computed(() => this.controls.state().filters);
 
   protected list = new ListState<VariableRecord>(this.store.variables, {
     search: (v) => `${v.code ?? ''} ${v.name} ${v.category}`,

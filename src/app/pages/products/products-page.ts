@@ -6,7 +6,6 @@ import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoControls } from '../../core/demo-controls';
 import { DemoStore } from '../../core/demo-store';
-import { FilterColumn } from '../../ui/filter-column';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
@@ -61,7 +60,7 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
  */
 @Component({
   selector: 'app-products-page',
-  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, FilterColumn, RouterLink],
+  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',
@@ -70,11 +69,11 @@ export class ProductsPage {
   protected store = inject(DemoStore);
   protected tutorialOpen = signal(false);
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.fixed.title }];
-  /** 3.2 Nella variante con i filtri in alto le fonti hanno il nome del servizio (Allineo). */
-  protected sources = computed(() => (this.filterPlace() === 'alto' ? DATA_SOURCES_VARIANT : DATA_SOURCES));
+  /** 3.2 Da valutare: le fonti con il nome del servizio (Allineo), dal pannello demo. */
+  protected serviceNames = computed(() => this.controls.state().sources === 'servizio');
+  protected sources = computed(() => (this.serviceNames() ? DATA_SOURCES_VARIANT : DATA_SOURCES));
   /** 3.2 Filtri nella colonna a destra (come oggi) o in alto: si sceglie dal pannello demo. */
   private controls = inject(DemoControls);
-  protected filterPlace = computed(() => this.controls.state().filters);
 
   /** Prodotti finalizzati senza link attivi: quelli che possono ancora avere il GS1 Digital Link. */
   protected toConfigure = computed(() => this.rows().filter((r) => r.status === 'Finalizzato' && !this.linkCount(r.gtin)).length);
@@ -225,7 +224,7 @@ export class ProductsPage {
       {
         id: 'source',
         label: 'Fonte dei dati',
-        info: this.filterPlace() === 'alto' ? 'dataSourceVariant' : 'dataSource',
+        info: this.serviceNames() ? 'dataSourceVariant' : 'dataSource',
         // Una fonte compare solo se l'azienda ha prodotti arrivati da lì (o se il filtro è attivo).
         items: [item('source', 'Locale', '#7d8c99'), item('source', 'GDSN', '#d22630'), item('source', 'Immagino', '#f6a623')]
           .map((i) => ({ ...i, label: this.sources()[i.value as Source] }))
