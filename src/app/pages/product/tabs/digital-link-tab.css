@@ -151,8 +151,15 @@
 }
 
 .default-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 23px;
   margin-bottom: 6px;
+}
+
+.default-label .field-label {
+  margin: 0;
 }
 
 .default-select {

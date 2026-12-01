@@ -48,7 +48,16 @@ export const GLN_SECTION = {
 
 /* ---- 1.3 Tooltip e accessibilità ----------------------------------------------------------- */
 
-export type TermId = 'gln' | 'glnBase' | 'gtin' | 'digitalLink' | 'linkType' | 'dataSource' | 'visits' | 'glnCode';
+export type TermId =
+  | 'gln'
+  | 'glnBase'
+  | 'gtin'
+  | 'digitalLink'
+  | 'linkType'
+  | 'defaultLink'
+  | 'dataSource'
+  | 'visits'
+  | 'glnCode';
 
 export interface GlossaryEntry {
   /** La sigla o il nome, in grassetto in cima al tooltip. */
@@ -106,6 +115,12 @@ export const GLOSSARY: Record<TermId, GlossaryEntry> = {
     term: 'GS1 Digital Link',
     question: 'Cos’è il GS1 Digital Link?',
     text: 'Un solo QR code in etichetta che porta a più contenuti del prodotto: pagina prodotto, allergeni, sostenibilità.',
+  },
+  // 3.1: testo deciso per il link predefinito.
+  defaultLink: {
+    term: 'Link predefinito',
+    question: 'Cos’è il link predefinito?',
+    text: 'È la destinazione principale associata al prodotto. Viene utilizzata quando non è disponibile una destinazione più specifica, ad esempio un contenuto nella lingua dell’utente o un tipo di informazione richiesto espressamente.',
   },
   linkType: {
     term: 'Tipologia di link (link type)',
@@ -375,6 +390,21 @@ export const BREADCRUMB = {
   productSheet: SECTION_HEADERS.productSheet.title,
   glnSheet: SECTION_HEADERS.glnSheet.title,
   edit: 'Modifica',
+} as const;
+
+/* ---- 3.1 Link predefinito ------------------------------------------------------------------- */
+
+/**
+ * Dove si sceglie il link predefinito (scheda prodotto, tab Digital Link). Sostituisce "Tutti gli
+ * utenti verranno reindirizzati automaticamente qui, a meno che…". Il tooltip è nel glossario
+ * (defaultLink).
+ */
+export const DEFAULT_LINK = {
+  label: 'Link predefinito',
+  help: 'Destinazione utilizzata in assenza di un link più specifico per la lingua dell’utente o per il tipo di informazione richiesto.',
+  /** Etichetta in tabella accanto al link scelto. */
+  badge: 'Link predefinito',
+  updated: 'Link predefinito aggiornato',
 } as const;
 
 /* ---- 2.4 Azienda attiva --------------------------------------------------------------------- */

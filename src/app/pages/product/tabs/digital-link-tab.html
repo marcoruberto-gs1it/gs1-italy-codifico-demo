@@ -1,5 +1,5 @@
 <!--
-  Tab "Digital Link" (specifica tecnica v2.4, §4.1): URL Base, Destinazione Principale, tabella
+  Tab "Digital Link" (specifica tecnica v2.4, §4.1): URL Base, link predefinito (3.1), tabella
   dei link (Tipologia, URL, Lingua, Attivo, azioni Modifica/Disattiva) e "Aggiungi Link".
   I link generati da Brindo (uno per annata, /01/{gtin}/22/{variante}) compaiono in tabella con
   la dicitura "Generato automaticamente dal servizio Brindo", senza azioni.
@@ -70,7 +70,7 @@
       <app-icon name="info" [size]="16" [stroke]="1.8" />
       <span>
         Il QR code con l’URL base è l’<strong>indice di tutti i link</strong> del prodotto: passando dal resolver di GS1 Italy porta
-        alla Destinazione Principale o alla pagina nella lingua preferita del consumatore. È un QR code <strong>statico</strong>: contiene solo il
+        al link predefinito o alla pagina nella lingua preferita del consumatore. È un QR code <strong>statico</strong>: contiene solo il
         GTIN, non lotto, scadenza o numero di serie.
         @if (brindoRows().length) {
           Le annate Brindo hanno un QR code proprio, con il codice variante.
@@ -98,10 +98,15 @@
       </div>
     }
 
-    <label class="field-label default-label" for="default-link">Destinazione Principale</label>
+    <!-- 3.1 Link predefinito: etichetta, tooltip e testo di aiuto da config.ts (DEFAULT_LINK). -->
+    <div class="default-label">
+      <label class="field-label" for="default-link">{{ dl.label }}</label>
+      <app-info term="defaultLink" align="start" />
+    </div>
     <div class="select default-select">
       <select
         id="default-link"
+        aria-describedby="default-help"
         [value]="store.defaultLinkId()"
         [disabled]="!defaultOptions().length"
         (change)="setDefault($any($event.target).value)"
@@ -113,11 +118,7 @@
         }
       </select>
     </div>
-    <p class="default-help">
-      Scegli il link di atterraggio predefinito per questo prodotto.<br />
-      Tutti gli utenti verranno reindirizzati automaticamente qui, a meno che tu non abbia configurato regole specifiche per la
-      loro lingua nella tabella sottostante.
-    </p>
+    <p class="default-help" id="default-help">{{ dl.help }}</p>
 
     <div class="toolbar">
       <button type="button" class="btn btn-primary" (click)="editing.set('new')">
@@ -142,7 +143,7 @@
               <span class="type">{{ typeLabel(link.linkType) }}</span>
               <span class="link-type">linkType={{ link.linkType }}</span>
               @if (link.id === store.defaultLinkId()) {
-                <span class="default-badge">Destinazione principale</span>
+                <span class="default-badge">{{ dl.badge }}</span>
               }
             </td>
             <td class="col-url">
@@ -235,7 +236,7 @@
     <p>Il resolver smette di usarlo. Il link resta in tabella come disattivato e puoi riattivarlo quando vuoi.</p>
     @if (link.id === store.defaultLinkId() && store.activeLinks().length > 1) {
       <p class="confirm-note">
-        È la Destinazione Principale: dopo la disattivazione diventerà principale il primo link attivo rimasto nella tabella.
+        È il link predefinito: dopo la disattivazione diventerà predefinito il primo link attivo rimasto nella tabella.
       </p>
     }
     @if (store.activeLinks().length === 1) {

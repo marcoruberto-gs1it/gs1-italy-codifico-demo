@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DEFAULT_LINK } from '../../../config';
 import { qrCode } from '../../../core/barcode/symbols';
 import { DigitalLinkEntry, GeneratedLink } from '../../../core/demo-data';
 import { DemoStore, isActive } from '../../../core/demo-store';
@@ -34,6 +35,7 @@ import { ScanPreview } from '../previews/scan-preview';
   styleUrl: './digital-link-tab.css',
 })
 export class DigitalLinkTab {
+  protected readonly dl = DEFAULT_LINK;
   protected store = inject(DemoStore);
   private toasts = inject(Toasts);
 
@@ -59,7 +61,7 @@ export class DigitalLinkTab {
   /** Id dell'ultima riga toccata, per evidenziarla un istante. */
   protected flashId = signal<string | null>(null);
 
-  /** Destinazione Principale: solo i link attivi dell'azienda. */
+  /** Link predefinito (3.1): solo i link attivi dell'azienda. */
   protected defaultOptions = computed(() =>
     this.store.activeLinks().map((l) => ({ id: l.id, label: `${linkTypeLabel(l.linkType)} - ${languageLabel(l.lang)}` })),
   );
@@ -113,7 +115,7 @@ export class DigitalLinkTab {
   protected setDefault(id: string): void {
     this.store.setDefaultLink(id);
     this.flash(id);
-    this.toasts.show('Destinazione Principale aggiornata');
+    this.toasts.show(DEFAULT_LINK.updated);
   }
 
   private flash(id: string): void {
