@@ -1,6 +1,5 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { MAIN_PRODUCT } from './core/demo-data';
 import { GLN_SECTION } from './config';
 import { DemoStore } from './core/demo-store';
 
