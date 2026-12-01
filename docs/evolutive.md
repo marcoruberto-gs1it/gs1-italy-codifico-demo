@@ -42,10 +42,12 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 | 2.8 | Breadcrumb | Deciso |
 | 2.9 | Microcopy | Deciso, un testo provvisorio |
 | 3.1 | Testo del link predefinito | Deciso |
-| 3.2 | Filtro per fonte dati: filtri in alto e «Allineo» | Variante demo |
+| 3.2 | Filtri in alto, come card, in tutti gli elenchi; nome della fonte «Allineo» | Deciso (filtri), variante demo (nome) |
 | 4 | Stessi componenti per creazione e modifica; niente box dentro box | Deciso |
 | – | Sezioni Marche, Imballi, Prodotti a peso variabile | Integrazione |
 | – | Scheda prodotto: «Altre azioni» e microcopy accanto al QR code | Integrazione |
+| – | Importazione massiva da file in Prodotti, Imballi, Marche e GLN | Integrazione |
+| – | Allineamento grafico di campi, card e pulsanti | Integrazione |
 | – | Accessibilità: contrasti WCAG 2.1 AA | Integrazione |
 | 5 | Pannello demo | Solo prototipo |
 
@@ -132,11 +134,15 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - Tooltip: «È la destinazione principale associata al prodotto. Viene utilizzata quando non è disponibile una destinazione più specifica, ad esempio un contenuto nella lingua dell’utente o un tipo di informazione richiesto espressamente.»
 - La stessa parola compare nell’etichetta in tabella, nella nota sul QR code e nella conferma di disattivazione.
 
-**3.2 Filtro per fonte dati – Variante demo**
-- Resta il comportamento attuale: filtri nella colonna a destra, e il filtro GDSN solo se l’azienda ha prodotti dal GDSN.
-- La variante si attiva dal pannello demo e vale per tutti gli elenchi:
-  - filtri in alto, come aggregati cliccabili che filtrano la tabella;
-  - le fonti hanno il nome del servizio, «Allineo» al posto di «GDSN», coerente con «Immagino» (`DATA_SOURCES_VARIANT`).
+**3.2 Filtri e fonte dati – Deciso, con una variante demo**
+- Dopo la call i filtri sono sempre in alto, come card, in tutti gli elenchi: prodotti a peso fisso, prodotti a peso variabile, imballi, marche, GLN. La colonna di filtri a destra non c’è più.
+- Ogni card è un gruppo di filtri (per esempio Stato, GS1 Digital Link, Fonte dei dati) con:
+  - la barra che mostra le proporzioni;
+  - un pulsante per valore, con il numero di elementi; il pulsante premuto filtra la tabella e lo dice anche agli screen reader (`aria-pressed`).
+- Sopra le card c’è il totale e, con un filtro attivo, «N filtri attivi · N in elenco» con «Mostra tutti».
+- Le card stanno in una griglia di tre colonne, larghe uguali in ogni sezione: due colonne sul tablet, una sul telefono.
+- Il filtro GDSN compare solo se l’azienda ha prodotti dal GDSN.
+- Resta una variante nel pannello demo: le fonti col nome del servizio, «Allineo» al posto di «GDSN», coerente con «Immagino» (`DATA_SOURCES_VARIANT`).
 
 ### 4. Coerenza visiva – Deciso
 
@@ -148,7 +154,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - riepilogo degli errori con il link a ogni campo;
   - una sola azione principale.
 - I moduli che lo usano: GLN (tipo di GLN), imballo (omogeneo o misto), prodotto a peso variabile (con il prezzo o con il peso), prodotto a peso fisso, marca.
-- Niente box dentro box: le card delle schede stanno direttamente sullo sfondo e le tab sono sottolineate. I moduli sono un unico riquadro bianco e i filtri a destra non hanno cornici interne.
+- Niente box dentro box: le card delle schede stanno direttamente sullo sfondo e le tab sono sottolineate. I moduli sono un unico riquadro bianco.
 - Da chiedere al fornitore: il design system (componenti, palette, tipografia), da far revisionare alla Comunicazione prima di applicarlo.
 
 ### Integrazioni
@@ -174,9 +180,36 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - il titolo «QR Code Standard GS1»;
   - il link «Controlla con l’anteprima cosa vedranno i consumatori scansionando il QR code»;
   - il pulsante «Scarica / Configura QR».
+- Il menu ⌄ delle righe (elenco prodotti e ultimi codici in dashboard) fa le stesse cose: «Crea variante» e «Crea imballo» aprono i moduli già compilati. «Crea imballo» è disattivato sui prodotti in bozza, perché un imballo contiene solo prodotti finalizzati.
+
+**Importazione massiva**
+- In Prodotti a peso fisso, Imballi, Marche e GLN c’è «Importa» accanto a «Esporta»; negli elenchi vuoti c’è «Importa da file» accanto all’azione principale. Anche il passo «Importa storico» del box di benvenuto porta qui.
+- La pagina segue il percorso guidato dei moduli (4), in tre passi:
+  1. **Scarica il modello**: card con i modelli della sezione. Per i prodotti: «Parti dai tuoi codici» (esporta i dati che hai già nel formato del modello), «Modello semplice», «Modello esteso». Le colonne obbligatorie hanno l’asterisco.
+  2. **Compila il file**: le regole comuni (colonne obbligatorie, non cambiare nomi e ordine delle colonne) e quelle della sezione, con il link alla guida.
+  3. **Carica il file e controlla**: si trascina il file o si sceglie con un pulsante, che funziona anche da tastiera. Codifico controlla ogni riga e mostra righe lette, pronte ed errate. Gli errori sono in una tabella (riga, colonna, problema, come correggere) e si scaricano come report.
+- Si importano solo le righe corrette, e il pulsante lo dice: «Importa 22 prodotti». Senza file, o senza righe corrette, compare il riepilogo degli errori come negli altri moduli.
+- Formati .xlsx, .xls e .csv, al massimo 10 MB.
+- Requisiti per lo sviluppo:
+  - il controllo vero è sul server;
+  - i messaggi di errore dicono dove correggere, non solo cosa è sbagliato.
+- Nel prototipo:
+  - i file CSV vengono letti davvero, e le marche importate compaiono nell’elenco;
+  - i file Excel non vengono letti: si vede un controllo di esempio, come con «Prova con un file di esempio».
+- I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica una per una.
+- «Esporta» scarica un CSV in tutte e quattro le sezioni, con l’elenco filtrato.
+
+**Allineamento grafico**
+- Tutti i controlli dei moduli sono alti 42 px: campi, tendine, quantità con − e +, pulsanti di riga.
+- Nei campi affiancati le righe della griglia sono condivise (CSS subgrid): un’etichetta su due righe non abbassa più il suo campo rispetto agli altri.
+- Le colonne si allineano fra righe diverse; per esempio, nel modulo imballo le due «Unità» (peso e dimensioni) stanno una sotto l’altra.
+- I pulsanti in testata hanno le stesse icone in tutte le sezioni: ↑ Importa, ↓ Esporta, + Aggiungi.
+- Dashboard: sotto i 1200 px la colonna «La tua azienda» va sotto, così le tre schede di sintesi restano leggibili. Le tabelle che non entrano scorrono nel loro riquadro.
+- Il menu ⌄ delle righe non viene più tagliato dalla tabella; se sotto non c’è spazio si apre verso l’alto.
+- Controllo automatico a 390, 768, 1024 e 1440 px: nessun controllo disallineato sulla stessa riga e nessun elemento che esce dal suo riquadro.
 
 **Accessibilità**
-- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 27 route e sugli stati interattivi: nessuna violazione, nessun errore in console.
+- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 31 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
 - Colori scuriti quanto basta per il contrasto, da confermare con la Comunicazione nella revisione del design system:
   - arancio di pulsanti e testi #c4410f;
   - azzurro dei link #00739c;
@@ -193,7 +226,7 @@ Il pannello demo simula:
 - completezza bassa o alta;
 - una o più aziende collegate (il nome nel benvenuto cambia);
 - visite con i dati o in arrivo;
-- filtri attuali o filtri in alto.
+- nomi delle fonti dati: «GDSN», come oggi, o «Allineo».
 
 Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 
@@ -216,13 +249,15 @@ Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 - Testo del tooltip sul GLN di base (glossario, `glnBase`).
 - Dove porta «Prodotti» nel breadcrumb (`BREADCRUMB`).
 - Colori accessibili di pulsanti, link e testi secondari (`src/styles.css`).
+- Nome «Allineo» per la fonte dati oggi chiamata GDSN (`DATA_SOURCES_VARIANT`).
+- Importazione: modelli, colonne, regole e messaggi di errore (`IMPORTS`, `IMPORT_COMMON`), da allineare ai tracciati veri di Codifico.
 
 ### Come si prova
 
 - Demo online, oppure in locale con `npm start`.
 - Il tag `v1.0-prd-fornitore` è la versione citata nel PRD. C’è un commit per punto, con il numero nel messaggio.
 - Verifiche fatte:
-  - 51 test automatici;
+  - 55 test automatici;
   - build di produzione senza avvisi;
   - TypeScript in modalità strict;
   - audit di accessibilità;

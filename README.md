@@ -14,7 +14,8 @@ Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.t
 - testo che sostituisce "il codice resta tuo": `MICROCOPY.keepHistory`;
 - elenco delle guide per sezione: `MANUALS`;
 - testi delle intestazioni di sezioni e schede: `SECTION_HEADERS`;
-- nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo" nella variante con i filtri in alto);
+- nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo", variante dal pannello demo);
+- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`;
 - dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
 
 Altri testi: box di benvenuto e novità (`WELCOME`, `DL_NEWS`), link predefinito (`DEFAULT_LINK`), azioni e QR code della scheda prodotto (`PRODUCT_SHEET`), moduli di marche, imballi e peso variabile (`BRAND_FORM`, `CASE_FORM`, `VARIABLE_FORM`), tooltip (`GLOSSARY`). I colori, con i contrasti WCAG 2.1 AA, sono in [src/styles.css](src/styles.css).
@@ -23,7 +24,8 @@ Componenti comuni:
 - intestazione standard con breadcrumb: `ui/page-header.ts`;
 - percorso guidato di creazione e modifica, usato da tutti i moduli: `ui/form/`;
 - tooltip delle sigle: `ui/info-tip.ts`;
-- filtri a destra o in alto: `ui/filter-column.ts`, `ui/filter-overview.ts`;
+- filtri in alto, come card: `ui/filter-overview.ts`;
+- importazione da file, la stessa per tutte le sezioni: `pages/import/`;
 - stato degli elenchi: `ui/list-state.ts`.
 
 ## Sezioni
@@ -36,6 +38,7 @@ Componenti comuni:
 | Imballi | `#/imballi`, `#/imballi/nuovo` |
 | Marche | `#/marche`, `#/marche/nuova` |
 | GLN | `#/gln`, `#/gln/nuovo` |
+| Importazione da file | `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa` |
 
 ## Pannello demo
 
@@ -46,7 +49,7 @@ In basso a sinistra, solo nel prototipo. Cambia lo stato dei dati:
 - completezza delle schede bassa o alta;
 - una o più aziende collegate (con più aziende compare "Cambia azienda" in alto; cambia il nome, non i dati);
 - visite ai contenuti con i dati o in arrivo;
-- filtri degli elenchi nella colonna a destra, come oggi, o in alto (3.2, variante demo).
+- nomi delle fonti dati: "GDSN", come oggi, o "Allineo" (3.2, variante demo).
 
 "Ripristina box chiusi" riapre il box di benvenuto e il box novità. "Ripristina la demo", nel menu utente, azzera anche dati creati, layout e box chiusi. I vecchi indirizzi `#/dashboard?scenario=a|b|c`, `#/sedi-localita/...` e `#/prodotti/nuovo?tipo=...` restano validi.
 
