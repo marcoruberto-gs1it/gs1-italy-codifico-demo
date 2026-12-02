@@ -282,8 +282,11 @@ export class ImportPage implements OnDestroy {
       return { column: 'Lingua', problem: `Lingua non valida («${lang}»)`, fix: 'Scrivi il codice di due lettere, per esempio it o en' };
     }
     const url = cell('Indirizzo');
+    if (!/^https:\/\//i.test(url)) {
+      return { column: 'Indirizzo (URL)', problem: `Manca https:// («${url}»)`, fix: 'Scrivi l’indirizzo completo, con https://' };
+    }
     if (!/^https:\/\/[^\s/]+\.[^\s]+$/i.test(url)) {
-      return { column: 'Indirizzo (URL)', problem: `Indirizzo non valido («${url}»)`, fix: 'Scrivi l’indirizzo completo, con https://' };
+      return { column: 'Indirizzo (URL)', problem: `Indirizzo non valido («${url}»)`, fix: 'Controlla dominio e percorso, senza spazi' };
     }
     const key = `${gtin}|${type}|${lang.toLowerCase()}`;
     if (seen.keys.has(key)) {

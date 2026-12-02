@@ -838,7 +838,7 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
       rows: 32,
       errors: [
         { row: 4, column: 'GTIN', problem: 'Prodotto in bozza (8032089415217)', fix: 'Finalizza il prodotto prima di collegare i contenuti' },
-        { row: 9, column: 'Indirizzo (URL)', problem: 'Manca https:// («www.esempio.it/ricette»)', fix: 'Scrivi l’indirizzo completo, con https://' },
+        { row: 9, column: 'Indirizzo (URL)', problem: 'Manca https:// («www.pastificio.example/ricette»)', fix: 'Scrivi l’indirizzo completo, con https://' },
         { row: 15, column: 'Tipo di link', problem: 'Tipo non riconosciuto («ricette»)', fix: 'Usa un codice dell’elenco «Tipi di link», per esempio gs1:recipeInfo' },
         { row: 22, column: 'Link predefinito', problem: 'Secondo link predefinito per 8032089002028', fix: 'Lascia SI su una sola riga per prodotto' },
       ],
