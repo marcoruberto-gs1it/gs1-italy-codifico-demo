@@ -2,7 +2,32 @@
 <app-page-header section="fixed" [crumbs]="crumbs">
   <app-info titleExtra term="gtin" place="below" [size]="18" />
   <div actions class="head-actions">
-    <a class="btn btn-outline" routerLink="/prodotti/importa"><app-icon name="upload" [size]="15" [stroke]="2" /> Importa</a>
+    <!-- Importa: i prodotti o i link GS1 Digital Link, con lo stesso percorso guidato. -->
+    <div class="import-menu">
+      <button
+        type="button"
+        class="btn btn-outline import-btn"
+        aria-haspopup="menu"
+        aria-controls="import-list"
+        [attr.aria-expanded]="importOpen()"
+        (click)="toggleImport($event)"
+      >
+        <app-icon name="upload" [size]="15" [stroke]="2" /> Importa
+        <app-icon name="chevron-down" [size]="15" [stroke]="2.2" [class.flip]="importOpen()" />
+      </button>
+      @if (importOpen()) {
+        <ul class="import-list" id="import-list" role="menu" aria-label="Importa">
+          <li role="none">
+            <a role="menuitem" routerLink="/prodotti/importa"><app-icon name="barcode" [size]="18" [stroke]="1.9" /> {{ li.menuProducts }}</a>
+          </li>
+          <li role="none">
+            <a role="menuitem" [routerLink]="li.route">
+              <app-icon name="link" [size]="18" [stroke]="1.9" /> {{ li.menuLinks }} <span class="import-new">Nuovo</span>
+            </a>
+          </li>
+        </ul>
+      }
+    </div>
     <button type="button" class="btn btn-outline" (click)="exportCsv()"><app-icon name="download" [size]="15" [stroke]="2" /> Esporta</button>
     <a class="btn btn-primary" routerLink="/prodotti/nuovo"><app-icon name="plus" [size]="15" [stroke]="2.2" /> Aggiungi prodotto</a>
   </div>

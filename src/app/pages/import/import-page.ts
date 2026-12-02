@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnDestroy, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BREADCRUMB, Crumb, IMPORT_COMMON, IMPORTS, ImportId, ImportRowError, ImportTemplate, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, Crumb, IMPORT_COMMON, IMPORTS, ImportId, ImportRowError, ImportTemplate, LINK_IMPORT, SECTION_HEADERS } from '../../config';
 import { CatalogStore } from '../../core/catalog-store';
 import { downloadCsv, readCsv } from '../../core/csv';
 import { buildScenario } from '../../core/dashboard-data';
 import { DemoControls } from '../../core/demo-controls';
-import { DemoStore } from '../../core/demo-store';
+import { DemoStore, isActive } from '../../core/demo-store';
 import { GlnStore } from '../../core/gln-store';
 import { isValidGtin } from '../../core/gs1';
+import { LINK_TYPE_OPTIONS, fromLinkTypeCode, toLinkTypeCode } from '../../core/vocabulary';
 import { Icon } from '../../ui/icon';
 import { GUIDED_FORM } from '../../ui/form/form-parts';
 import { ManualLink } from '../../ui/manual-link';
@@ -21,16 +22,27 @@ interface CheckResult {
   errors: ImportRowError[];
   /** Risultato di esempio (file Excel o "Prova con un file di esempio"). */
   example: boolean;
-  /** Righe corrette di un CSV letto davvero. */
+  /** Righe corrette di un CSV letto davvero, con l'intestazione per trovare le colonne. */
   valid?: string[][];
+  header?: string[];
+}
+
+/** I tipi di link che si possono scrivere nel file (non i deprecati né quelli del resolver). */
+const LINK_TYPE_IDS = new Set(LINK_TYPE_OPTIONS.filter((o) => o.status === 'stable').map((o) => fromLinkTypeCode(o.code)));
+const yes = (v: string | undefined) => /^s[iì]$/i.test((v ?? '').trim());
+const no = (v: string | undefined) => /^no$/i.test((v ?? '').trim());
+
+/** Indice di una colonna dal suo nome, senza asterisco e senza badare alle maiuscole. */
+function column(header: string[], name: string): number {
+  return header.findIndex((h) => h.replace('*', '').trim().toLowerCase().startsWith(name.toLowerCase()));
 }
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPTED = /\.(xlsx|xls|csv)$/i;
 
 /**
- * Importazione massiva, la stessa per Prodotti a peso fisso, Imballi, Marche e GLN (rotte
- * …/importa, con la sezione nei dati della rotta). Percorso guidato in tre passi, con i componenti
+ * Importazione massiva, la stessa per Prodotti a peso fisso, Imballi, Marche, GLN e link GS1
+ * Digital Link (rotte …/importa, con la sezione nei dati della rotta). Percorso guidato in tre passi, con i componenti
  * dei moduli (4): scarica il modello, compila il file, caricalo e controlla. Il controllo legge
  * davvero i file CSV; per i file Excel, che nella demo non vengono letti, mostra un esempio.
  * Si importano solo le righe corrette; per le altre c'è il report degli errori.
@@ -65,8 +77,9 @@ export class ImportPage implements OnDestroy {
       cases: [BREADCRUMB.products, BREADCRUMB.cases],
       brands: [BREADCRUMB.products, BREADCRUMB.brands],
       gln: [BREADCRUMB.gln],
+      links: [BREADCRUMB.products, BREADCRUMB.fixed],
     };
-    return [BREADCRUMB.home, ...parent[this.importId()], { label: 'Importa' }];
+    return [BREADCRUMB.home, ...parent[this.importId()], { label: this.importId() === 'links' ? 'Importa link' : 'Importa' }];
   });
 
   protected file = signal<File | null>(null);
@@ -99,7 +112,7 @@ export class ImportPage implements OnDestroy {
 
   protected download(t: ImportTemplate): void {
     const columns = t.columns.length ? t.columns : this.columns();
-    const rows = t.kind === 'export' ? this.existingRows() : [];
+    const rows = t.kind === 'export' ? this.existingRows() : t.kind === 'reference' ? this.referenceRows() : [];
     downloadCsv(t.file, columns, rows);
     this.toasts.show(t.kind === 'export' ? `Scaricato ${t.file}: ${rows.length} righe` : `Scaricato ${t.file}`);
   }
@@ -123,7 +136,20 @@ export class ImportPage implements OnDestroy {
         return this.glns
           .all()
           .map((g) => [g.type, g.name, g.parent ?? '', g.address?.street ?? '', g.address?.zip ?? '', g.address?.city ?? '', g.address?.province ?? '', g.address?.country ?? '', g.registry === 'Non pubblicato' ? 'NO' : 'SI']);
+      case 'links':
+        return this.catalogProducts().flatMap((p) => {
+          const { links, defaultLinkId } = this.demo.linksOf(p.gtin);
+          return links.map((l) => [p.gtin, toLinkTypeCode(l.linkType), l.lang, l.url, l.id === defaultLinkId ? 'SI' : 'NO', isActive(l) ? 'SI' : 'NO']);
+        });
     }
+  }
+
+  /** I prodotti dell'azienda, con lo stato (i link si collegano solo ai finalizzati). */
+  private catalogProducts = computed(() => buildScenario(this.controls.state()).catalog);
+
+  /** Elenco «Tipi di link»: codice, nome e descrizione, i più usati in cima. */
+  private referenceRows(): string[][] {
+    return LINK_TYPE_OPTIONS.filter((o) => o.status === 'stable').map((o) => [o.code, o.label, o.description]);
   }
 
   /* ---- Passo 3: file e controllo ---- */
@@ -201,6 +227,7 @@ export class ImportPage implements OnDestroy {
     const { header, rows } = readCsv(text);
     const errors: ImportRowError[] = [];
     const valid: string[][] = [];
+    const seen = { keys: new Set<string>(), defaults: new Set<string>() };
     const required = header.map((h, i) => ({ h, i })).filter((x) => x.h.trim().endsWith('*'));
     rows.forEach((r, k) => {
       const row = k + 2;
@@ -219,9 +246,80 @@ export class ImportPage implements OnDestroy {
         const twin = this.catalog.brandExists(r[0], r[1] || 'Italiano');
         if (twin) errors.push({ row, column: 'Marca', problem: `Esiste già («${twin.name}»)`, fix: 'Togli la riga: maiuscole e minuscole non fanno una marca nuova' });
       }
+      if (this.importId() === 'links' && errors.length === before) {
+        const e = this.linkRowError(r, header, gtin, seen);
+        if (e) errors.push({ row, ...e });
+      }
       if (errors.length === before) valid.push(r);
     });
-    return { rows: rows.length, errors, example: false, valid };
+    return { rows: rows.length, errors, example: false, valid, header };
+  }
+
+  /**
+   * Una riga del file dei link: prodotto dell'azienda e finalizzato, tipo di link dell'elenco,
+   * lingua di due lettere, indirizzo https, una sola riga per tipo e lingua, un solo predefinito.
+   * Restituisce il primo problema della riga, per una tabella degli errori leggibile.
+   */
+  private linkRowError(
+    r: string[],
+    header: string[],
+    gtin: string,
+    seen: { keys: Set<string>; defaults: Set<string> },
+  ): Omit<ImportRowError, 'row'> | null {
+    const cell = (name: string) => (r[column(header, name)] ?? '').trim();
+    const product = this.catalogProducts().find((p) => p.gtin === gtin);
+    if (!product) return { column: 'GTIN', problem: `Prodotto non trovato (${gtin})`, fix: 'Controlla il GTIN: deve essere un prodotto della tua azienda' };
+    if (product.status !== 'Finalizzato') {
+      return { column: 'GTIN', problem: `Prodotto in bozza (${gtin})`, fix: 'Finalizza il prodotto prima di collegare i contenuti' };
+    }
+    const typeCell = cell('Tipo di link');
+    const type = fromLinkTypeCode(typeCell);
+    if (!LINK_TYPE_IDS.has(type)) {
+      return { column: 'Tipo di link', problem: `Tipo non riconosciuto («${typeCell}»)`, fix: 'Usa un codice dell’elenco «Tipi di link», per esempio gs1:pip' };
+    }
+    const lang = cell('Lingua');
+    if (!/^[a-z]{2}(-[a-z]{2})?$/i.test(lang)) {
+      return { column: 'Lingua', problem: `Lingua non valida («${lang}»)`, fix: 'Scrivi il codice di due lettere, per esempio it o en' };
+    }
+    const url = cell('Indirizzo');
+    if (!/^https:\/\/[^\s/]+\.[^\s]+$/i.test(url)) {
+      return { column: 'Indirizzo (URL)', problem: `Indirizzo non valido («${url}»)`, fix: 'Scrivi l’indirizzo completo, con https://' };
+    }
+    const key = `${gtin}|${type}|${lang.toLowerCase()}`;
+    if (seen.keys.has(key)) {
+      return { column: 'Tipo di link', problem: `Stesso tipo e lingua di una riga sopra (${toLinkTypeCode(type)}, ${lang})`, fix: 'Tieni una sola riga per tipo e lingua dello stesso prodotto' };
+    }
+    seen.keys.add(key);
+    if (yes(cell('Link predefinito'))) {
+      if (seen.defaults.has(gtin)) return { column: 'Link predefinito', problem: `Secondo link predefinito per ${gtin}`, fix: 'Lascia SI su una sola riga per prodotto' };
+      seen.defaults.add(gtin);
+    }
+    return null;
+  }
+
+  /** Righe corrette del file dei link: nuovi link o aggiornamento di quelli con lo stesso tipo e lingua. */
+  private applyLinks(rows: string[][], header: string[]): { created: number; updated: number } {
+    let created = 0;
+    let updated = 0;
+    for (const r of rows) {
+      const cell = (name: string) => (r[column(header, name)] ?? '').trim();
+      const gtin = cell('GTIN');
+      const linkType = fromLinkTypeCode(cell('Tipo di link'));
+      const lang = cell('Lingua').toLowerCase();
+      const url = cell('Indirizzo');
+      const active = !no(cell('Attivo'));
+      const makeDefault = yes(cell('Link predefinito'));
+      const twin = this.demo.linksOf(gtin).links.find((l) => l.linkType === linkType && l.lang.toLowerCase() === lang);
+      if (twin) {
+        this.demo.updateLinkOf(gtin, twin.id, { url, active }, makeDefault && active);
+        updated++;
+      } else {
+        const entry = this.demo.addLinkTo(gtin, { linkType, lang, url, active });
+        if (makeDefault && active) this.demo.setDefaultLinkOf(gtin, entry.id);
+        created++;
+      }
+    }
+    return { created, updated };
   }
 
   protected downloadReport(): void {
@@ -251,8 +349,11 @@ export class ImportPage implements OnDestroy {
       return;
     }
     const r = this.result()!;
-    // Le marche di un CSV vero si aggiungono davvero all'elenco; per il resto la demo non cambia i dati.
-    if (this.importId() === 'brands' && r.valid?.length) {
+    // Marche e link di un CSV vero entrano davvero nella demo; per il resto la demo non cambia i dati.
+    if (this.importId() === 'links' && r.valid?.length && r.header) {
+      const { created, updated } = this.applyLinks(r.valid, r.header);
+      this.toasts.show(LINK_IMPORT.done(created, updated));
+    } else if (this.importId() === 'brands' && r.valid?.length) {
       r.valid.forEach(([name, lang]) => this.catalog.addBrand(name, lang || 'Italiano'));
       this.toasts.show(`${r.valid.length} ${r.valid.length === 1 ? 'marca registrata' : 'marche registrate'}: le trovi nell’elenco`);
     } else {

@@ -129,8 +129,19 @@ export class DemoStore {
   }
 
   addLink(input: LinkInput): DigitalLinkEntry {
-    const entry: DigitalLinkEntry = { ...input, id: newId(), active: true };
-    this.patch((s) => {
+    return this.addLinkTo(this.product().gtin, input);
+  }
+
+  /** Link e link predefinito di un prodotto qualsiasi (esportazione, importazione). */
+  linksOf(gtin: string): { links: DigitalLinkEntry[]; defaultLinkId: string | null } {
+    const s = this.state()[gtin] ?? emptyState();
+    return { links: s.links, defaultLinkId: s.defaultLinkId };
+  }
+
+  /** Aggiunge un link a un prodotto qualsiasi (importazione da file). Attivo se non detto altrimenti. */
+  addLinkTo(gtin: string, input: LinkInput): DigitalLinkEntry {
+    const entry: DigitalLinkEntry = { ...input, id: newId(), active: input.active ?? true };
+    this.patchFor(gtin, (s) => {
       const currentDefault = s.links.find((l) => l.id === s.defaultLinkId);
       return {
         ...s,
@@ -163,6 +174,21 @@ export class DemoStore {
 
   setDefaultLink(id: string): void {
     this.patch((s) => ({ ...s, defaultLinkId: id }));
+  }
+
+  /** Importazione da file: aggiorna indirizzo e stato di un link esistente e, se serve, lo fa predefinito. */
+  updateLinkOf(gtin: string, id: string, change: Pick<LinkInput, 'url' | 'active'>, makeDefault = false): void {
+    this.patchFor(gtin, (s) => {
+      const links = s.links.map((l) => (l.id === id ? { ...l, ...change } : l));
+      let defaultLinkId = makeDefault ? id : s.defaultLinkId;
+      const current = links.find((l) => l.id === defaultLinkId);
+      if (!current || !isActive(current)) defaultLinkId = links.find(isActive)?.id ?? null;
+      return { ...s, links, defaultLinkId };
+    });
+  }
+
+  setDefaultLinkOf(gtin: string, id: string): void {
+    this.patchFor(gtin, (s) => ({ ...s, defaultLinkId: id }));
   }
 
   setGtinActive(active: boolean): void {
@@ -202,7 +228,10 @@ export class DemoStore {
   }
 
   private patch(fn: (s: ProductState) => ProductState): void {
-    const gtin = this.product().gtin;
+    this.patchFor(this.product().gtin, fn);
+  }
+
+  private patchFor(gtin: string, fn: (s: ProductState) => ProductState): void {
     this.state.update((all) => ({ ...all, [gtin]: fn(all[gtin] ?? emptyState()) }));
   }
 }

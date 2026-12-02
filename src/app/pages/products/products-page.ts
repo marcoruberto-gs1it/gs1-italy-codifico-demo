@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, DATA_SOURCES_VARIANT, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, DATA_SOURCES_VARIANT, LINK_IMPORT, SECTION_HEADERS } from '../../config';
 import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoControls } from '../../core/demo-controls';
@@ -61,11 +61,21 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
 @Component({
   selector: 'app-products-page',
   imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, RouterLink],
+  host: { '(document:click)': 'importOpen.set(false)', '(document:keydown.escape)': 'importOpen.set(false)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',
 })
 export class ProductsPage {
+  /** Menu «Importa»: prodotti a peso fisso o link GS1 Digital Link. */
+  protected readonly li = LINK_IMPORT;
+  protected importOpen = signal(false);
+
+  protected toggleImport(event: Event): void {
+    event.stopPropagation();
+    this.importOpen.update((v) => !v);
+  }
+
   protected store = inject(DemoStore);
   protected tutorialOpen = signal(false);
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.fixed.title }];

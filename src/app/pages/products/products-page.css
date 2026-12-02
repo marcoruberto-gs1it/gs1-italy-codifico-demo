@@ -19,6 +19,56 @@ a.btn-outline:hover {
   text-decoration: none;
 }
 
+/* Menu «Importa»: si apre sotto il pulsante, verso destra, e le voci restano su una riga. */
+.import-menu {
+  position: relative;
+}
+
+.import-btn .flip {
+  transform: rotate(180deg);
+}
+
+.import-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 260px;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #e0e2e2;
+  box-shadow: 0 12px 30px rgb(0 20 50 / 0.16);
+  white-space: nowrap;
+}
+
+.import-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  color: var(--gs1-blue);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.import-list a:hover,
+.import-list a:focus-visible {
+  background: #f1f5fa;
+}
+
+.import-new {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--gs1-orange);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .btn-outline {
   background: #fff;
   color: var(--gs1-orange);

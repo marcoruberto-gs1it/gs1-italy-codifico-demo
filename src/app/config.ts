@@ -513,11 +513,12 @@ export const DEFAULT_LINK = {
 
 /* ---- Importazione massiva --------------------------------------------------------------------- */
 
-export type ImportId = 'fixed' | 'cases' | 'brands' | 'gln';
+export type ImportId = 'fixed' | 'cases' | 'brands' | 'gln' | 'links';
 
 export interface ImportTemplate {
   /** 'export': i dati che l'azienda ha già, nel formato del modello. */
-  kind: 'export' | 'template';
+  /** 'reference': un elenco di consultazione, per esempio i tipi di link con il codice. */
+  kind: 'export' | 'template' | 'reference';
   icon: IconName;
   title: string;
   text: string;
@@ -788,7 +789,75 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
     },
     done: (n) => `${n} GLN creati. Nella demo l’elenco non cambia.`,
   },
+  links: {
+    section: 'digitalLink',
+    title: 'Importa link GS1 Digital Link',
+    description:
+      'Collega in una volta i contenuti di molti prodotti: scarica il modello, scrivi una riga per link e caricalo. Codifico controlla ogni riga prima di attivare i link.',
+    noun: 'link',
+    back: '/prodotti',
+    templates: [
+      {
+        kind: 'export',
+        icon: 'download',
+        title: 'Parti dai tuoi link',
+        text: 'I link che hai già, nel formato del modello.',
+        points: ['Per aggiornare o disattivare link già creati', 'Le colonne sono già quelle giuste'],
+        button: 'Scarica i tuoi link',
+        columns: [],
+        file: 'link-digital-link.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'link',
+        title: 'Modello link',
+        text: 'Una riga per link: prodotto, tipo di contenuto, lingua e indirizzo.',
+        points: ['Più link per lo stesso prodotto, uno per riga', 'Lo stesso contenuto in un’altra lingua, una riga in più'],
+        button: 'Scarica il modello',
+        columns: ['GTIN*', 'Tipo di link*', 'Lingua*', 'Indirizzo (URL)*', 'Link predefinito (SI/NO)', 'Attivo (SI/NO)'],
+        file: 'modello-link.csv',
+      },
+      {
+        kind: 'reference',
+        icon: 'book',
+        title: 'Tipi di link',
+        text: 'Il codice da scrivere nella colonna «Tipo di link», con il nome e a cosa serve.',
+        points: ['I tipi più usati in cima', 'Per esempio gs1:pip, la pagina informativa del prodotto'],
+        button: 'Scarica l’elenco dei tipi',
+        columns: ['Codice', 'Nome', 'Descrizione'],
+        file: 'tipi-di-link.csv',
+      },
+    ],
+    tips: [
+      'Il prodotto deve essere finalizzato: i link si collegano al QR code GS1 Digital Link, che c’è dopo la finalizzazione.',
+      'Nella colonna «Tipo di link» scrivi il codice dell’elenco «Tipi di link», per esempio gs1:pip. La lingua va scritta con due lettere (it, en, fr) e l’indirizzo completo, con https://.',
+      'Per ogni prodotto un solo link predefinito: è la destinazione usata quando non ce n’è una più adatta alla lingua o al contenuto richiesto.',
+      'Se un prodotto ha già un link dello stesso tipo e nella stessa lingua, la riga lo aggiorna. Scrivi NO in «Attivo» per disattivarlo.',
+    ],
+    sample: {
+      rows: 32,
+      errors: [
+        { row: 4, column: 'GTIN', problem: 'Prodotto in bozza (8032089415217)', fix: 'Finalizza il prodotto prima di collegare i contenuti' },
+        { row: 9, column: 'Indirizzo (URL)', problem: 'Manca https:// («www.esempio.it/ricette»)', fix: 'Scrivi l’indirizzo completo, con https://' },
+        { row: 15, column: 'Tipo di link', problem: 'Tipo non riconosciuto («ricette»)', fix: 'Usa un codice dell’elenco «Tipi di link», per esempio gs1:recipeInfo' },
+        { row: 22, column: 'Link predefinito', problem: 'Secondo link predefinito per 8032089002028', fix: 'Lascia SI su una sola riga per prodotto' },
+      ],
+    },
+    done: (n) => `${n} link importati. Nella demo i link non cambiano: prova con un file CSV.`,
+  },
 };
+
+/** Dove si importano i link in blocco: menu «Importa» dell'elenco prodotti e tab Digital Link. */
+export const LINK_IMPORT = {
+  route: '/prodotti/digital-link/importa',
+  menuProducts: 'Prodotti a peso fisso',
+  menuLinks: 'Link GS1 Digital Link',
+  tabPrompt: 'Hai molti prodotti?',
+  tabLink: 'Importa i link da file',
+  tabButton: 'Importa da file',
+  done: (created: number, updated: number): string =>
+    `${created + updated} link importati${updated ? ` (${created} nuovi, ${updated} aggiornati)` : ''}: li trovi nella tab Digital Link dei prodotti`,
+} as const;
 
 /* ---- Scheda prodotto: azioni e QR code ------------------------------------------------------ */
 

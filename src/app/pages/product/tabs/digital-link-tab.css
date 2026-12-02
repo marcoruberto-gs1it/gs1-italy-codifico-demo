@@ -219,9 +219,24 @@
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 10px;
   margin-top: 13px;
   padding-right: 4px;
+}
+
+.toolbar a.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+/* Stato vuoto: chi ha molti prodotti trova l'importazione da file. */
+.bulk-hint {
+  margin: 14px 0 0;
+  font-size: 14px;
 }
 
 .toolbar .btn {
@@ -290,14 +305,14 @@ tr.flash td {
 
 .link-type {
   display: block;
-  color: #85939f;
+  color: var(--muted);
   font-size: 10.5px;
   line-height: 1.6;
 }
 
 .lang-tag {
   display: block;
-  color: #85939f;
+  color: var(--muted);
   font-family: Consolas, 'Courier New', monospace;
   font-size: 11px;
   line-height: 1.6;
@@ -423,7 +438,7 @@ tr.generated td {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #7d8c99;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -432,7 +447,7 @@ tr.generated td {
   align-items: center;
   gap: 3px;
   margin-left: 8px;
-  color: #7d8c99;
+  color: var(--muted);
   font-size: 12px;
 }
 

@@ -25,6 +25,7 @@
     <button type="button" class="btn btn-primary add" (click)="editing.set('new')">
       <app-icon name="plus" [size]="14" [stroke]="2.6" /> Aggiungi Link
     </button>
+    <p class="bulk-hint">{{ li.tabPrompt }} <a [routerLink]="li.route">{{ li.tabLink }}</a></p>
     <app-tutorial-links class="help" (watch)="tutorialOpen.set(true)" />
   </section>
 
@@ -125,6 +126,9 @@
     <p class="default-help" id="default-help">{{ dl.help }}</p>
 
     <div class="toolbar">
+      <a class="btn btn-secondary" [routerLink]="li.route">
+        <app-icon name="upload" [size]="14" [stroke]="2.2" /> {{ li.tabButton }}
+      </a>
       <button type="button" class="btn btn-primary" (click)="editing.set('new')">
         <app-icon name="plus" [size]="13" [stroke]="2.6" /> Aggiungi Link
       </button>
