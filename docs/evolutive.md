@@ -233,7 +233,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - Controllo automatico a 390, 768, 1024 e 1440 px: nessun controllo disallineato sulla stessa riga e nessun elemento che esce dal suo riquadro.
 
 **Accessibilità**
-- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 31 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
+- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 32 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
 - Colori scuriti quanto basta per il contrasto, da confermare con la Comunicazione nella revisione del design system:
   - arancio di pulsanti e testi #c4410f;
   - azzurro dei link #00739c;
@@ -284,7 +284,7 @@ Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 - Demo online, oppure in locale con `npm start`.
 - Il tag `v1.0-prd-fornitore` è la versione citata nel PRD. C’è un commit per punto, con il numero nel messaggio.
 - Verifiche fatte:
-  - 55 test automatici;
+  - 58 test automatici;
   - build di produzione senza avvisi;
   - TypeScript in modalità strict;
   - audit di accessibilità;
