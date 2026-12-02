@@ -47,6 +47,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 | – | Sezioni Marche, Imballi, Prodotti a peso variabile | Integrazione |
 | – | Scheda prodotto: «Altre azioni» e microcopy accanto al QR code | Integrazione |
 | – | Importazione massiva da file in Prodotti, Imballi, Marche e GLN | Integrazione |
+| – | Importazione dei link GS1 Digital Link da file (Excel); via API in futuro | Integrazione |
 | – | Allineamento grafico di campi, card e pulsanti | Integrazione |
 | – | Accessibilità: contrasti WCAG 2.1 AA | Integrazione |
 | 5 | Pannello demo | Solo prototipo |
@@ -200,6 +201,27 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica una per una.
 - «Esporta» scarica un CSV in tutte e quattro le sezioni, con l’elenco filtrato.
 
+**Importazione dei link GS1 Digital Link**
+- Per chi ha molti prodotti, i link del GS1 Digital Link si creano anche in blocco, da file. Per ora con Excel; in futuro anche via API (vedi «Non implementato»).
+- Si arriva da due punti:
+  - in Prodotti a peso fisso, «Importa» apre un menu con «Prodotti a peso fisso» e «Link GS1 Digital Link»;
+  - nella tab Digital Link della scheda prodotto c’è «Hai molti prodotti? Importa i link da file» quando non ci sono link, e «Importa da file» accanto ad «Aggiungi Link» quando ci sono.
+- La pagina è la stessa delle altre importazioni (`/prodotti/digital-link/importa`), con tre modelli:
+  - «Parti dai tuoi link»: i link che l’azienda ha già, per aggiornarli o disattivarli;
+  - «Modello link», una riga per link: GTIN, tipo di link, lingua, indirizzo, link predefinito (SI/NO), attivo (SI/NO);
+  - «Tipi di link»: l’elenco dei tipi di link GS1, con il codice da scrivere nel file (per esempio `gs1:pip`), il nome e la descrizione.
+- Controlli su ogni riga:
+  - il GTIN è un prodotto dell’azienda, ed è finalizzato;
+  - il tipo di link è nell’elenco;
+  - la lingua ha due lettere (it, en, fr);
+  - l’indirizzo è completo, con https://;
+  - nel file c’è una sola riga per tipo e lingua dello stesso prodotto e un solo link predefinito per prodotto.
+- Una riga con lo stesso tipo e la stessa lingua di un link esistente lo aggiorna: indirizzo, stato, predefinito. Reimportare lo stesso file non crea doppioni.
+- Nel prototipo i link di un CSV vengono creati o aggiornati davvero, e si vedono nella tab Digital Link dei prodotti.
+- Requisiti per lo sviluppo:
+  - stesse regole del modulo «Aggiungi Link» (tipi ammessi, link predefinito, disattivazione logica e mai cancellazione);
+  - importazione parziale: le righe corrette entrano, le altre sono nel report degli errori.
+
 **Allineamento grafico**
 - Tutti i controlli dei moduli sono alti 42 px: campi, tendine, quantità con − e +, pulsanti di riga.
 - Nei campi affiancati le righe della griglia sono condivise (CSS subgrid): un’etichetta su due righe non abbassa più il suo campo rispetto agli altri.
@@ -235,7 +257,10 @@ Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 ### Non implementato
 
 - **Da verificare**: link type predefinito «Pagina informativa di prodotto». Sembra già soddisfatto; si attende la risposta di chi l’ha richiesto.
-- **Futuro**: dashboard personalizzabile; nuovo link type «Product Description Page», in community review in GS1.
+- **Futuro**:
+  - dashboard personalizzabile;
+  - nuovo link type «Product Description Page», in community review in GS1;
+  - creazione e aggiornamento dei link GS1 Digital Link via API, per le aziende che gestiscono i prodotti da un proprio sistema. Stesse regole e stessi controlli dell’importazione da file.
 - **Fuori perimetro**:
   - flusso di inserimento prodotto a partire dalla marca;
   - data capture da immagine;

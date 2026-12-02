@@ -15,7 +15,7 @@ Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.t
 - elenco delle guide per sezione: `MANUALS`;
 - testi delle intestazioni di sezioni e schede: `SECTION_HEADERS`;
 - nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo", variante dal pannello demo);
-- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`;
+- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`; accessi all'importazione dei link in `LINK_IMPORT`;
 - dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
 
 Altri testi: box di benvenuto e novità (`WELCOME`, `DL_NEWS`), link predefinito (`DEFAULT_LINK`), azioni e QR code della scheda prodotto (`PRODUCT_SHEET`), moduli di marche, imballi e peso variabile (`BRAND_FORM`, `CASE_FORM`, `VARIABLE_FORM`), tooltip (`GLOSSARY`). I colori, con i contrasti WCAG 2.1 AA, sono in [src/styles.css](src/styles.css).
@@ -38,7 +38,7 @@ Componenti comuni:
 | Imballi | `#/imballi`, `#/imballi/nuovo` |
 | Marche | `#/marche`, `#/marche/nuova` |
 | GLN | `#/gln`, `#/gln/nuovo` |
-| Importazione da file | `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa` |
+| Importazione da file | `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa`, `#/prodotti/digital-link/importa` (link GS1 Digital Link) |
 
 ## Pannello demo
 
