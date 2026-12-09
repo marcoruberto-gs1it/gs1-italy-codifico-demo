@@ -531,8 +531,7 @@ export type ImportId = 'fixed' | 'cases' | 'brands' | 'gln' | 'links' | 'variabl
 
 export interface ImportTemplate {
   /** 'export': i dati che l'azienda ha già, nel formato del modello. */
-  /** 'reference': un elenco di consultazione, per esempio i tipi di link con il codice. */
-  kind: 'export' | 'template' | 'reference';
+  kind: 'export' | 'template';
   icon: IconName;
   title: string;
   text: string;
@@ -540,7 +539,11 @@ export interface ImportTemplate {
   button: string;
   /** Colonne del modello; con l'asterisco quelle obbligatorie. */
   columns: string[];
+  /** .csv o .xlsx; un modello .xlsx ha il foglio da compilare con questo nome. */
   file: string;
+  sheet?: string;
+  /** Il modello Excel ha anche il foglio «Tipi di link», con i codici da usare. */
+  linkTypes?: boolean;
 }
 
 export interface ImportRowError {
@@ -805,7 +808,7 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
   },
   links: {
     section: 'digitalLink',
-    title: 'Importa link GS1 Digital Link',
+    title: 'Importa GS1 Digital Link',
     description:
       'Collega in una volta i contenuti di molti prodotti: scarica il modello, scrivi una riga per link e caricalo. Codifico controlla ogni riga prima di attivare i link.',
     noun: 'link',
@@ -819,32 +822,28 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         points: ['Per aggiornare o disattivare link già creati', 'Le colonne sono già quelle giuste'],
         button: 'Scarica i tuoi link',
         columns: [],
-        file: 'link-digital-link.csv',
+        file: 'gs1-digital-link.csv',
       },
       {
         kind: 'template',
         icon: 'link',
-        title: 'Modello link',
-        text: 'Una riga per link: prodotto, tipo di contenuto, lingua e indirizzo.',
-        points: ['Più link per lo stesso prodotto, uno per riga', 'Lo stesso contenuto in un’altra lingua, una riga in più'],
+        title: 'Modello GS1 Digital Link',
+        text: 'Un file Excel: una riga per link, con prodotto, tipo di contenuto, lingua e indirizzo.',
+        points: [
+          'Più link per lo stesso prodotto, uno per riga',
+          'Lo stesso contenuto in un’altra lingua, una riga in più',
+          'Nel foglio «Tipi di link» i codici da usare',
+        ],
         button: 'Scarica il modello',
         columns: ['GTIN*', 'Tipo di link*', 'Lingua*', 'Indirizzo (URL)*', 'Link predefinito (SI/NO)', 'Attivo (SI/NO)'],
-        file: 'modello-link.csv',
-      },
-      {
-        kind: 'reference',
-        icon: 'book',
-        title: 'Tipi di link',
-        text: 'Il codice da scrivere nella colonna «Tipo di link», con il nome e a cosa serve.',
-        points: ['I tipi più usati in cima', 'Per esempio gs1:pip, la pagina informativa del prodotto'],
-        button: 'Scarica l’elenco dei tipi',
-        columns: ['Codice', 'Nome', 'Descrizione'],
-        file: 'tipi-di-link.csv',
+        file: 'modello-gs1-digital-link.xlsx',
+        sheet: 'GS1 Digital Link',
+        linkTypes: true,
       },
     ],
     tips: [
       'Il prodotto deve essere finalizzato: i link si collegano al QR code GS1 Digital Link, che c’è dopo la finalizzazione.',
-      'Nella colonna «Tipo di link» scrivi il codice dell’elenco «Tipi di link», per esempio gs1:pip. La lingua va scritta con due lettere (it, en, fr) e l’indirizzo completo, con https://.',
+      'Nella colonna «Tipo di link» scrivi il codice, per esempio gs1:pip: li trovi nel foglio «Tipi di link» del modello. La lingua va scritta con due lettere (it, en, fr) e l’indirizzo completo, con https://.',
       'Per ogni prodotto un solo link predefinito: è la destinazione usata quando non ce n’è una più adatta alla lingua o al contenuto richiesto.',
       'Se un prodotto ha già un link dello stesso tipo e nella stessa lingua, la riga lo aggiorna. Scrivi NO in «Attivo» per disattivarlo.',
     ],
@@ -853,7 +852,7 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
       errors: [
         { row: 4, column: 'GTIN', problem: 'Prodotto in bozza (8032089415217)', fix: 'Finalizza il prodotto prima di collegare i contenuti' },
         { row: 9, column: 'Indirizzo (URL)', problem: 'Manca https:// («www.pastificio.example/ricette»)', fix: 'Scrivi l’indirizzo completo, con https://' },
-        { row: 15, column: 'Tipo di link', problem: 'Tipo non riconosciuto («ricette»)', fix: 'Usa un codice dell’elenco «Tipi di link», per esempio gs1:recipeInfo' },
+        { row: 15, column: 'Tipo di link', problem: 'Tipo non riconosciuto («ricette»)', fix: 'Usa un codice del foglio «Tipi di link» del modello, per esempio gs1:recipeInfo' },
         { row: 22, column: 'Link predefinito', problem: 'Secondo link predefinito per 8032089002028', fix: 'Lascia SI su una sola riga per prodotto' },
       ],
     },
@@ -908,7 +907,7 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
 export const LINK_IMPORT = {
   route: '/prodotti/digital-link/importa',
   menuProducts: 'Prodotti a peso fisso',
-  menuLinks: 'Link GS1 Digital Link',
+  menuLinks: 'GS1 Digital Link',
   tabPrompt: 'Hai molti prodotti?',
   tabLink: 'Importa i link da file',
   tabButton: 'Importa da file',
@@ -1057,7 +1056,7 @@ export const IMPORT_HUB = {
   route: '/strumenti/importa',
   items: [
     { id: 'fixed', route: '/prodotti/importa', icon: 'barcode', title: 'Prodotti a peso fisso', text: 'Crea o aggiorna molti prodotti: Codifico assegna i GTIN dal tuo prefisso.' },
-    { id: 'links', route: '/prodotti/digital-link/importa', icon: 'link', title: 'Link GS1 Digital Link', text: 'Collega in una volta i contenuti di molti prodotti: pagina prodotto, allergeni, istruzioni.', isNew: true },
+    { id: 'links', route: '/prodotti/digital-link/importa', icon: 'link', title: 'GS1 Digital Link', text: 'Collega in una volta i contenuti di molti prodotti: pagina prodotto, allergeni, istruzioni.', isNew: true },
     { id: 'cases', route: '/imballi/importa', icon: 'package', title: 'Imballi', text: 'Imballi omogenei e misti nello stesso file, con i prodotti contenuti.' },
     { id: 'variable', route: '/peso-variabile/importa', icon: 'scale', title: 'Prodotti a peso variabile', text: 'Richiedi i codici di molti prodotti venduti a peso: ogni riga è una richiesta che GS1 Italy verifica.' },
     { id: 'brands', route: '/marche/importa', icon: 'tag', title: 'Marche', text: 'Registra molte marche, in una o più lingue.' },

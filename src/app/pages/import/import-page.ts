@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { BREADCRUMB, Crumb, IMPORT_COMMON, IMPORTS, ImportId, ImportRowError, ImportTemplate, LINK_IMPORT, SECTION_HEADERS, VARIABLE_FORM } from '../../config';
 import { CatalogStore } from '../../core/catalog-store';
 import { downloadCsv, readCsv } from '../../core/csv';
+import { Sheet, downloadXlsx } from '../../core/xlsx';
 import { buildScenario } from '../../core/dashboard-data';
 import { DemoControls } from '../../core/demo-controls';
 import { DemoStore, isActive } from '../../core/demo-store';
@@ -80,7 +81,7 @@ export class ImportPage implements OnDestroy {
       links: [BREADCRUMB.products, BREADCRUMB.fixed],
       variable: [BREADCRUMB.products, BREADCRUMB.variable],
     };
-    return [BREADCRUMB.home, ...parent[this.importId()], { label: this.importId() === 'links' ? 'Importa link' : 'Importa' }];
+    return [BREADCRUMB.home, ...parent[this.importId()], { label: this.importId() === 'links' ? 'Importa GS1 Digital Link' : 'Importa' }];
   });
 
   protected file = signal<File | null>(null);
@@ -113,8 +114,15 @@ export class ImportPage implements OnDestroy {
 
   protected download(t: ImportTemplate): void {
     const columns = t.columns.length ? t.columns : this.columns();
-    const rows = t.kind === 'export' ? this.existingRows() : t.kind === 'reference' ? this.referenceRows() : [];
-    downloadCsv(t.file, columns, rows);
+    const rows = t.kind === 'export' ? this.existingRows() : [];
+    if (t.file.endsWith('.xlsx')) {
+      // Modello Excel: il foglio da compilare e, per i link, il foglio «Tipi di link» con i codici.
+      const sheets: Sheet[] = [{ name: t.sheet ?? 'Modello', header: columns, rows }];
+      if (t.linkTypes) sheets.push({ name: 'Tipi di link', header: ['Codice', 'Nome', 'Descrizione'], rows: this.referenceRows() });
+      downloadXlsx(t.file, sheets);
+    } else {
+      downloadCsv(t.file, columns, rows);
+    }
     this.toasts.show(t.kind === 'export' ? `Scaricato ${t.file}: ${rows.length} righe` : `Scaricato ${t.file}`);
   }
 
@@ -151,7 +159,7 @@ export class ImportPage implements OnDestroy {
   /** I prodotti dell'azienda, con lo stato (i link si collegano solo ai finalizzati). */
   private catalogProducts = computed(() => buildScenario(this.controls.state()).catalog);
 
-  /** Elenco «Tipi di link»: codice, nome e descrizione, i più usati in cima. */
+  /** Foglio «Tipi di link» del modello: codice, nome e descrizione, i più usati in cima. */
   private referenceRows(): string[][] {
     return LINK_TYPE_OPTIONS.filter((o) => o.status === 'stable').map((o) => [o.code, o.label, o.description]);
   }
@@ -283,7 +291,7 @@ export class ImportPage implements OnDestroy {
     const typeCell = cell('Tipo di link');
     const type = fromLinkTypeCode(typeCell);
     if (!LINK_TYPE_IDS.has(type)) {
-      return { column: 'Tipo di link', problem: `Tipo non riconosciuto («${typeCell}»)`, fix: 'Usa un codice dell’elenco «Tipi di link», per esempio gs1:pip' };
+      return { column: 'Tipo di link', problem: `Tipo non riconosciuto («${typeCell}»)`, fix: 'Usa un codice del foglio «Tipi di link» del modello, per esempio gs1:pip' };
     }
     const lang = cell('Lingua');
     if (!/^[a-z]{2}(-[a-z]{2})?$/i.test(lang)) {
