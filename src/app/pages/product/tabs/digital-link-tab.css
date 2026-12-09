@@ -183,10 +183,14 @@
 
 /* ---- Link associati ----------------------------------------------------------------------- */
 
+/*
+ * «backwards» e non «both»: finita l'animazione la trasformazione sparisce. Una trasformazione
+ * rimasta farebbe da riferimento ai menu in posizione fissa (Esporta), che finirebbero altrove.
+ */
 .links {
   flex: 1;
   padding: 26px 17px 40px;
-  animation: appear 0.35s 0.05s var(--ease) both;
+  animation: appear 0.35s 0.05s var(--ease) backwards;
 }
 
 .default-label {
@@ -414,7 +418,7 @@ td.col-actions .btn-icon + .btn-icon {
 
 .generated-card {
   padding: 24px 17px 22px;
-  animation: appear 0.35s 0.05s var(--ease) both;
+  animation: appear 0.35s 0.05s var(--ease) backwards;
 }
 
 .generated-card table {
