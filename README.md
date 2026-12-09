@@ -40,7 +40,7 @@ Componenti comuni:
 | Imballi | `#/imballi`, `#/imballi/nuovo` |
 | Marche | `#/marche`, `#/marche/nuova` |
 | GLN | `#/gln`, `#/gln/nuovo` |
-| Importazione da file | `#/strumenti/importa` (tutte), `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa`, `#/prodotti/digital-link/importa` (link GS1 Digital Link) |
+| Importazione da file | `#/strumenti/importa` (tutte), `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa`, `#/peso-variabile/importa` (richieste), `#/prodotti/digital-link/importa` (link GS1 Digital Link) |
 | Esportazione in Excel | `#/strumenti/esporta` (più contenuti, un foglio ciascuno; `?contenuti=fixed,links` li preseleziona) e «Esporta» in ogni elenco |
 
 ## Pannello demo

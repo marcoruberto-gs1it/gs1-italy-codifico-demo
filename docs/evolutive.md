@@ -186,7 +186,8 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - Il menu ⌄ delle righe (elenco prodotti e ultimi codici in dashboard) fa le stesse cose: «Crea variante» e «Crea imballo» aprono i moduli già compilati. «Crea imballo» è disattivato sui prodotti in bozza, perché un imballo contiene solo prodotti finalizzati.
 
 **Importazione massiva**
-- In Prodotti a peso fisso, Imballi, Marche e GLN c’è «Importa» accanto a «Esporta»; negli elenchi vuoti c’è «Importa da file» accanto all’azione principale. Anche il passo «Importa storico» del box di benvenuto porta qui.
+- In Prodotti a peso fisso, Prodotti a peso variabile, Imballi, Marche e GLN c’è «Importa» accanto a «Esporta»; negli elenchi vuoti c’è «Importa da file» accanto all’azione principale. Anche il passo «Importa storico» del box di benvenuto porta qui.
+- La pagina usa tutta la larghezza: modelli e area di caricamento senza spazi vuoti a destra.
 - La pagina segue il percorso guidato dei moduli (4), in tre passi:
   1. **Scarica il modello**: card con i modelli della sezione. Per i prodotti: «Parti dai tuoi codici» (esporta i dati che hai già nel formato del modello), «Modello semplice», «Modello esteso». Le colonne obbligatorie hanno l’asterisco.
   2. **Compila il file**: le regole comuni (colonne obbligatorie, non cambiare nomi e ordine delle colonne) e quelle della sezione, con il link alla guida.
@@ -199,8 +200,12 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - Nel prototipo:
   - i file CSV vengono letti davvero, e le marche importate compaiono nell’elenco;
   - i file Excel non vengono letti: si vede un controllo di esempio, come con «Prova con un file di esempio».
-- I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica una per una.
-- Tutte le importazioni sono raccolte anche in Strumenti › Codifico › Importa (`/strumenti/importa`): una card per importazione, con il link alla sua pagina.
+- **Prodotti a peso variabile** (`/peso-variabile/importa`):
+  - ogni riga del file è una richiesta, che GS1 Italy verifica per assegnare la chiave GS1;
+  - le colonne sono nome, tipo di codice (prezzo o peso), categoria, marca, confezione e quantità indicativa;
+  - il controllo verifica il tipo di codice, la categoria dell’elenco e che la marca sia registrata;
+  - le richieste corrette compaiono subito nell’elenco con lo stato «In verifica».
+- Tutte le importazioni sono raccolte anche in Strumenti › Codifico › Importa (`/strumenti/importa`): sei card, una per importazione, con il link alla sua pagina.
 
 **Importazione dei link GS1 Digital Link**
 - Per chi ha molti prodotti, i link del GS1 Digital Link si creano anche in blocco, da file. Per ora con Excel; in futuro anche via API (vedi «Non implementato»).
@@ -208,7 +213,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - in Prodotti a peso fisso, «Importa» apre un menu con «Prodotti a peso fisso» e «Link GS1 Digital Link»;
   - nella tab Digital Link della scheda prodotto c’è «Hai molti prodotti? Importa i link da file» quando non ci sono link, e «Importa da file» accanto ad «Aggiungi Link» quando ci sono.
 - La pagina è la stessa delle altre importazioni (`/prodotti/digital-link/importa`), con tre modelli:
-  - «Parti dai tuoi link»: i link che l’azienda ha già, per aggiornarli o disattivarli;
+  - «Parti dai tuoi link»: i link attivi che l’azienda ha già, per aggiornarli o disattivarli (con NO in «Attivo»);
   - «Modello link», una riga per link: GTIN, tipo di link, lingua, indirizzo, link predefinito (SI/NO), attivo (SI/NO);
   - «Tipi di link»: l’elenco dei tipi di link GS1, con il codice da scrivere nel file (per esempio `gs1:pip`), il nome e la descrizione.
 - Controlli su ogni riga:
@@ -229,20 +234,24 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   1. **Cosa vuoi esportare?**: schede con casella, se ne possono scegliere più di una. I contenuti sono prodotti a peso fisso, link GS1 Digital Link, imballi, prodotti a peso variabile, marche e GLN, ciascuno con il numero di elementi.
   2. **Cosa includere**: le opzioni dei contenuti scelti.
      - Prodotti: «Dettagli per lingua», un foglio in più come nel download esteso di oggi; «GTIN non ancora attribuiti», per i prefissi a 7 cifre i primi 1.000, come oggi.
-     - Link: «Anche i link disattivati»; «Anche i link generati da Brindo ed Ecologicamente», con l’origine indicata.
-  3. **Il tuo file**: nome del file e anteprima dei fogli, con il numero di righe. Senza contenuti scelti compare il riepilogo degli errori.
-- Sotto, **codici a barre e QR code** in un file ZIP, come oggi:
+     - Link: «Anche i link generati da Brindo ed Ecologicamente», con l’origine indicata. I link disattivati non si esportano mai.
+  3. **Il tuo file**: nome del file e anteprima dei fogli, con il numero di righe, e il pulsante «Scarica il file Excel». Senza contenuti scelti compare il riepilogo degli errori.
+- **Layout**:
+  - sugli schermi larghi le scelte stanno a sinistra e «Il tuo file» a destra, sempre visibile mentre si scorre;
+  - i codici a barre e QR code stanno sotto, a tutta larghezza;
+  - su tablet e telefono una colonna: scelte, file, codici.
+- **Codici a barre e QR code** in un file ZIP, come oggi:
   - codici a barre o QR code GS1 Digital Link;
   - formato EPS o PDF;
   - testo leggibile sotto il codice;
   - per i QR code, anche quello con solo il GTIN dei prodotti Brindo.
   Nella demo il file ZIP non viene creato: in Codifico si prepara e si scarica dall’Area di Download.
-- **Nelle sezioni**, «Esporta» scarica lo stesso Excel con l’elenco filtrato:
-  - in Prodotti a peso fisso, «Esporta» apre un menu: «Prodotti a peso fisso», «Link GS1 Digital Link», «Prodotti e link, in due fogli» e «Altre opzioni di esportazione», che apre la pagina Esporta con prodotti e link già scelti;
-  - in Imballi, Marche e GLN c’è un solo pulsante, che ora scarica un file Excel al posto del CSV;
-  - in Prodotti a peso variabile «Esporta» non c’era e ora c’è.
+- **Nelle sezioni**, «Esporta» apre sempre lo stesso menu: in cima quanti elementi ha l’elenco filtrato, poi cosa scaricare e sempre «Altre opzioni di esportazione», che apre la pagina Esporta con il contenuto della sezione già scelto.
+  - Prodotti a peso fisso: «Prodotti a peso fisso» e «Link GS1 Digital Link» (prodotti e link insieme si scelgono nella pagina Esporta).
+  - Imballi, Marche, GLN, Prodotti a peso variabile: la voce della sezione. Il file ora è Excel al posto del CSV; nel peso variabile «Esporta» non c’era.
+  - Il menu resta dentro lo schermo anche sui telefoni.
 - Dall’Accesso rapido della dashboard, «Esporta i tuoi dati (prodotti e GLN)» apre la pagina Esporta con prodotti e GLN già scelti.
-- **Colonne**: in ogni foglio le prime colonne sono quelle del modello di importazione della sezione, nello stesso ordine e con l’asterisco sulle obbligatorie, come nei file di oggi. In fondo ci sono colonne informative (stato, date, numero di link). Così il file si può correggere e reimportare; fanno eccezione i prodotti a peso variabile, che non hanno modello di importazione.
+- **Colonne**: in ogni foglio le prime colonne sono quelle del modello di importazione della sezione, nello stesso ordine e con l’asterisco sulle obbligatorie, come nei file di oggi. In fondo ci sono colonne informative (stato, date, numero di link). Così il file si può correggere e reimportare; per il peso variabile ogni riga reimportata è una nuova richiesta.
 - Il menu Strumenti › Codifico ha le voci di produzione: Importa, Esporta, Area di Download, Le tue immagini. Il sottomenu si apre al passaggio del mouse, al clic e da tastiera; su tablet e telefono si apre sotto la voce.
 - Nel prototipo i file Excel sono veri: più fogli, intestazione bloccata, filtri, GTIN come testo.
 - Requisiti per lo sviluppo:
@@ -260,7 +269,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - Controllo automatico a 390, 768, 1024 e 1440 px: nessun controllo disallineato sulla stessa riga e nessun elemento che esce dal suo riquadro.
 
 **Accessibilità**
-- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 35 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
+- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 36 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
 - Colori scuriti quanto basta per il contrasto, da confermare con la Comunicazione nella revisione del design system:
   - arancio di pulsanti e testi #c4410f;
   - azzurro dei link #00739c;
