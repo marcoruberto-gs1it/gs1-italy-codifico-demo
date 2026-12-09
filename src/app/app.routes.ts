@@ -21,6 +21,9 @@ export const routes: Routes = [
   },
   // Importazione massiva: la stessa pagina per ogni sezione, scelta con i dati della rotta.
   // Prima delle rotte con un parametro (es. marche/:id), che altrimenti prenderebbero "importa".
+  // Strumenti › Codifico: tutte le importazioni e l'esportazione in Excel.
+  { path: 'strumenti/importa', title: 'Importa · Codifico+', loadComponent: () => import('./pages/import/import-hub-page').then((m) => m.ImportHubPage) },
+  { path: 'strumenti/esporta', title: 'Esporta · Codifico+', loadComponent: () => import('./pages/export/export-page').then((m) => m.ExportPage) },
   { path: 'prodotti/importa', title: 'Importa prodotti a peso fisso · Codifico+', data: { importId: 'fixed' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },
   { path: 'imballi/importa', title: 'Importa imballi · Codifico+', data: { importId: 'cases' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },
   { path: 'marche/importa', title: 'Importa marche · Codifico+', data: { importId: 'brands' }, loadComponent: () => import('./pages/import/import-page').then((m) => m.ImportPage) },

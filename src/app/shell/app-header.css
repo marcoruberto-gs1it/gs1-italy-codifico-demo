@@ -286,9 +286,34 @@
   font-weight: 600;
 }
 
-.nav-menu button:hover {
+.nav-menu button:hover,
+.nav-menu button[aria-expanded='true'] {
   color: var(--gs1-orange);
   background: none;
+}
+
+/* Sottomenu (Strumenti › Codifico): a destra del pannello; sotto la voce su tablet e telefono. */
+.has-sub {
+  position: relative;
+}
+
+.nav-sub {
+  top: -4px;
+  left: 100%;
+  min-width: 0;
+  padding: 4px 0 6px;
+  border: 0;
+  box-shadow: 0 8px 20px rgb(0 20 50 / 0.14);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .nav-sub {
+    position: static;
+    padding: 0 0 4px 14px;
+    box-shadow: none;
+    animation: none;
+  }
 }
 
 .menu-group {

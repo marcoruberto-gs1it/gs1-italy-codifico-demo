@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { ACTIVE_COMPANY, GLN_SECTION } from '../config';
+import { ACTIVE_COMPANY, EXPORT, GLN_SECTION, IMPORT_HUB } from '../config';
 import { CatalogStore } from '../core/catalog-store';
 import { DemoControls } from '../core/demo-controls';
 import { DemoStore } from '../core/demo-store';
@@ -20,6 +20,8 @@ interface MenuItem {
   create?: boolean;
   /** Voce che apre un sottomenu, seguita da ">". */
   submenu?: boolean;
+  /** Le voci del sottomenu; senza, la voce risponde «non inclusa nella demo». */
+  children?: MenuItem[];
 }
 
 interface NavEntry {
@@ -52,7 +54,7 @@ function insertGln(entries: NavEntry[]): NavEntry[] {
   selector: 'app-header',
   imports: [Gs1Logo, Icon, RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'openMenu.set(null)' },
+  host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'closeMenus()' },
   templateUrl: './app-header.html',
   styleUrl: './app-header.css',
 })
@@ -70,6 +72,8 @@ export class AppHeader {
   private injector = inject(Injector);
 
   protected openMenu = signal<string | null>(null);
+  /** Sottomenu aperto dentro un pannello (Strumenti › Codifico). */
+  protected openSub = signal<string | null>(null);
   /** Posizione dei pannelli del menu principale (fissa: la barra scorre su tablet e telefono). */
   protected navPos = signal({ top: 0, left: 0 });
 
@@ -106,7 +110,16 @@ export class AppHeader {
     {
       label: 'Strumenti',
       items: [
-        { label: 'Codifico', submenu: true },
+        {
+          label: 'Codifico',
+          submenu: true,
+          children: [
+            { label: 'Importa', route: IMPORT_HUB.route },
+            { label: 'Esporta', route: EXPORT.route },
+            { label: 'Area di Download' },
+            { label: 'Le tue immagini' },
+          ],
+        },
         { label: 'Brindo', submenu: true },
         { label: 'Ecologicamente', submenu: true },
       ],
@@ -119,7 +132,30 @@ export class AppHeader {
 
   protected toggle(menu: string, event: Event): void {
     event.stopPropagation();
+    this.openSub.set(null);
     this.openMenu.update((m) => (m === menu ? null : menu));
+  }
+
+  /**
+   * Sottomenu: si apre al clic (e da tastiera) o al passaggio del mouse, come in Codifico+.
+   * Il clic che arriva subito dopo l'apertura al passaggio del mouse (tocco, mouse) non lo richiude.
+   */
+  private hoverOpenedAt = 0;
+
+  protected hoverSub(label: string | null): void {
+    if (label && this.openSub() !== label) this.hoverOpenedAt = Date.now();
+    this.openSub.set(label);
+  }
+
+  protected toggleSub(label: string, event: Event): void {
+    event.stopPropagation();
+    const justOpened = this.openSub() === label && Date.now() - this.hoverOpenedAt < 500;
+    if (!justOpened) this.openSub.update((s) => (s === label ? null : label));
+  }
+
+  protected closeMenus(): void {
+    this.openSub.set(null);
+    this.openMenu.set(null);
   }
 
   /**
@@ -143,7 +179,7 @@ export class AppHeader {
   }
 
   protected go(item: MenuItem | NavEntry): void {
-    this.openMenu.set(null);
+    this.closeMenus();
     if (item.route) void this.router.navigateByUrl(item.route);
     else this.notInDemo();
   }

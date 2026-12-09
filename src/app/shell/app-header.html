@@ -105,9 +105,32 @@
               @for (item of entry.items; track item.label) {
                 @if (item.caption) {
                   <li class="menu-group" role="presentation">{{ item.label }}</li>
+                } @else if (item.children) {
+                  <li role="none" class="has-sub">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="openSub() === item.label"
+                      (click)="toggleSub(item.label, $event)"
+                      (mouseenter)="hoverSub(item.label)"
+                    >
+                      {{ item.label }}
+                      <app-icon name="chevron-down" [size]="14" [stroke]="2.2" class="sub-arrow" />
+                    </button>
+                    @if (openSub() === item.label) {
+                      <ul class="menu nav-sub" role="menu" [attr.aria-label]="item.label">
+                        @for (child of item.children; track child.label) {
+                          <li role="none">
+                            <button type="button" role="menuitem" (click)="go(child)">{{ child.label }}</button>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </li>
                 } @else {
                   <li role="none">
-                    <button type="button" role="menuitem" (click)="go(item)">
+                    <button type="button" role="menuitem" (click)="go(item)" (mouseenter)="hoverSub(null)">
                       @if (item.create) {
                         <span class="plus" aria-hidden="true">+</span>
                       }

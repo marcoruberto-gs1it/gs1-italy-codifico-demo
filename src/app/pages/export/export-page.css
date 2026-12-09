@@ -1,0 +1,242 @@
+/*
+ * Esporta: contenuti da scegliere (schede con casella, gli stili .type-card del percorso guidato),
+ * opzioni per contenuto, anteprima dei fogli del file Excel; sotto, i codici in un file ZIP.
+ */
+
+/* Passo 1 */
+.pick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.pick-head .step-help {
+  margin: 0;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gs1-link);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.picks .type-card {
+  padding-right: 40px;
+}
+
+.pick-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-strong);
+  font-size: 14.5px;
+}
+
+.pick-count {
+  color: var(--gs1-blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pick-text {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tag-new {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--gs1-orange);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Passo 2: un gruppo di opzioni per contenuto. */
+.option-groups,
+.zip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px 32px;
+  max-width: 1000px;
+}
+
+.option-group {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option-group legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--gs1-blue-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.option input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--gs1-blue);
+}
+
+.option > span {
+  display: grid;
+  gap: 2px;
+}
+
+.option strong {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.inline-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.option.inline {
+  grid-template-columns: 18px auto;
+}
+
+/* Passo 3: il file e i suoi fogli. */
+.file-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.file-head app-icon {
+  color: var(--gs1-blue);
+}
+
+.file-name {
+  color: var(--text-strong);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.file-meta {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.table-wrap {
+  position: relative;
+  max-width: 1000px;
+  overflow-x: auto;
+}
+
+.preview {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.preview th,
+.preview td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.preview thead th {
+  border-bottom-color: var(--rule);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.preview tbody th {
+  color: var(--gs1-blue);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.preview tbody th app-icon {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.preview .num {
+  width: 80px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap:focus-visible {
+  outline: 2px solid var(--gs1-link);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .preview tbody th {
+    white-space: normal;
+  }
+}
+
+.columns-note {
+  max-width: 860px;
+  margin: 12px 0 0;
+}
+
+/* Codici a barre e QR code in un file ZIP */
+/* Margine in fondo: l'ultima azione resta sopra il pulsante fisso del pannello demo. */
+.zip {
+  margin-top: 24px;
+  margin-bottom: 72px;
+}
+
+.zip-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  color: var(--gs1-blue);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.zip .step-help {
+  margin-bottom: 18px;
+}
+
+.zip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+}

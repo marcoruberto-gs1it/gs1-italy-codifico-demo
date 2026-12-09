@@ -1,0 +1,162 @@
+<!-- 2.7 Intestazione standard: Strumenti › Codifico › Esporta. -->
+<app-page-header section="exportHub" [crumbs]="crumbs" />
+
+<!-- 4 Percorso guidato: cosa esportare, cosa includere, anteprima dei fogli. Un solo file Excel. -->
+<form class="guided-form form-box" novalidate (submit)="$event.preventDefault(); download()">
+  <app-error-summary [errors]="errorItems()" (pick)="focusFirst()" />
+
+  <app-form-step [n]="1" [legend]="e.steps[0]" [invalid]="!!errorItems().length">
+    <div class="pick-head">
+      <p class="step-help" id="pick-hint">{{ e.pickHint }}</p>
+      <button type="button" class="link-btn" (click)="toggleAll()">{{ allSelected() ? e.selectNone : e.selectAll }}</button>
+    </div>
+    <div class="type-grid picks" style="--cols: 3" role="group" aria-describedby="pick-hint">
+      @for (c of e.contents; track c.id) {
+        <label class="type-card" [class.on]="selected().has(c.id)">
+          <input type="checkbox" [id]="'exp-' + c.id" [checked]="selected().has(c.id)" (change)="toggle(c.id)" />
+          <app-icon [name]="c.icon" [size]="20" [stroke]="1.9" />
+          <strong class="pick-title">
+            {{ c.label }}
+            @if (c.isNew) {
+              <span class="tag-new">Nuovo</span>
+            }
+          </strong>
+          <span class="pick-count">{{ count(c) }}</span>
+          <span class="pick-text">{{ c.text }}</span>
+        </label>
+      }
+    </div>
+  </app-form-step>
+
+  <app-form-step [n]="2" [legend]="e.steps[1]">
+    @if (selected().has('fixed') || selected().has('links')) {
+      <div class="option-groups">
+        @if (selected().has('fixed')) {
+          <fieldset class="option-group">
+            <legend>{{ e.contents[0].label }}</legend>
+            <label class="option">
+              <input type="checkbox" [checked]="details()" (change)="details.set($any($event.target).checked)" aria-describedby="opt-details" />
+              <span>
+                <strong>{{ e.options.details.label }}</strong>
+                <span class="hint" id="opt-details">{{ e.options.details.hint }}</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" [checked]="unassigned()" (change)="unassigned.set($any($event.target).checked)" aria-describedby="opt-unassigned" />
+              <span>
+                <strong>{{ e.options.unassigned.label }}</strong>
+                <span class="hint" id="opt-unassigned">{{ e.options.unassigned.hint }}</span>
+              </span>
+            </label>
+          </fieldset>
+        }
+        @if (selected().has('links')) {
+          <fieldset class="option-group">
+            <legend>{{ e.contents[1].label }}</legend>
+            <label class="option">
+              <input type="checkbox" [checked]="inactiveLinks()" (change)="inactiveLinks.set($any($event.target).checked)" aria-describedby="opt-inactive" />
+              <span>
+                <strong>{{ e.options.inactiveLinks.label }}</strong>
+                <span class="hint" id="opt-inactive">{{ e.options.inactiveLinks.hint }}</span>
+              </span>
+            </label>
+            <label class="option">
+              <input type="checkbox" [checked]="generatedLinks()" (change)="generatedLinks.set($any($event.target).checked)" aria-describedby="opt-generated" />
+              <span>
+                <strong>{{ e.options.generatedLinks.label }}</strong>
+                <span class="hint" id="opt-generated">{{ e.options.generatedLinks.hint }}</span>
+              </span>
+            </label>
+          </fieldset>
+        }
+      </div>
+    } @else {
+      <p class="step-help">{{ e.noOptions }}</p>
+    }
+  </app-form-step>
+
+  <app-form-step [n]="3" [legend]="e.steps[2]">
+    <div class="file-head">
+      <app-icon name="file" [size]="22" [stroke]="1.8" />
+      <span class="file-name">{{ fileName }}</span>
+      <span class="file-meta" aria-live="polite">
+        {{ sheets().length }} {{ sheets().length === 1 ? 'foglio' : 'fogli' }} · {{ rows(totalRows()) }} righe
+      </span>
+    </div>
+    @if (sheets().length) {
+      <div class="table-wrap" tabindex="0" role="region" [attr.aria-label]="e.previewCaption">
+        <table class="preview">
+          <caption class="visually-hidden">{{ e.previewCaption }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ e.previewCols[0] }}</th>
+              <th scope="col" class="num">{{ e.previewCols[1] }}</th>
+              <th scope="col">{{ e.previewCols[2] }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (x of sheets(); track x.sheet.name) {
+              <tr>
+                <th scope="row"><app-icon name="layers" [size]="15" [stroke]="2" /> {{ x.sheet.name }}</th>
+                <td class="num">{{ rows(x.sheet.rows.length) }}</td>
+                <td>{{ x.text }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="hint columns-note">{{ e.columnsNote }}</p>
+    } @else {
+      <p class="step-help">{{ e.none }}</p>
+    }
+  </app-form-step>
+
+  <app-form-actions cancelLink="/dashboard" [primaryLabel]="e.primary" />
+</form>
+
+<!-- Codici a barre e QR code: immagini, non dati; in Codifico il file ZIP si prepara e si scarica dall'Area di Download. -->
+<section class="form-box zip guided-form" aria-labelledby="zip-title">
+  <h2 id="zip-title" class="zip-title"><app-icon name="qrcode" [size]="22" [stroke]="1.8" /> {{ e.zip.title }}</h2>
+  <p class="step-help">{{ e.zip.text }}</p>
+  <div class="zip-grid">
+    <fieldset class="option-group">
+      <legend>{{ e.zip.what }}</legend>
+      @for (k of e.zip.kinds; track k.value) {
+        <label class="option">
+          <input type="radio" name="zip-kind" [value]="k.value" [checked]="zipKind() === k.value" (change)="zipKind.set(k.value)" />
+          <span>
+            <strong>{{ k.label }}</strong>
+            <span class="hint">{{ k.hint }}</span>
+          </span>
+        </label>
+      }
+    </fieldset>
+    <fieldset class="option-group">
+      <legend>{{ e.zip.format }}</legend>
+      <div class="inline-options">
+        @for (f of e.zip.formats; track f) {
+          <label class="option inline">
+            <input type="radio" name="zip-format" [value]="f" [checked]="zipFormat() === f" (change)="zipFormat.set(f)" />
+            <strong>{{ f }}</strong>
+          </label>
+        }
+      </div>
+      <label class="option">
+        <input type="checkbox" [checked]="zipReadable()" (change)="zipReadable.set($any($event.target).checked)" />
+        <strong>{{ e.zip.readable }}</strong>
+      </label>
+      @if (zipKind() === 'qr') {
+        <label class="option">
+          <input type="checkbox" [checked]="zipBrindo()" (change)="zipBrindo.set($any($event.target).checked)" aria-describedby="zip-brindo" />
+          <span>
+            <strong>{{ e.zip.brindo }}</strong>
+            <span class="hint" id="zip-brindo">{{ e.zip.brindoHint }}</span>
+          </span>
+        </label>
+      }
+    </fieldset>
+  </div>
+  <button type="button" class="btn btn-secondary zip-btn" (click)="prepareZip()">
+    <app-icon name="download" [size]="15" [stroke]="2" /> {{ e.zip.primary }}
+  </button>
+</section>
