@@ -210,12 +210,12 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 **Importazione dei link GS1 Digital Link**
 - Per chi ha molti prodotti, i link del GS1 Digital Link si creano anche in blocco, da file. Per ora con Excel; in futuro anche via API (vedi «Non implementato»).
 - Si arriva da due punti:
-  - in Prodotti a peso fisso, «Importa» apre un menu con «Prodotti a peso fisso» e «Link GS1 Digital Link»;
+  - in Prodotti a peso fisso, «Importa» apre un menu con «Prodotti a peso fisso» e «GS1 Digital Link»;
   - nella tab Digital Link della scheda prodotto c’è «Hai molti prodotti? Importa i link da file» quando non ci sono link, e «Importa da file» accanto ad «Aggiungi Link» quando ci sono.
-- La pagina è la stessa delle altre importazioni (`/prodotti/digital-link/importa`), con tre modelli:
+- La pagina «Importa GS1 Digital Link» è la stessa delle altre importazioni (`/prodotti/digital-link/importa`), con due modelli:
   - «Parti dai tuoi link»: i link attivi che l’azienda ha già, per aggiornarli o disattivarli (con NO in «Attivo»);
-  - «Modello link», una riga per link: GTIN, tipo di link, lingua, indirizzo, link predefinito (SI/NO), attivo (SI/NO);
-  - «Tipi di link»: l’elenco dei tipi di link GS1, con il codice da scrivere nel file (per esempio `gs1:pip`), il nome e la descrizione.
+  - «Modello GS1 Digital Link», un file Excel con due fogli. Nel foglio «GS1 Digital Link» si scrive una riga per link: GTIN, tipo di link, lingua, indirizzo, link predefinito (SI/NO), attivo (SI/NO). Il foglio «Tipi di link» ha l’elenco dei tipi di link GS1, con il codice da scrivere (per esempio `gs1:pip`), il nome e la descrizione.
+- L’elenco dei tipi sta solo nel modello: la pagina non ha una scheda a parte.
 - Controlli su ogni riga:
   - il GTIN è un prodotto dell’azienda, ed è finalizzato;
   - il tipo di link è nell’elenco;
