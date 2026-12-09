@@ -129,7 +129,9 @@ import { ManualLink } from './manual-link';
           {{ text() }}
           <ng-content select="[descExtra]" />
         </p>
-        <p class="manual"><app-manual-link [id]="manualId()" /></p>
+        @if (manualId(); as m) {
+          <p class="manual"><app-manual-link [id]="m" /></p>
+        }
       </div>
       <div class="actions"><ng-content select="[actions]" /></div>
     </div>

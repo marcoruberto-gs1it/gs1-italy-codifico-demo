@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, DATA_SOURCES_VARIANT, LINK_IMPORT, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, COMPLETENESS, Crumb, DATA_SOURCES, DATA_SOURCES_VARIANT, EXPORT, LINK_IMPORT, SECTION_HEADERS } from '../../config';
+import { ExportData } from '../../core/export-data';
 import { ATTRIBUTE_LABELS, AttributeId } from '../../core/dashboard-data';
 import { generatedLinks } from '../../core/demo-data';
 import { DemoControls } from '../../core/demo-controls';
 import { DemoStore } from '../../core/demo-store';
+import { DataSource, FIXED_PRODUCTS, FixedProductRow } from '../../core/fixed-products';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
@@ -16,18 +18,9 @@ import { TutorialModal } from '../../ui/tutorial';
 
 const DEMO_ONLY = 'Nella demo sono consultabili i prodotti con l’etichetta “Demo”';
 
-type Status = 'Bozza' | 'Finalizzato' | 'Cancellato';
-type Source = 'GDSN' | 'Immagino' | 'Locale';
+type Source = DataSource;
 
-interface Row {
-  gtin: string;
-  type: 'GTIN-13';
-  status: Status;
-  source: Source;
-  description: string;
-  /** Data di modifica, ISO, per ordinare. */
-  modified: string;
-  markets: ('IT' | 'US')[];
+interface Row extends FixedProductRow {
   /** Dati della scheda non compilati (per i link "Aggiungi immagini" della dashboard). */
   missing: AttributeId[];
 }
@@ -61,7 +54,7 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
 @Component({
   selector: 'app-products-page',
   imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, RouterLink],
-  host: { '(document:click)': 'importOpen.set(false)', '(document:keydown.escape)': 'importOpen.set(false)' },
+  host: { '(document:click)': 'closeMenus()', '(document:keydown.escape)': 'closeMenus()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',
@@ -73,7 +66,40 @@ export class ProductsPage {
 
   protected toggleImport(event: Event): void {
     event.stopPropagation();
+    this.exportOpen.set(false);
     this.importOpen.update((v) => !v);
+  }
+
+  /** Menu «Esporta»: l'elenco filtrato in Excel, prodotti e link in fogli separati. */
+  protected readonly ex = EXPORT;
+  protected exportOpen = signal(false);
+  private exportData = inject(ExportData);
+
+  protected toggleExport(event: Event): void {
+    event.stopPropagation();
+    this.importOpen.set(false);
+    this.exportOpen.update((v) => !v);
+  }
+
+  protected closeMenus(): void {
+    this.importOpen.set(false);
+    this.exportOpen.set(false);
+  }
+
+  protected exportXlsx(what: 'fixed' | 'links' | 'both'): void {
+    this.closeMenus();
+    const rows = this.filtered();
+    const sheets = [];
+    if (what !== 'links') sheets.push(this.exportData.fixed(rows));
+    if (what !== 'fixed') sheets.push(this.exportData.links(rows.map((r) => r.gtin)));
+    const base = { fixed: 'prodotti-a-peso-fisso', links: 'link-gs1-digital-link', both: 'prodotti-e-link' }[what];
+    const file = this.exportData.download(base, sheets);
+    const links = sheets.find((s) => s.name === EXPORT.sheets.links)?.rows.length ?? 0;
+    const parts = [
+      what !== 'links' ? `${rows.length} ${rows.length === 1 ? 'prodotto' : 'prodotti'}` : '',
+      what !== 'fixed' ? `${links} link` : '',
+    ].filter(Boolean);
+    this.toasts.show(`Esportati ${parts.join(' e ')} in ${file}`);
   }
 
   protected store = inject(DemoStore);
@@ -100,24 +126,9 @@ export class ProductsPage {
   private toasts = inject(Toasts);
   private router = inject(Router);
 
-  protected rows = signal<Row[]>(this.withDemoProducts(([
-    { gtin: '8032089003216', type: 'GTIN-13', status: 'Cancellato', source: 'Locale', description: 'GS1 Italy Spaghetti Integrali 500 gr', modified: '2026-09-25', markets: [] },
-    { gtin: '8032089415217', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Spumante brut 750 ml', modified: '2026-09-21', markets: ['IT'] },
-    { gtin: '8000000000934', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: '', modified: '', markets: [] },
-    { gtin: '8032089000840', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Olio extravergine di oliva 500 ml', modified: '2026-08-07', markets: [] },
-    { gtin: '8032089000109', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Tubo in PVC diametro 10 cm', modified: '2026-07-28', markets: ['IT'] },
-    { gtin: '8032089755641', type: 'GTIN-13', status: 'Finalizzato', source: 'GDSN', description: 'Vaschetta porta oggetti 6 pz', modified: '2026-06-18', markets: ['IT'] },
-    { gtin: '8032089000093', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'Tubo in PVC diametro 10 cm, confezione da 5', modified: '2026-04-30', markets: ['IT'] },
-    { gtin: '8032089678957', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'Detergente pavimenti 1000 ml', modified: '2026-03-04', markets: [] },
-    { gtin: '8032089001106', type: 'GTIN-13', status: 'Finalizzato', source: 'Immagino', description: 'Amaro riserva 70 cl', modified: '2026-02-03', markets: ['IT'] },
-    { gtin: '8000000000521', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Olio di oliva extravergine 50 cl', modified: '2026-01-22', markets: [] },
-    { gtin: '8000000000569', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'Patate a pasta gialla 2 kg', modified: '2026-01-15', markets: [] },
-    { gtin: '8032089000024', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'Esempio per QR code', modified: '2025-12-11', markets: [] },
-    { gtin: '8032089002028', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'GS1 Italy Pasta', modified: '2023-10-20', markets: ['IT', 'US'] },
-    { gtin: '8032089001014', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'GS1 Italy Phone1 5G', modified: '2023-07-25', markets: ['IT', 'US'] },
-    { gtin: '8032089000451', type: 'GTIN-13', status: 'Finalizzato', source: 'Locale', description: 'Acqua minerale naturale 1,5 l', modified: '2023-05-12', markets: ['IT'] },
-    { gtin: '8032089000673', type: 'GTIN-13', status: 'Bozza', source: 'Locale', description: 'Biscotti frollini 350 g', modified: '2023-03-02', markets: [] },
-  ] as Omit<Row, 'missing'>[]).map((r, i) => ({ ...r, missing: missingFor(r, i) }))));
+  protected rows = signal<Row[]>(
+    this.withDemoProducts(FIXED_PRODUCTS.map((r, i) => ({ ...r, markets: [...r.markets], missing: missingFor(r, i) }))),
+  );
 
   /**
    * Filtro "dato mancante", dalla dashboard (2.2): #/prodotti?manca=image mostra i prodotti senza
@@ -311,21 +322,4 @@ export class ProductsPage {
     this.toasts.show('Funzione non inclusa nella demo', 'info');
   }
 
-  /** "Esporta" funziona davvero: CSV dell'elenco filtrato, con la colonna Digital Link. */
-  protected exportCsv(): void {
-    const head = ['Codice prodotto', 'Tipo', 'Stato', 'Fonte', 'Descrizione', 'Data modifica', 'Mercato', 'GS1 Digital Link'];
-    const lines = this.filtered().map((r) =>
-      [r.gtin, r.type, r.status, this.sources()[r.source], r.description, this.date(r.modified), r.markets.join(' '), this.linkCount(r.gtin)]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(';'),
-    );
-    const blob = new Blob(['﻿' + [head.join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'prodotti-a-peso-fisso.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    this.toasts.show('Esportato prodotti-a-peso-fisso.csv');
-  }
 }

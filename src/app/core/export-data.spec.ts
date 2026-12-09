@@ -1,0 +1,63 @@
+import { TestBed } from '@angular/core/testing';
+import { IMPORTS, ImportId } from '../config';
+import { DemoStore } from './demo-store';
+import { ExportData } from './export-data';
+import { isValidGtin } from './gs1';
+
+const template = (id: ImportId) => IMPORTS[id].templates.find((t) => t.kind === 'template')!.columns;
+
+describe('ExportData', () => {
+  let data: ExportData;
+  let store: DemoStore;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({});
+    data = TestBed.inject(ExportData);
+    store = TestBed.inject(DemoStore);
+    store.reset();
+  });
+
+  it('le prime colonne di ogni foglio sono quelle del modello di importazione', () => {
+    expect(data.links().header.slice(0, template('links').length)).toEqual(template('links'));
+    expect(data.cases().header.slice(0, template('cases').length)).toEqual(template('cases'));
+    expect(data.brands().header.slice(0, template('brands').length)).toEqual(template('brands'));
+    expect(data.glns().header.slice(1, template('gln').length + 1)).toEqual(template('gln'));
+    expect(data.fixed().header.slice(1, template('fixed').length)).toEqual(template('fixed').slice(1));
+  });
+
+  it('ogni riga ha tante celle quante colonne', () => {
+    for (const s of [data.fixed(), data.details(), data.links(), data.cases(), data.variable(), data.brands(), data.glns()]) {
+      for (const r of s.rows) expect(r.length).toBe(s.header.length);
+    }
+  });
+
+  it('GTIN non attribuiti: validi, liberi, al massimo 1.000 per prefisso a 7 cifre', () => {
+    const free = data.unassignedGtins();
+    const used = new Set(data.fixedRows().map((r) => r.gtin));
+    expect(free.length).toBeGreaterThan(0);
+    expect(free.every(isValidGtin)).toBe(true);
+    expect(free.some((g) => used.has(g))).toBe(false);
+    const perPrefix = new Map<string, number>();
+    for (const g of free) perPrefix.set(g.slice(0, 7), (perPrefix.get(g.slice(0, 7)) ?? 0) + 1);
+    for (const n of perPrefix.values()) expect(n).toBeLessThanOrEqual(1000);
+    expect(data.fixed(undefined, { unassigned: true }).rows.length).toBe(data.fixedRows().length + free.length);
+  });
+
+  it('link: quelli dell’azienda e, a richiesta, quelli generati e i disattivati', () => {
+    const gtin = '8032089002028';
+    const a = store.addLinkTo(gtin, { linkType: 'pip', lang: 'it', url: 'https://esempio.example/pip' });
+    store.addLinkTo(gtin, { linkType: 'recipeInfo', lang: 'it', url: 'https://esempio.example/ricette', active: false });
+    const onlyActive = data.links([gtin], { generated: false });
+    expect(onlyActive.rows).toHaveLength(1);
+    expect(onlyActive.rows[0].slice(0, 6)).toEqual([gtin, 'gs1:pip', 'it', 'https://esempio.example/pip', 'SI', 'SI']);
+    expect(store.linksOf(gtin).defaultLinkId).toBe(a.id);
+    expect(data.links([gtin], { inactive: true, generated: false }).rows).toHaveLength(2);
+    // Il vino ha le annate Brindo: compaiono solo se richieste, con l'origine.
+    const wine = '8000000000934';
+    expect(data.links([wine], { generated: false }).rows).toHaveLength(0);
+    const brindo = data.links([wine], { generated: true }).rows;
+    expect(brindo.length).toBeGreaterThan(0);
+    expect(String(brindo[0][8])).toContain('Brindo');
+  });
+});

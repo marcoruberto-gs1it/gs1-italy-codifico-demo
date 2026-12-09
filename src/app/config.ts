@@ -255,14 +255,16 @@ export type SectionId =
   | 'caseNew'
   | 'caseEdit'
   | 'variableSheet'
-  | 'variableNew';
+  | 'variableNew'
+  | 'importHub'
+  | 'exportHub';
 
 export interface SectionHeader {
   title: string;
   /** Il testo sotto il titolo: cosa c'è nella sezione e cosa ci si fa. */
   description: string;
-  /** La guida della sezione (MANUALS). */
-  manual: ManualId;
+  /** La guida della sezione (MANUALS); assente nelle pagine che valgono per più sezioni. */
+  manual?: ManualId;
 }
 
 /**
@@ -378,6 +380,16 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
     description: 'Richiedi a GS1 Italy il codice per un prodotto fresco venduto a peso: lo assegna dopo una verifica.',
     manual: 'variable',
   },
+  importHub: {
+    title: 'Importa',
+    description:
+      'Carica molti dati in una volta da un file Excel o CSV. Scegli cosa importare: ogni importazione ha il suo modello e Codifico controlla ogni riga prima di importarla.',
+  },
+  exportHub: {
+    title: 'Esporta',
+    description:
+      'Scarica i tuoi dati in un file Excel. Scegli cosa includere: ogni contenuto è un foglio dello stesso file, così hai prodotti e link GS1 Digital Link insieme ma separati.',
+  },
 };
 
 /* ---- Sezioni Marche, Imballi e Prodotti a peso variabile (2.7, 2.8, 4) --------------------- */
@@ -482,6 +494,8 @@ export interface Crumb {
 export const BREADCRUMB = {
   ariaLabel: 'Percorso',
   home: { label: 'Dashboard', link: '/dashboard' } as Crumb,
+  /** Gruppo del menu senza pagina propria. */
+  tools: { label: 'Strumenti' } as Crumb,
   products: { label: 'Prodotti', link: '/prodotti' } as Crumb,
   fixed: { label: SECTION_HEADERS.fixed.title, link: '/prodotti' } as Crumb,
   gln: { label: GLN_SECTION.pageTitle, link: '/gln' } as Crumb,
@@ -857,6 +871,159 @@ export const LINK_IMPORT = {
   tabButton: 'Importa da file',
   done: (created: number, updated: number): string =>
     `${created + updated} link importati${updated ? ` (${created} nuovi, ${updated} aggiornati)` : ''}: li trovi nella tab Digital Link dei prodotti`,
+} as const;
+
+/* ---- Esportazione ----------------------------------------------------------------------------- */
+
+export type ExportId = 'fixed' | 'links' | 'cases' | 'variable' | 'brands' | 'gln';
+
+export interface ExportContent {
+  id: ExportId;
+  label: string;
+  icon: IconName;
+  /** Cosa c'è nel foglio. */
+  text: string;
+  /** Nome dell'elemento, per i conteggi: [uno, molti]. */
+  noun: [string, string];
+  isNew?: boolean;
+}
+
+/**
+ * Esportazione in Excel. La pagina centrale (Strumenti › Codifico › Esporta) mette nello stesso file
+ * i contenuti scelti, un foglio ciascuno; nelle sezioni «Esporta» scarica l'elenco filtrato, con
+ * le stesse colonne. I file Excel sono veri anche nella demo (core/xlsx.ts).
+ */
+export const EXPORT = {
+  route: '/strumenti/esporta',
+  file: 'codifico-esportazione',
+  steps: ['Cosa vuoi esportare?', 'Cosa includere', 'Il tuo file'],
+  pickHint: 'Puoi sceglierne più di uno: ogni contenuto è un foglio dello stesso file Excel.',
+  selectAll: 'Seleziona tutto',
+  selectNone: 'Deseleziona tutto',
+  contents: [
+    {
+      id: 'fixed',
+      label: 'Prodotti a peso fisso',
+      icon: 'barcode',
+      text: 'GTIN, descrizione, marca, contenuto, stato e fonte dei dati.',
+      noun: ['prodotto', 'prodotti'],
+    },
+    {
+      id: 'links',
+      label: 'Link GS1 Digital Link',
+      icon: 'link',
+      text: 'Un link per riga: prodotto, tipo, lingua, indirizzo, predefinito e attivo.',
+      noun: ['link', 'link'],
+      isNew: true,
+    },
+    {
+      id: 'cases',
+      label: 'Imballi',
+      icon: 'package',
+      text: 'Una riga per prodotto contenuto: codice, tipo, quantità, peso, dimensioni e paesi.',
+      noun: ['imballo', 'imballi'],
+    },
+    {
+      id: 'variable',
+      label: 'Prodotti a peso variabile',
+      icon: 'scale',
+      text: 'Chiave GS1, stato, tipo di codice, categoria e marca.',
+      noun: ['prodotto', 'prodotti'],
+    },
+    {
+      id: 'brands',
+      label: 'Marche',
+      icon: 'tag',
+      text: 'Marca, lingua e quanti prodotti la usano.',
+      noun: ['marca', 'marche'],
+    },
+    {
+      id: 'gln',
+      label: 'GLN',
+      icon: 'map-pin',
+      text: 'Codice, tipo, nome, indirizzo, stato e pubblicazione sul registro GS1.',
+      noun: ['GLN', 'GLN'],
+    },
+  ] as ExportContent[],
+  sheets: {
+    fixed: 'Prodotti a peso fisso',
+    details: 'Dettagli',
+    links: 'Link GS1 Digital Link',
+    cases: 'Imballi',
+    variable: 'Prodotti a peso variabile',
+    brands: 'Marche',
+    gln: 'GLN',
+  },
+  options: {
+    details: {
+      label: 'Dettagli per lingua',
+      hint: 'Un foglio in più, «Dettagli»: marca, sottomarca, tipologia, variante, descrizione, immagine e sito web.',
+    },
+    unassigned: {
+      label: 'Anche i GTIN non ancora attribuiti',
+      hint: 'Per scegliere i codici dei prossimi prodotti. Per i prefissi a 7 cifre vengono esportati i primi 1.000 GTIN liberi.',
+    },
+    inactiveLinks: {
+      label: 'Anche i link disattivati',
+      hint: 'Con «Attivo» NO: restano per la tracciabilità.',
+    },
+    generatedLinks: {
+      label: 'Anche i link generati da Brindo ed Ecologicamente',
+      hint: 'Si gestiscono nei servizi che li creano: nel file sono indicati, ma non si reimportano.',
+    },
+  },
+  noOptions: 'Per i contenuti scelti non ci sono opzioni: il file ha tutte le colonne.',
+  columnsNote:
+    'Le prime colonne di ogni foglio sono quelle del modello di importazione, nello stesso ordine: puoi correggere il file e reimportarlo. In fondo ci sono colonne informative, come stato e date.',
+  previewCaption: 'Fogli del file',
+  previewCols: ['Foglio', 'Righe', 'Contenuto'],
+  none: 'Scegli almeno un contenuto da esportare.',
+  primary: 'Scarica il file Excel',
+  done: (sheets: number, rows: number): string =>
+    `Scaricato il file Excel: ${sheets} ${sheets === 1 ? 'foglio' : 'fogli'}, ${rows.toLocaleString('it-IT')} righe`,
+  /** «Esporta» nelle sezioni: l'elenco filtrato, con le colonne della pagina centrale. */
+  section: (n: number, noun: [string, string], file: string): string => `Esportati ${n} ${n === 1 ? noun[0] : noun[1]} in ${file}`,
+  /** Menu «Esporta» dell'elenco prodotti. */
+  menu: {
+    products: 'Prodotti a peso fisso',
+    links: 'Link GS1 Digital Link',
+    both: 'Prodotti e link, in due fogli',
+    filtered: 'Dell’elenco filtrato',
+    more: 'Altre opzioni di esportazione',
+  },
+  zip: {
+    title: 'Codici a barre e QR code',
+    text: 'Le immagini dei codici dei prodotti finalizzati, in un file ZIP, pronte per le etichette.',
+    what: 'Cosa vuoi scaricare?',
+    kinds: [
+      { value: 'barcode', label: 'Codici a barre', hint: 'EAN-13 dei prodotti finalizzati' },
+      { value: 'qr', label: 'QR code GS1 Digital Link', hint: 'Dei prodotti finalizzati con il GS1 Digital Link' },
+    ] as { value: 'barcode' | 'qr'; label: string; hint: string }[],
+    format: 'Formato',
+    formats: ['EPS', 'PDF'] as const,
+    readable: 'Testo leggibile sotto il codice',
+    brindo: 'Anche il QR code con solo il GTIN dei prodotti Brindo',
+    brindoHint: 'Non contiene la variante Brindo: non usarlo sull’etichetta della bottiglia.',
+    primary: 'Prepara il file ZIP',
+    demo: 'Nella demo il file ZIP non viene creato. In Codifico lo trovi in Strumenti › Codifico › Area di Download quando è pronto.',
+  },
+} as const;
+
+/* ---- Strumenti › Codifico: Importa ---------------------------------------------------------- */
+
+/** Le importazioni disponibili, nella pagina Importa di Strumenti › Codifico. */
+export const IMPORT_HUB = {
+  route: '/strumenti/importa',
+  items: [
+    { id: 'fixed', route: '/prodotti/importa', icon: 'barcode', title: 'Prodotti a peso fisso', text: 'Crea o aggiorna molti prodotti: Codifico assegna i GTIN dal tuo prefisso.' },
+    { id: 'links', route: '/prodotti/digital-link/importa', icon: 'link', title: 'Link GS1 Digital Link', text: 'Collega in una volta i contenuti di molti prodotti: pagina prodotto, allergeni, istruzioni.', isNew: true },
+    { id: 'cases', route: '/imballi/importa', icon: 'package', title: 'Imballi', text: 'Imballi omogenei e misti nello stesso file, con i prodotti contenuti.' },
+    { id: 'brands', route: '/marche/importa', icon: 'tag', title: 'Marche', text: 'Registra molte marche, in una o più lingue.' },
+    { id: 'gln', route: '/gln/importa', icon: 'map-pin', title: 'GLN', text: 'Crea molti GLN, per esempio tutti i punti vendita.' },
+  ] as { id: string; route: string; icon: IconName; title: string; text: string; isNew?: boolean }[],
+  action: 'Importa',
+  variableNote: 'I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica una per una.',
+  exportLink: 'Vuoi partire dai dati che hai già? Scaricali da Esporta.',
 } as const;
 
 /* ---- Scheda prodotto: azioni e QR code ------------------------------------------------------ */
