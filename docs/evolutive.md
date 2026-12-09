@@ -230,6 +230,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 
 **Esportazione**
 - Oggi in Codifico l’esportazione (Strumenti › Codifico › Esporta) riguarda solo i prodotti: «Download semplificato» e «Download esteso», in Excel. Nel prototipo l’utente sceglie cosa esportare, anche i link GS1 Digital Link, e ogni contenuto è **un foglio dello stesso file Excel**: solo i prodotti, solo i link, o entrambi in fogli separati.
+- Nell’esportazione il contenuto, il foglio Excel e le voci dei menu si chiamano «GS1 Digital Link».
 - **Pagina Esporta** (`/strumenti/esporta`), con il percorso guidato dei moduli (4):
   1. **Cosa vuoi esportare?**: schede con casella, se ne possono scegliere più di una. I contenuti sono prodotti a peso fisso, link GS1 Digital Link, imballi, prodotti a peso variabile, marche e GLN, ciascuno con il numero di elementi.
   2. **Cosa includere**: le opzioni dei contenuti scelti.
@@ -247,7 +248,9 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - per i QR code, anche quello con solo il GTIN dei prodotti Brindo.
   Nella demo il file ZIP non viene creato: in Codifico si prepara e si scarica dall’Area di Download.
 - **Nelle sezioni**, «Esporta» apre sempre lo stesso menu: in cima quanti elementi ha l’elenco filtrato, poi cosa scaricare e sempre «Altre opzioni di esportazione», che apre la pagina Esporta con il contenuto della sezione già scelto.
-  - Prodotti a peso fisso: «Prodotti a peso fisso» e «Link GS1 Digital Link» (prodotti e link insieme si scelgono nella pagina Esporta).
+  - Prodotti a peso fisso: «Prodotti a peso fisso» e «GS1 Digital Link» (prodotti e link insieme si scelgono nella pagina Esporta).
+  - Scheda prodotto, tab Digital Link: quando ci sono link, «Esporta» sta accanto a «Importa da file» e scarica i link attivi del prodotto (anche quelli generati da Brindo), con «Altre opzioni di esportazione».
+  - Il menu si apre verso l’alto se sotto non c’è spazio.
   - Imballi, Marche, GLN, Prodotti a peso variabile: la voce della sezione. Il file ora è Excel al posto del CSV; nel peso variabile «Esporta» non c’era.
   - Il menu resta dentro lo schermo anche sui telefoni.
 - Dall’Accesso rapido della dashboard, «Esporta i tuoi dati (prodotti e GLN)» apre la pagina Esporta con prodotti e GLN già scelti.
