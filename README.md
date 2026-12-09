@@ -15,7 +15,8 @@ Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.t
 - elenco delle guide per sezione: `MANUALS`;
 - testi delle intestazioni di sezioni e schede: `SECTION_HEADERS`;
 - nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo", variante dal pannello demo);
-- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`; accessi all'importazione dei link in `LINK_IMPORT`;
+- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`; accessi all'importazione dei link in `LINK_IMPORT`; pagina Importa di Strumenti in `IMPORT_HUB`;
+- esportazione in Excel: contenuti, fogli, opzioni e testi in `EXPORT`;
 - dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
 
 Altri testi: box di benvenuto e novità (`WELCOME`, `DL_NEWS`), link predefinito (`DEFAULT_LINK`), azioni e QR code della scheda prodotto (`PRODUCT_SHEET`), moduli di marche, imballi e peso variabile (`BRAND_FORM`, `CASE_FORM`, `VARIABLE_FORM`), tooltip (`GLOSSARY`). I colori, con i contrasti WCAG 2.1 AA, sono in [src/styles.css](src/styles.css).
@@ -26,6 +27,7 @@ Componenti comuni:
 - tooltip delle sigle: `ui/info-tip.ts`;
 - filtri in alto, come card: `ui/filter-overview.ts`;
 - importazione da file, la stessa per tutte le sezioni: `pages/import/`;
+- esportazione: fogli Excel comuni a pagina Esporta e sezioni `core/export-data.ts`, file .xlsx con più fogli `core/xlsx.ts`;
 - stato degli elenchi: `ui/list-state.ts`.
 
 ## Sezioni
@@ -38,7 +40,8 @@ Componenti comuni:
 | Imballi | `#/imballi`, `#/imballi/nuovo` |
 | Marche | `#/marche`, `#/marche/nuova` |
 | GLN | `#/gln`, `#/gln/nuovo` |
-| Importazione da file | `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa`, `#/prodotti/digital-link/importa` (link GS1 Digital Link) |
+| Importazione da file | `#/strumenti/importa` (tutte), `#/prodotti/importa`, `#/imballi/importa`, `#/marche/importa`, `#/gln/importa`, `#/prodotti/digital-link/importa` (link GS1 Digital Link) |
+| Esportazione in Excel | `#/strumenti/esporta` (più contenuti, un foglio ciascuno; `?contenuti=fixed,links` li preseleziona) e «Esporta» in ogni elenco |
 
 ## Pannello demo
 

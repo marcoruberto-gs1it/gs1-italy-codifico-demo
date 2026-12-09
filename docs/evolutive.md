@@ -48,6 +48,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 | – | Scheda prodotto: «Altre azioni» e microcopy accanto al QR code | Integrazione |
 | – | Importazione massiva da file in Prodotti, Imballi, Marche e GLN | Integrazione |
 | – | Importazione dei link GS1 Digital Link da file (Excel); via API in futuro | Integrazione |
+| – | Esportazione in Excel: prodotti, link GS1 Digital Link e altri contenuti in fogli separati; Esporta in tutte le sezioni | Integrazione |
 | – | Allineamento grafico di campi, card e pulsanti | Integrazione |
 | – | Accessibilità: contrasti WCAG 2.1 AA | Integrazione |
 | 5 | Pannello demo | Solo prototipo |
@@ -199,7 +200,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - i file CSV vengono letti davvero, e le marche importate compaiono nell’elenco;
   - i file Excel non vengono letti: si vede un controllo di esempio, come con «Prova con un file di esempio».
 - I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica una per una.
-- «Esporta» scarica un CSV in tutte e quattro le sezioni, con l’elenco filtrato.
+- Tutte le importazioni sono raccolte anche in Strumenti › Codifico › Importa (`/strumenti/importa`): una card per importazione, con il link alla sua pagina.
 
 **Importazione dei link GS1 Digital Link**
 - Per chi ha molti prodotti, i link del GS1 Digital Link si creano anche in blocco, da file. Per ora con Excel; in futuro anche via API (vedi «Non implementato»).
@@ -222,6 +223,32 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - stesse regole del modulo «Aggiungi Link» (tipi ammessi, link predefinito, disattivazione logica e mai cancellazione);
   - importazione parziale: le righe corrette entrano, le altre sono nel report degli errori.
 
+**Esportazione**
+- Oggi in Codifico l’esportazione (Strumenti › Codifico › Esporta) riguarda solo i prodotti: «Download semplificato» e «Download esteso», in Excel. Nel prototipo l’utente sceglie cosa esportare, anche i link GS1 Digital Link, e ogni contenuto è **un foglio dello stesso file Excel**: solo i prodotti, solo i link, o entrambi in fogli separati.
+- **Pagina Esporta** (`/strumenti/esporta`), con il percorso guidato dei moduli (4):
+  1. **Cosa vuoi esportare?**: schede con casella, se ne possono scegliere più di una. I contenuti sono prodotti a peso fisso, link GS1 Digital Link, imballi, prodotti a peso variabile, marche e GLN, ciascuno con il numero di elementi.
+  2. **Cosa includere**: le opzioni dei contenuti scelti.
+     - Prodotti: «Dettagli per lingua», un foglio in più come nel download esteso di oggi; «GTIN non ancora attribuiti», per i prefissi a 7 cifre i primi 1.000, come oggi.
+     - Link: «Anche i link disattivati»; «Anche i link generati da Brindo ed Ecologicamente», con l’origine indicata.
+  3. **Il tuo file**: nome del file e anteprima dei fogli, con il numero di righe. Senza contenuti scelti compare il riepilogo degli errori.
+- Sotto, **codici a barre e QR code** in un file ZIP, come oggi:
+  - codici a barre o QR code GS1 Digital Link;
+  - formato EPS o PDF;
+  - testo leggibile sotto il codice;
+  - per i QR code, anche quello con solo il GTIN dei prodotti Brindo.
+  Nella demo il file ZIP non viene creato: in Codifico si prepara e si scarica dall’Area di Download.
+- **Nelle sezioni**, «Esporta» scarica lo stesso Excel con l’elenco filtrato:
+  - in Prodotti a peso fisso, «Esporta» apre un menu: «Prodotti a peso fisso», «Link GS1 Digital Link», «Prodotti e link, in due fogli» e «Altre opzioni di esportazione», che apre la pagina Esporta con prodotti e link già scelti;
+  - in Imballi, Marche e GLN c’è un solo pulsante, che ora scarica un file Excel al posto del CSV;
+  - in Prodotti a peso variabile «Esporta» non c’era e ora c’è.
+- Dall’Accesso rapido della dashboard, «Esporta i tuoi dati (prodotti e GLN)» apre la pagina Esporta con prodotti e GLN già scelti.
+- **Colonne**: in ogni foglio le prime colonne sono quelle del modello di importazione della sezione, nello stesso ordine e con l’asterisco sulle obbligatorie, come nei file di oggi. In fondo ci sono colonne informative (stato, date, numero di link). Così il file si può correggere e reimportare; fanno eccezione i prodotti a peso variabile, che non hanno modello di importazione.
+- Il menu Strumenti › Codifico ha le voci di produzione: Importa, Esporta, Area di Download, Le tue immagini. Il sottomenu si apre al passaggio del mouse, al clic e da tastiera; su tablet e telefono si apre sotto la voce.
+- Nel prototipo i file Excel sono veri: più fogli, intestazione bloccata, filtri, GTIN come testo.
+- Requisiti per lo sviluppo:
+  - una sola logica di esportazione per pagina centrale e sezioni, con le stesse colonne;
+  - i file molto grandi (per esempio con i GTIN non attribuiti o tutti i link) si preparano sul server e si scaricano dall’Area di Download.
+
 **Allineamento grafico**
 - Tutti i controlli dei moduli sono alti 42 px: campi, tendine, quantità con − e +, pulsanti di riga.
 - Nei campi affiancati le righe della griglia sono condivise (CSS subgrid): un’etichetta su due righe non abbassa più il suo campo rispetto agli altri.
@@ -233,7 +260,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - Controllo automatico a 390, 768, 1024 e 1440 px: nessun controllo disallineato sulla stessa riga e nessun elemento che esce dal suo riquadro.
 
 **Accessibilità**
-- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 32 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
+- Audit axe-core (WCAG 2.0 e 2.1, livelli A e AA) su 35 route e sugli stati interattivi (menu aperti, errori, importazione, telefono): nessuna violazione, nessun errore in console.
 - Colori scuriti quanto basta per il contrasto, da confermare con la Comunicazione nella revisione del design system:
   - arancio di pulsanti e testi #c4410f;
   - azzurro dei link #00739c;
@@ -278,13 +305,14 @@ Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 - Colori accessibili di pulsanti, link e testi secondari (`src/styles.css`).
 - Nome «Allineo» per la fonte dati oggi chiamata GDSN (`DATA_SOURCES_VARIANT`).
 - Importazione: modelli, colonne, regole e messaggi di errore (`IMPORTS`, `IMPORT_COMMON`), da allineare ai tracciati veri di Codifico.
+- Esportazione: contenuti, nomi dei fogli, opzioni e colonne informative (`EXPORT`). Le colonne seguono i modelli di importazione: cambiano con loro.
 
 ### Come si prova
 
 - Demo online, oppure in locale con `npm start`.
 - Il tag `v1.0-prd-fornitore` è la versione citata nel PRD. C’è un commit per punto, con il numero nel messaggio.
 - Verifiche fatte:
-  - 58 test automatici;
+  - 67 test automatici;
   - build di produzione senza avvisi;
   - TypeScript in modalità strict;
   - audit di accessibilità;
