@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DEFAULT_LINK, LINK_IMPORT, PRODUCT_SHEET } from '../../../config';
+import { DEFAULT_LINK, EXPORT, LINK_IMPORT, PRODUCT_SHEET } from '../../../config';
+import { ExportData } from '../../../core/export-data';
+import { ExportMenu, ExportMenuItem } from '../../../ui/export-menu';
 import { qrCode } from '../../../core/barcode/symbols';
 import { DigitalLinkEntry, GeneratedLink } from '../../../core/demo-data';
 import { DemoStore, isActive } from '../../../core/demo-store';
@@ -29,7 +31,7 @@ import { ScanPreview } from '../previews/scan-preview';
  */
 @Component({
   selector: 'app-digital-link-tab',
-  imports: [NgTemplateOutlet, RouterLink, Icon, InfoTip, SymbolView, LinkDialog, ConfirmDialog, ScanPreview, TutorialLinks, TutorialModal],
+  imports: [NgTemplateOutlet, RouterLink, Icon, InfoTip, SymbolView, LinkDialog, ConfirmDialog, ScanPreview, TutorialLinks, TutorialModal, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './digital-link-tab.html',
   styleUrl: './digital-link-tab.css',
@@ -39,6 +41,19 @@ export class DigitalLinkTab {
   protected readonly ps = PRODUCT_SHEET;
   /** Importazione dei link di molti prodotti da file (pagina comune di importazione). */
   protected readonly li = LINK_IMPORT;
+
+  /** Esporta: i link attivi del prodotto (anche quelli generati dai servizi), in Excel. */
+  protected readonly ex = EXPORT;
+  protected readonly exportItems: ExportMenuItem[] = [{ id: 'links', label: EXPORT.menu.links, icon: 'link' }];
+  private exportData = inject(ExportData);
+  protected linkSheet = computed(() => this.exportData.links([this.store.product().gtin], { generated: true }));
+
+  protected exportLinks(): void {
+    const gtin = this.store.product().gtin;
+    const sheet = this.linkSheet();
+    const file = this.exportData.download(`gs1-digital-link-${gtin}`, [sheet]);
+    this.toasts.show(EXPORT.section(sheet.rows.length, ['link', 'link'], file));
+  }
   /** "Scarica / Configura QR": la scheda apre la generazione del QR code. */
   readonly generateQr = output<void>();
   protected store = inject(DemoStore);

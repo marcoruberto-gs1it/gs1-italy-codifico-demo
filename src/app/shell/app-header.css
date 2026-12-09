@@ -236,10 +236,12 @@
   animation: drop 0.16s var(--ease);
 }
 
+/* Menu utente: sopra la barra di navigazione, che su tablet e telefono ha voci anche sotto di lui. */
 .menu-right {
   left: auto;
   right: 0;
   top: calc(100% + 14px);
+  z-index: 75;
 }
 
 .menu button {

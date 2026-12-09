@@ -40,14 +40,14 @@ describe('buildXlsx', () => {
   it('un foglio per contenuto, nell’ordine dato', () => {
     const bytes = buildXlsx([
       { name: 'Prodotti a peso fisso', header: ['GTIN'], rows: [['8032089002028']] },
-      { name: 'Link GS1 Digital Link', header: ['GTIN*'], rows: [] },
+      { name: 'GS1 Digital Link', header: ['GTIN*'], rows: [] },
     ]);
     expect(String.fromCharCode(bytes[0], bytes[1])).toBe('PK');
     const names = entries(bytes);
     expect(names).toContain('xl/worksheets/sheet1.xml');
     expect(names).toContain('xl/worksheets/sheet2.xml');
     const wb = file(bytes, 'xl/workbook.xml');
-    expect(wb.indexOf('Prodotti a peso fisso')).toBeLessThan(wb.indexOf('Link GS1 Digital Link'));
+    expect(wb.indexOf('Prodotti a peso fisso')).toBeLessThan(wb.indexOf('GS1 Digital Link'));
   });
 
   it('GTIN come testo, numeri come numeri, caratteri speciali protetti', () => {

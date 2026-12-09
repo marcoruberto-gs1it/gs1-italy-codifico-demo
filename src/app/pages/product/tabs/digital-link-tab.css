@@ -226,6 +226,10 @@
   padding-right: 4px;
 }
 
+.toolbar app-export-menu {
+  --export-menu-height: 41px;
+}
+
 .toolbar a.btn {
   display: inline-flex;
   align-items: center;

@@ -953,7 +953,7 @@ export const EXPORT = {
     },
     {
       id: 'links',
-      label: 'Link GS1 Digital Link',
+      label: 'GS1 Digital Link',
       icon: 'link',
       text: 'I link attivi, uno per riga: prodotto, tipo, lingua, indirizzo e predefinito.',
       noun: ['link', 'link'],
@@ -991,7 +991,7 @@ export const EXPORT = {
   sheets: {
     fixed: 'Prodotti a peso fisso',
     details: 'Dettagli',
-    links: 'Link GS1 Digital Link',
+    links: 'GS1 Digital Link',
     cases: 'Imballi',
     variable: 'Prodotti a peso variabile',
     brands: 'Marche',
@@ -1026,7 +1026,9 @@ export const EXPORT = {
   menu: {
     label: 'Esporta',
     products: 'Prodotti a peso fisso',
-    links: 'Link GS1 Digital Link',
+    links: 'GS1 Digital Link',
+    /** Tab Digital Link della scheda: i link del prodotto. */
+    product: (n: number): string => `Di questo prodotto · ${n} link`,
     filtered: (n: number, noun: [string, string]): string => `Dell’elenco filtrato · ${n} ${n === 1 ? noun[0] : noun[1]}`,
     more: 'Altre opzioni di esportazione',
   },

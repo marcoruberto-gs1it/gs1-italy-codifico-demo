@@ -85,7 +85,7 @@ export class ProductsPage {
       this.toasts.show(EXPORT.section(rows.length, ['prodotto', 'prodotti'], file));
     } else {
       const sheet = this.exportData.links(rows.map((r) => r.gtin));
-      const file = this.exportData.download('link-gs1-digital-link', [sheet]);
+      const file = this.exportData.download('gs1-digital-link', [sheet]);
       this.toasts.show(EXPORT.section(sheet.rows.length, ['link', 'link'], file));
     }
   }

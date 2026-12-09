@@ -129,6 +129,14 @@
       <a class="btn btn-secondary" [routerLink]="li.route">
         <app-icon name="upload" [size]="14" [stroke]="2.2" /> {{ li.tabButton }}
       </a>
+      <!-- Esporta: i link del prodotto in Excel; «Altre opzioni» apre la pagina Esporta. -->
+      <app-export-menu
+        look="secondary"
+        [items]="exportItems"
+        contents="links"
+        [caption]="ex.menu.product(linkSheet().rows.length)"
+        (picked)="exportLinks()"
+      />
       <button type="button" class="btn btn-primary" (click)="editing.set('new')">
         <app-icon name="plus" [size]="13" [stroke]="2.6" /> Aggiungi Link
       </button>

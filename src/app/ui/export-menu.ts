@@ -13,7 +13,8 @@ export interface ExportMenuItem {
  * «Esporta» nelle sezioni: un menu con quello che la sezione esporta (l'elenco filtrato, in Excel)
  * e sempre «Altre opzioni di esportazione», che apre la pagina Esporta con il contenuto già scelto.
  * Il menu ha posizione fissa, calcolata all'apertura, così resta dentro lo schermo anche sui
- * telefoni; si chiude con Esc, con un clic fuori o se la pagina scorre.
+ * telefoni e si apre verso l'alto se sotto non c'è spazio; si chiude con Esc, con un clic fuori
+ * o se la pagina scorre.
  */
 @Component({
   selector: 'app-export-menu',
@@ -28,14 +29,17 @@ export interface ExportMenuItem {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      min-height: 40px;
+      /* Alto come gli altri pulsanti della barra in cui sta (per esempio 41 px nella tab Digital Link). */
+      min-height: var(--export-menu-height, 40px);
+    }
+    .toggle.outline {
       background: #fff;
       color: var(--gs1-orange);
       font-size: 14px;
       box-shadow: inset 0 0 0 1px var(--border);
     }
-    .toggle:hover,
-    .toggle[aria-expanded='true'] {
+    .toggle.outline:hover,
+    .toggle.outline[aria-expanded='true'] {
       box-shadow: inset 0 0 0 1px var(--gs1-orange);
     }
     .flip {
@@ -89,6 +93,8 @@ export interface ExportMenuItem {
     <button
       type="button"
       class="btn toggle"
+      [class.outline]="look() === 'outline'"
+      [class.btn-secondary]="look() === 'secondary'"
       aria-haspopup="menu"
       [attr.aria-controls]="menuId"
       [attr.aria-expanded]="open()"
@@ -126,6 +132,8 @@ export class ExportMenu {
   contents = input.required<ExportId | string>();
   /** Riga in cima: per esempio «Dell’elenco filtrato · 16 prodotti». */
   caption = input('');
+  /** Aspetto del pulsante: come gli altri della testata (outline) o secondario (tab Digital Link). */
+  look = input<'outline' | 'secondary'>('outline');
   picked = output<string>();
 
   protected readonly e = EXPORT;
@@ -154,14 +162,16 @@ export class ExportMenu {
     const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
     this.pos.set({ top: r.bottom + 6, left: r.left });
     this.open.set(true);
-    // Se il menu uscirebbe a destra, si sposta a sinistra quanto basta.
+    // Se il menu uscirebbe a destra si sposta a sinistra; se sotto non c'è spazio si apre verso l'alto.
     afterNextRender(
       () => {
         const menu = this.host.nativeElement.querySelector('ul');
         if (!menu) return;
         const vw = document.documentElement.clientWidth;
-        const w = menu.getBoundingClientRect().width;
-        if (r.left + w > vw - 8) this.pos.set({ top: r.bottom + 6, left: Math.max(8, vw - 8 - w) });
+        const { width: w, height: h } = menu.getBoundingClientRect();
+        const left = r.left + w > vw - 8 ? Math.max(8, vw - 8 - w) : r.left;
+        const up = r.bottom + 6 + h > window.innerHeight - 8 && r.top - 6 - h > 8;
+        this.pos.set({ top: up ? r.top - 6 - h : r.bottom + 6, left });
       },
       { injector: this.injector },
     );

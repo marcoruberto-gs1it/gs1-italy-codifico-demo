@@ -69,7 +69,7 @@ export class ExportData {
   /* ---- Prodotti a peso fisso ---- */
 
   fixed(rows: FixedProductRow[] = this.fixedRows(), opts: FixedOptions = {}): Sheet {
-    const header = ['GTIN', ...templateColumns('fixed').slice(1), 'Stato', 'Fonte dei dati', 'Link GS1 Digital Link attivi', 'Data modifica'];
+    const header = ['GTIN', ...templateColumns('fixed').slice(1), 'Stato', 'Fonte dei dati', 'GS1 Digital Link (link attivi)', 'Data modifica'];
     const data = rows.map((r) => {
       const p = this.demo.find(r.gtin);
       const [value, unit] = (p?.netContent ?? '').split(' ');
@@ -129,7 +129,7 @@ export class ExportData {
     return out;
   }
 
-  /* ---- Link GS1 Digital Link ---- */
+  /* ---- GS1 Digital Link ---- */
 
   links(gtins: string[] = this.fixedRows().map((r) => r.gtin), opts: LinkOptions = { generated: true }): Sheet {
     const header = [...templateColumns('links'), 'Nome del tipo di link', 'Descrizione prodotto', 'Origine'];
