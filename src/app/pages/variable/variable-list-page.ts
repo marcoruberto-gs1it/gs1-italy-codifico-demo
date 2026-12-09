@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BREADCRUMB, Crumb, SECTION_HEADERS, STATUS_COLORS, VARIABLE_FORM } from '../../config';
+import { BREADCRUMB, Crumb, EXPORT, SECTION_HEADERS, STATUS_COLORS, VARIABLE_FORM } from '../../config';
 import { VariableRecord } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
+import { ExportData } from '../../core/export-data';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
 import { PageHeader } from '../../ui/page-header';
+import { Toasts } from '../../ui/toast';
 
 const CATEGORY_COLORS = ['#2e5eaa', '#018dbd', '#6b4fbb', '#3f8a2a', '#d98a00', '#7d8c99', '#a8b3bd'];
 
@@ -23,6 +25,15 @@ const CATEGORY_COLORS = ['#2e5eaa', '#018dbd', '#6b4fbb', '#3f8a2a', '#d98a00', 
 })
 export class VariableListPage {
   private store = inject(CatalogStore);
+  private exportData = inject(ExportData);
+  private toasts = inject(Toasts);
+
+  /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
+  protected exportXlsx(): void {
+    const items = this.list.filtered();
+    const file = this.exportData.download('prodotti-a-peso-variabile', [this.exportData.variable(items)]);
+    this.toasts.show(EXPORT.section(items.length, ['prodotto', 'prodotti'], file));
+  }
 
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.variable.title }];
   protected readonly codeTypes = VARIABLE_FORM.codeTypeLabel;

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { BREADCRUMB, Crumb, GLN_SECTION } from '../../config';
+import { BREADCRUMB, Crumb, EXPORT, GLN_SECTION } from '../../config';
+import { ExportData } from '../../core/export-data';
 import { GLN_AI, GLN_TYPE_INFO, GLN_TYPES, GlnRecord, GlnType } from '../../core/gln-data';
 import { GlnStore } from '../../core/gln-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
@@ -32,6 +33,7 @@ export class PlacesPage {
   protected store = inject(GlnStore);
   private router = inject(Router);
   private toasts = inject(Toasts);
+  private exportData = inject(ExportData);
 
   protected readonly c = GLN_SECTION;
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, { label: GLN_SECTION.pageTitle }];
@@ -175,15 +177,10 @@ export class PlacesPage {
     void this.router.navigate(g.status === 'Bozza' ? ['/gln', g.gln, 'modifica'] : ['/gln', g.gln]);
   }
 
-  /** Esporta l'elenco filtrato in CSV, con le stesse colonne della tabella. */
-  protected exportCsv(): void {
-    const head = ['Codice GLN', 'Nome', 'Tipo', 'Stato', 'Registro GS1', 'Comune', 'Data modifica'];
-    const rows = this.filtered().map((g) => [g.gln, g.name, g.type, g.status, g.registry, g.address?.city ?? '', this.date(g.modified)]);
-    const csv = [head, ...rows].map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(';')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'sedi-e-localita.csv' });
-    a.click();
-    URL.revokeObjectURL(url);
-    this.toasts.show(`Esportati ${rows.length} GLN`);
+  /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
+  protected exportXlsx(): void {
+    const items = this.filtered();
+    const file = this.exportData.download('gln', [this.exportData.glns(items)]);
+    this.toasts.show(EXPORT.section(items.length, ['GLN', 'GLN'], file));
   }
 }

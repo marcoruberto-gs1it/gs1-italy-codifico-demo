@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BREADCRUMB, Crumb, SECTION_HEADERS, STATUS_COLORS } from '../../config';
+import { BREADCRUMB, Crumb, EXPORT, SECTION_HEADERS, STATUS_COLORS } from '../../config';
 import { CaseRecord, caseLines } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
-import { downloadCsv } from '../../core/csv';
+import { ExportData } from '../../core/export-data';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
@@ -25,6 +25,7 @@ import { Toasts } from '../../ui/toast';
 export class CasesPage {
   private store = inject(CatalogStore);
   private toasts = inject(Toasts);
+  private exportData = inject(ExportData);
 
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.cases.title }];
   protected readonly lines = caseLines;
@@ -66,14 +67,11 @@ export class CasesPage {
     return `${d}/${m}/${y}`;
   }
 
-  /** "Esporta": l'elenco filtrato, una riga per prodotto contenuto. */
-  protected exportCsv(): void {
-    downloadCsv(
-      'imballi.csv',
-      ['Codice imballo', 'Tipo', 'Stato', 'GTIN prodotto contenuto', 'Descrizione', 'Quantità', 'Data modifica'],
-      this.list.filtered().flatMap((c) => c.contents.map((x) => [c.gtin, kindLabel(c), c.status, x.gtin, x.description, x.quantity, this.date(c.modified)])),
-    );
-    this.toasts.show('Esportato imballi.csv');
+  /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
+  protected exportXlsx(): void {
+    const items = this.list.filtered();
+    const file = this.exportData.download('imballi', [this.exportData.cases(items)]);
+    this.toasts.show(EXPORT.section(items.length, ['imballo', 'imballi'], file));
   }
 }
 

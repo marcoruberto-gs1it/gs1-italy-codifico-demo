@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { BREADCRUMB, Crumb, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, Crumb, EXPORT, SECTION_HEADERS } from '../../config';
 import { Brand } from '../../core/catalog-data';
 import { CatalogStore } from '../../core/catalog-store';
-import { downloadCsv } from '../../core/csv';
+import { ExportData } from '../../core/export-data';
 import { formatNumber } from '../../core/format';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
@@ -27,6 +27,7 @@ export class BrandsPage {
   private store = inject(CatalogStore);
   private router = inject(Router);
   private toasts = inject(Toasts);
+  private exportData = inject(ExportData);
 
   protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.products, { label: SECTION_HEADERS.brands.title }];
 
@@ -59,14 +60,11 @@ export class BrandsPage {
     void this.router.navigate(['/marche/nuova'], { state: { name: b.name, lang: b.lang } });
   }
 
-  /** "Esporta": l'elenco filtrato. */
-  protected exportCsv(): void {
-    downloadCsv(
-      'marche.csv',
-      ['Marca', 'Lingua', 'Prodotti in bozza', 'Prodotti finalizzati'],
-      this.list.filtered().map((b) => [b.name, b.lang, b.drafts, b.finalized]),
-    );
-    this.toasts.show('Esportato marche.csv');
+  /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
+  protected exportXlsx(): void {
+    const items = this.list.filtered();
+    const file = this.exportData.download('marche', [this.exportData.brands(items)]);
+    this.toasts.show(EXPORT.section(items.length, ['marca', 'marche'], file));
   }
 
   protected num(n: number): string {

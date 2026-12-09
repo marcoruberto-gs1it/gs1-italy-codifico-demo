@@ -43,8 +43,15 @@ a.btn-outline:hover {
   white-space: nowrap;
 }
 
-.import-list a {
+.import-list a,
+.import-list button {
   display: flex;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   align-items: center;
   gap: 12px;
   padding: 11px 18px;
@@ -54,8 +61,36 @@ a.btn-outline:hover {
 }
 
 .import-list a:hover,
-.import-list a:focus-visible {
+.import-list a:focus-visible,
+.import-list button:hover,
+.import-list button:focus-visible {
   background: #f1f5fa;
+}
+
+.import-list .menu-caption {
+  padding: 6px 18px 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.import-list .menu-sep {
+  height: 1px;
+  margin: 6px 0;
+  background: #e5e8eb;
+}
+
+/* Telefono: i pulsanti vanno a capo; i menu si aprono a tutta larghezza sotto i pulsanti. */
+@media (max-width: 600px) {
+  .head-actions {
+    position: relative;
+  }
+  .import-menu {
+    position: static;
+  }
+  .import-list {
+    right: 0;
+    min-width: 0;
+  }
 }
 
 .import-new {
