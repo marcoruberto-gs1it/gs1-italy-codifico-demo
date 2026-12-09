@@ -23,6 +23,7 @@ describe('ExportData', () => {
     expect(data.cases().header.slice(0, template('cases').length)).toEqual(template('cases'));
     expect(data.brands().header.slice(0, template('brands').length)).toEqual(template('brands'));
     expect(data.glns().header.slice(1, template('gln').length + 1)).toEqual(template('gln'));
+    expect(data.variable().header.slice(0, template('variable').length)).toEqual(template('variable'));
     expect(data.fixed().header.slice(1, template('fixed').length)).toEqual(template('fixed').slice(1));
   });
 
@@ -44,7 +45,7 @@ describe('ExportData', () => {
     expect(data.fixed(undefined, { unassigned: true }).rows.length).toBe(data.fixedRows().length + free.length);
   });
 
-  it('link: quelli dell’azienda e, a richiesta, quelli generati e i disattivati', () => {
+  it('link: solo quelli attivi dell’azienda e, a richiesta, quelli generati', () => {
     const gtin = '8032089002028';
     const a = store.addLinkTo(gtin, { linkType: 'pip', lang: 'it', url: 'https://esempio.example/pip' });
     store.addLinkTo(gtin, { linkType: 'recipeInfo', lang: 'it', url: 'https://esempio.example/ricette', active: false });
@@ -52,7 +53,6 @@ describe('ExportData', () => {
     expect(onlyActive.rows).toHaveLength(1);
     expect(onlyActive.rows[0].slice(0, 6)).toEqual([gtin, 'gs1:pip', 'it', 'https://esempio.example/pip', 'SI', 'SI']);
     expect(store.linksOf(gtin).defaultLinkId).toBe(a.id);
-    expect(data.links([gtin], { inactive: true, generated: false }).rows).toHaveLength(2);
     // Il vino ha le annate Brindo: compaiono solo se richieste, con l'origine.
     const wine = '8000000000934';
     expect(data.links([wine], { generated: false }).rows).toHaveLength(0);

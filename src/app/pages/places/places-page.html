@@ -3,7 +3,7 @@
   <app-info titleExtra term="gln" place="below" [size]="18" />
   <div actions class="head-actions">
     <a class="btn btn-outline" routerLink="/gln/importa"><app-icon name="upload" [size]="15" [stroke]="2" /> Importa</a>
-    <button type="button" class="btn btn-outline" (click)="exportXlsx()"><app-icon name="download" [size]="15" [stroke]="2" /> Esporta</button>
+    <app-export-menu [items]="exportItems" contents="gln" [caption]="exp.menu.filtered(filtered().length, ['GLN', 'GLN'])" (picked)="exportXlsx()" />
     <a class="btn btn-primary" routerLink="/gln/nuovo">
       <app-icon name="plus" [size]="15" [stroke]="2.2" /> {{ c.createLabel }}
     </a>

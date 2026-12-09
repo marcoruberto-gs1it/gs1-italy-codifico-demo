@@ -28,40 +28,13 @@
         </ul>
       }
     </div>
-    <!-- Esporta: l'elenco filtrato in Excel, prodotti e link insieme o separati; il resto in Strumenti › Esporta. -->
-    <div class="import-menu">
-      <button
-        type="button"
-        class="btn btn-outline import-btn"
-        aria-haspopup="menu"
-        aria-controls="export-list"
-        [attr.aria-expanded]="exportOpen()"
-        (click)="toggleExport($event)"
-      >
-        <app-icon name="download" [size]="15" [stroke]="2" /> Esporta
-        <app-icon name="chevron-down" [size]="15" [stroke]="2.2" [class.flip]="exportOpen()" />
-      </button>
-      @if (exportOpen()) {
-        <ul class="import-list" id="export-list" role="menu" aria-label="Esporta">
-          <li class="menu-caption" role="presentation">{{ ex.menu.filtered }} · {{ filtered().length }} {{ filtered().length === 1 ? 'prodotto' : 'prodotti' }}</li>
-          <li role="none">
-            <button type="button" role="menuitem" (click)="exportXlsx('fixed')"><app-icon name="barcode" [size]="18" [stroke]="1.9" /> {{ ex.menu.products }}</button>
-          </li>
-          <li role="none">
-            <button type="button" role="menuitem" (click)="exportXlsx('links')"><app-icon name="link" [size]="18" [stroke]="1.9" /> {{ ex.menu.links }}</button>
-          </li>
-          <li role="none">
-            <button type="button" role="menuitem" (click)="exportXlsx('both')"><app-icon name="layers" [size]="18" [stroke]="1.9" /> {{ ex.menu.both }}</button>
-          </li>
-          <li class="menu-sep" role="separator"></li>
-          <li role="none">
-            <a role="menuitem" [routerLink]="ex.route" [queryParams]="{ contenuti: 'fixed,links' }">
-              <app-icon name="settings" [size]="18" [stroke]="1.9" /> {{ ex.menu.more }}
-            </a>
-          </li>
-        </ul>
-      }
-    </div>
+    <!-- Esporta: l'elenco filtrato in Excel (prodotti o link) e Altre opzioni (pagina Esporta). -->
+    <app-export-menu
+      [items]="exportItems"
+      contents="fixed,links"
+      [caption]="ex.menu.filtered(filtered().length, ['prodotto', 'prodotti'])"
+      (picked)="exportXlsx($any($event))"
+    />
     <a class="btn btn-primary" routerLink="/prodotti/nuovo"><app-icon name="plus" [size]="15" [stroke]="2.2" /> Aggiungi prodotto</a>
   </div>
 </app-page-header>

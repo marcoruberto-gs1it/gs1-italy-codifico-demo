@@ -131,7 +131,6 @@ import { PageHeader } from '../../ui/page-header';
     </ul>
 
     <ul class="notes">
-      <li><app-icon name="info" [size]="18" [stroke]="1.9" /> <span>{{ h.variableNote }}</span></li>
       <li>
         <app-icon name="download" [size]="18" [stroke]="1.9" />
         <span><a [routerLink]="exportRoute">{{ h.exportLink }}</a></span>

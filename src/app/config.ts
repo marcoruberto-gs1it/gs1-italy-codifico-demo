@@ -527,7 +527,7 @@ export const DEFAULT_LINK = {
 
 /* ---- Importazione massiva --------------------------------------------------------------------- */
 
-export type ImportId = 'fixed' | 'cases' | 'brands' | 'gln' | 'links';
+export type ImportId = 'fixed' | 'cases' | 'brands' | 'gln' | 'links' | 'variable';
 
 export interface ImportTemplate {
   /** 'export': i dati che l'azienda ha già, nel formato del modello. */
@@ -581,7 +581,7 @@ const FIXED_SIMPLE = [
  * Importazione massiva nelle sezioni, con lo stesso percorso guidato dei moduli (4): scarica il
  * modello, compila il file, caricalo e controlla. Codifico controlla ogni riga prima di importarla
  * e importa solo quelle corrette; per le altre c'è il report degli errori da scaricare.
- * I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica.
+ * Per il peso variabile ogni riga è una richiesta: GS1 Italy la verifica e assegna la chiave.
  */
 export const IMPORT_COMMON = {
   steps: ['Scarica il modello', 'Compila il file', 'Carica il file e controlla'],
@@ -859,6 +859,49 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
     },
     done: (n) => `${n} link importati. Nella demo i link non cambiano: prova con un file CSV.`,
   },
+  variable: {
+    section: 'variable',
+    title: 'Importa prodotti a peso variabile',
+    description:
+      'Richiedi in una volta i codici di molti prodotti venduti a peso: scarica il modello, scrivi una riga per prodotto e caricalo. Ogni riga diventa una richiesta che GS1 Italy verifica.',
+    noun: 'richieste',
+    back: '/peso-variabile',
+    templates: [
+      {
+        kind: 'export',
+        icon: 'download',
+        title: 'Parti dai tuoi prodotti',
+        text: 'I prodotti a peso variabile che hai già, nel formato del modello.',
+        points: ['Per vedere cosa hai già richiesto', 'Le colonne sono già quelle giuste'],
+        button: 'Scarica i tuoi prodotti',
+        columns: [],
+        file: 'prodotti-a-peso-variabile.csv',
+      },
+      {
+        kind: 'template',
+        icon: 'scale',
+        title: 'Modello richieste',
+        text: 'Una riga per prodotto: nome, tipo di codice e categoria.',
+        points: ['Con il prezzo: libero servizio e barriera casse', 'Con il peso: canale Cash & Carry'],
+        button: 'Scarica il modello',
+        columns: ['Nome del prodotto*', 'Tipo di codice (prezzo/peso)*', 'Categoria*', 'Marca', 'Tipo di confezione', 'Quantità indicativa'],
+        file: 'modello-peso-variabile.csv',
+      },
+    ],
+    tips: [
+      'Ogni riga diventa una richiesta: GS1 Italy la verifica e assegna la chiave GS1. Intanto la trovi nell’elenco con lo stato «In verifica».',
+      'Nella colonna «Tipo di codice» scrivi prezzo (prodotti porzionati e prezzati, per il libero servizio e la barriera casse) o peso (per il canale Cash & Carry).',
+      `Categorie: ${VARIABLE_FORM.categories.join(', ')}. La marca deve essere registrata in Marche; lasciala vuota per un prodotto senza marca.`,
+    ],
+    sample: {
+      rows: 7,
+      errors: [
+        { row: 3, column: 'Tipo di codice', problem: 'Valore non valido («etichetta»)', fix: 'Scrivi prezzo o peso' },
+        { row: 6, column: 'Categoria', problem: 'Categoria non prevista («Dolci»)', fix: 'Usa una categoria dell’elenco, per esempio Gastronomia' },
+      ],
+    },
+    done: (n) => `${n} richieste inviate a GS1 Italy. Nella demo l’elenco non cambia.`,
+  },
 };
 
 /** Dove si importano i link in blocco: menu «Importa» dell'elenco prodotti e tab Digital Link. */
@@ -912,7 +955,7 @@ export const EXPORT = {
       id: 'links',
       label: 'Link GS1 Digital Link',
       icon: 'link',
-      text: 'Un link per riga: prodotto, tipo, lingua, indirizzo, predefinito e attivo.',
+      text: 'I link attivi, uno per riga: prodotto, tipo, lingua, indirizzo e predefinito.',
       noun: ['link', 'link'],
       isNew: true,
     },
@@ -963,10 +1006,6 @@ export const EXPORT = {
       label: 'Anche i GTIN non ancora attribuiti',
       hint: 'Per scegliere i codici dei prossimi prodotti. Per i prefissi a 7 cifre vengono esportati i primi 1.000 GTIN liberi.',
     },
-    inactiveLinks: {
-      label: 'Anche i link disattivati',
-      hint: 'Con «Attivo» NO: restano per la tracciabilità.',
-    },
     generatedLinks: {
       label: 'Anche i link generati da Brindo ed Ecologicamente',
       hint: 'Si gestiscono nei servizi che li creano: nel file sono indicati, ma non si reimportano.',
@@ -983,12 +1022,12 @@ export const EXPORT = {
     `Scaricato il file Excel: ${sheets} ${sheets === 1 ? 'foglio' : 'fogli'}, ${rows.toLocaleString('it-IT')} righe`,
   /** «Esporta» nelle sezioni: l'elenco filtrato, con le colonne della pagina centrale. */
   section: (n: number, noun: [string, string], file: string): string => `Esportati ${n} ${n === 1 ? noun[0] : noun[1]} in ${file}`,
-  /** Menu «Esporta» dell'elenco prodotti. */
+  /** Menu «Esporta» delle sezioni: l'elenco filtrato e sempre «Altre opzioni di esportazione». */
   menu: {
+    label: 'Esporta',
     products: 'Prodotti a peso fisso',
     links: 'Link GS1 Digital Link',
-    both: 'Prodotti e link, in due fogli',
-    filtered: 'Dell’elenco filtrato',
+    filtered: (n: number, noun: [string, string]): string => `Dell’elenco filtrato · ${n} ${n === 1 ? noun[0] : noun[1]}`,
     more: 'Altre opzioni di esportazione',
   },
   zip: {
@@ -1018,11 +1057,11 @@ export const IMPORT_HUB = {
     { id: 'fixed', route: '/prodotti/importa', icon: 'barcode', title: 'Prodotti a peso fisso', text: 'Crea o aggiorna molti prodotti: Codifico assegna i GTIN dal tuo prefisso.' },
     { id: 'links', route: '/prodotti/digital-link/importa', icon: 'link', title: 'Link GS1 Digital Link', text: 'Collega in una volta i contenuti di molti prodotti: pagina prodotto, allergeni, istruzioni.', isNew: true },
     { id: 'cases', route: '/imballi/importa', icon: 'package', title: 'Imballi', text: 'Imballi omogenei e misti nello stesso file, con i prodotti contenuti.' },
+    { id: 'variable', route: '/peso-variabile/importa', icon: 'scale', title: 'Prodotti a peso variabile', text: 'Richiedi i codici di molti prodotti venduti a peso: ogni riga è una richiesta che GS1 Italy verifica.' },
     { id: 'brands', route: '/marche/importa', icon: 'tag', title: 'Marche', text: 'Registra molte marche, in una o più lingue.' },
     { id: 'gln', route: '/gln/importa', icon: 'map-pin', title: 'GLN', text: 'Crea molti GLN, per esempio tutti i punti vendita.' },
   ] as { id: string; route: string; icon: IconName; title: string; text: string; isNew?: boolean }[],
   action: 'Importa',
-  variableNote: 'I prodotti a peso variabile non si importano: ogni codice è una richiesta che GS1 Italy verifica una per una.',
   exportLink: 'Vuoi partire dai dati che hai già? Scaricali da Esporta.',
 } as const;
 

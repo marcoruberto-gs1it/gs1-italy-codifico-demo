@@ -7,6 +7,7 @@ import { GlnStore } from '../../core/gln-store';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
+import { ExportMenu, ExportMenuItem } from '../../ui/export-menu';
 import { PageHeader } from '../../ui/page-header';
 import { Toasts } from '../../ui/toast';
 import { RegistryBadge } from './registry-badge';
@@ -24,7 +25,7 @@ type FilterGroup = 'type' | 'status' | 'registry';
  */
 @Component({
   selector: 'app-places-page',
-  imports: [Icon, RouterLink, InfoTip, PageHeader, RegistryBadge, FilterOverview],
+  imports: [Icon, RouterLink, InfoTip, PageHeader, RegistryBadge, FilterOverview, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './places-page.html',
   styleUrls: ['../products/products-page.css', './places-page.css'],
@@ -176,6 +177,10 @@ export class PlacesPage {
   protected open(g: GlnRecord): void {
     void this.router.navigate(g.status === 'Bozza' ? ['/gln', g.gln, 'modifica'] : ['/gln', g.gln]);
   }
+
+  /** Menu «Esporta»: l'elenco filtrato in Excel; «Altre opzioni» apre la pagina Esporta. */
+  protected readonly exp = EXPORT;
+  protected readonly exportItems: ExportMenuItem[] = [{ id: 'gln', label: 'GLN', icon: 'map-pin' }];
 
   /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
   protected exportXlsx(): void {

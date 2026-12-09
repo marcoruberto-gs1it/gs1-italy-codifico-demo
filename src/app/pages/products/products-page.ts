@@ -12,6 +12,7 @@ import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { InfoTip } from '../../ui/info-tip';
 import { PageHeader } from '../../ui/page-header';
+import { ExportMenu, ExportMenuItem } from '../../ui/export-menu';
 import { ProductActionsMenu } from '../../ui/product-actions-menu';
 import { Toasts } from '../../ui/toast';
 import { TutorialModal } from '../../ui/tutorial';
@@ -53,8 +54,8 @@ type FilterGroup = 'type' | 'status' | 'source' | 'dl';
  */
 @Component({
   selector: 'app-products-page',
-  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, RouterLink],
-  host: { '(document:click)': 'closeMenus()', '(document:keydown.escape)': 'closeMenus()' },
+  imports: [Icon, InfoTip, PageHeader, ProductActionsMenu, TutorialModal, FilterOverview, RouterLink, ExportMenu],
+  host: { '(document:click)': 'importOpen.set(false)', '(document:keydown.escape)': 'importOpen.set(false)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.html',
   styleUrl: './products-page.css',
@@ -66,40 +67,27 @@ export class ProductsPage {
 
   protected toggleImport(event: Event): void {
     event.stopPropagation();
-    this.exportOpen.set(false);
     this.importOpen.update((v) => !v);
   }
 
-  /** Menu «Esporta»: l'elenco filtrato in Excel, prodotti e link in fogli separati. */
+  /** Menu «Esporta»: l'elenco filtrato in Excel, prodotti o link; per altro c'è la pagina Esporta. */
   protected readonly ex = EXPORT;
-  protected exportOpen = signal(false);
+  protected readonly exportItems: ExportMenuItem[] = [
+    { id: 'fixed', label: EXPORT.menu.products, icon: 'barcode' },
+    { id: 'links', label: EXPORT.menu.links, icon: 'link' },
+  ];
   private exportData = inject(ExportData);
 
-  protected toggleExport(event: Event): void {
-    event.stopPropagation();
-    this.importOpen.set(false);
-    this.exportOpen.update((v) => !v);
-  }
-
-  protected closeMenus(): void {
-    this.importOpen.set(false);
-    this.exportOpen.set(false);
-  }
-
-  protected exportXlsx(what: 'fixed' | 'links' | 'both'): void {
-    this.closeMenus();
+  protected exportXlsx(what: 'fixed' | 'links'): void {
     const rows = this.filtered();
-    const sheets = [];
-    if (what !== 'links') sheets.push(this.exportData.fixed(rows));
-    if (what !== 'fixed') sheets.push(this.exportData.links(rows.map((r) => r.gtin)));
-    const base = { fixed: 'prodotti-a-peso-fisso', links: 'link-gs1-digital-link', both: 'prodotti-e-link' }[what];
-    const file = this.exportData.download(base, sheets);
-    const links = sheets.find((s) => s.name === EXPORT.sheets.links)?.rows.length ?? 0;
-    const parts = [
-      what !== 'links' ? `${rows.length} ${rows.length === 1 ? 'prodotto' : 'prodotti'}` : '',
-      what !== 'fixed' ? `${links} link` : '',
-    ].filter(Boolean);
-    this.toasts.show(`Esportati ${parts.join(' e ')} in ${file}`);
+    if (what === 'fixed') {
+      const file = this.exportData.download('prodotti-a-peso-fisso', [this.exportData.fixed(rows)]);
+      this.toasts.show(EXPORT.section(rows.length, ['prodotto', 'prodotti'], file));
+    } else {
+      const sheet = this.exportData.links(rows.map((r) => r.gtin));
+      const file = this.exportData.download('link-gs1-digital-link', [sheet]);
+      this.toasts.show(EXPORT.section(sheet.rows.length, ['link', 'link'], file));
+    }
   }
 
   protected store = inject(DemoStore);

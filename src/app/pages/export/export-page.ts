@@ -15,8 +15,9 @@ const IDS: ExportId[] = EXPORT.contents.map((c) => c.id);
  * Strumenti › Codifico › Esporta: un solo file Excel con i contenuti scelti, un foglio ciascuno.
  * Così l'utente sceglie se scaricare i prodotti, i link GS1 Digital Link o entrambi in fogli
  * separati, e può aggiungere imballi, peso variabile, marche e GLN. Percorso guidato come i moduli
- * (4): cosa esportare, cosa includere, anteprima dei fogli. Sotto, i codici a barre e i QR code
- * in un file ZIP (in Codifico si preparano e si scaricano dall'Area di Download).
+ * (4): cosa esportare, cosa includere; a destra il file (fogli e righe) con il pulsante, sempre
+ * visibile. Sotto, i codici a barre e i QR code in un file ZIP (in Codifico si preparano e si
+ * scaricano dall'Area di Download).
  *
  * ?contenuti=fixed,links preseleziona i contenuti (dal menu «Esporta» dell'elenco prodotti e
  * dall'Accesso rapido della dashboard).
@@ -56,7 +57,7 @@ export class ExportPage {
   /* Opzioni */
   protected details = signal(false);
   protected unassigned = signal(false);
-  protected inactiveLinks = signal(false);
+  /** I link disattivati non si esportano mai; i link generati dai servizi a scelta. */
   protected generatedLinks = signal(true);
 
   protected submitted = signal(false);
@@ -73,7 +74,7 @@ export class ExportPage {
       out.push({ sheet: this.data.fixed(undefined, { unassigned: this.unassigned() }), text: text('fixed') });
       if (this.details()) out.push({ sheet: this.data.details(), text: EXPORT.options.details.hint.replace(/^Un foglio in più, «Dettagli»: /, '') });
     }
-    if (s.has('links')) out.push({ sheet: this.data.links(undefined, { inactive: this.inactiveLinks(), generated: this.generatedLinks() }), text: text('links') });
+    if (s.has('links')) out.push({ sheet: this.data.links(undefined, { generated: this.generatedLinks() }), text: text('links') });
     if (s.has('cases')) out.push({ sheet: this.data.cases(), text: text('cases') });
     if (s.has('variable')) out.push({ sheet: this.data.variable(), text: text('variable') });
     if (s.has('brands')) out.push({ sheet: this.data.brands(), text: text('brands') });

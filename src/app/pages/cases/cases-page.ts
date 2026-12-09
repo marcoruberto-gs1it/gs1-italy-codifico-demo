@@ -7,6 +7,7 @@ import { ExportData } from '../../core/export-data';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
+import { ExportMenu, ExportMenuItem } from '../../ui/export-menu';
 import { PageHeader } from '../../ui/page-header';
 import { Toasts } from '../../ui/toast';
 
@@ -17,7 +18,7 @@ import { Toasts } from '../../ui/toast';
  */
 @Component({
   selector: 'app-cases-page',
-  imports: [RouterLink, Icon, PageHeader, FilterOverview],
+  imports: [RouterLink, Icon, PageHeader, FilterOverview, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cases-page.html',
   styleUrls: ['../products/products-page.css', '../catalog/list.css'],
@@ -66,6 +67,10 @@ export class CasesPage {
     const [y, m, d] = iso.split('-');
     return `${d}/${m}/${y}`;
   }
+
+  /** Menu «Esporta»: l'elenco filtrato in Excel; «Altre opzioni» apre la pagina Esporta. */
+  protected readonly exp = EXPORT;
+  protected readonly exportItems: ExportMenuItem[] = [{ id: 'cases', label: 'Imballi', icon: 'package' }];
 
   /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
   protected exportXlsx(): void {

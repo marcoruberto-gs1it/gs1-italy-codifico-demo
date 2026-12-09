@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { EXPORT, IMPORTS, ImportId, VARIABLE_FORM } from '../config';
+import { EXPORT, IMPORTS, ImportId } from '../config';
 import { Brand, CaseRecord, VariableRecord } from './catalog-data';
 import { CatalogStore } from './catalog-store';
 import { buildScenario } from './dashboard-data';
@@ -19,9 +19,7 @@ export interface FixedOptions {
 }
 
 export interface LinkOptions {
-  /** Anche i link disattivati (Attivo NO). */
-  inactive?: boolean;
-  /** Anche i link generati dai servizi di GS1 Italy (Brindo). */
+  /** Anche i link generati dai servizi di GS1 Italy (Brindo). I link disattivati non si esportano. */
   generated?: boolean;
 }
 
@@ -44,7 +42,7 @@ const yesNo = (v: boolean) => (v ? 'SI' : 'NO');
  * I fogli dell'esportazione in Excel, gli stessi nella pagina Esporta e nelle sezioni.
  * Le prime colonne sono quelle del modello di importazione della sezione, nello stesso ordine;
  * in fondo ci sono le colonne informative (stato, date, conteggi). Così il file si può correggere
- * e reimportare. Il peso variabile non ha modello: ogni codice è una richiesta a GS1 Italy.
+ * e reimportare (per il peso variabile, come nuove richieste a GS1 Italy).
  */
 @Injectable({ providedIn: 'root' })
 export class ExportData {
@@ -144,9 +142,8 @@ export class ExportData {
       // Senza link attivi dell'azienda, il predefinito è il primo link generato sul solo GTIN.
       const onGtin = generated.find((g) => !g.qualifier);
       const def = links.some(isActive) || !onGtin ? defaultLinkId : generatedLinkId(onGtin);
-      for (const l of links) {
-        if (!isActive(l) && !opts.inactive) continue;
-        data.push([gtin, toLinkTypeCode(l.linkType), l.lang, l.url, yesNo(l.id === def), yesNo(isActive(l)), linkTypeLabel(l.linkType), description.get(gtin) ?? '', 'Azienda']);
+      for (const l of links.filter(isActive)) {
+        data.push([gtin, toLinkTypeCode(l.linkType), l.lang, l.url, yesNo(l.id === def), 'SI', linkTypeLabel(l.linkType), description.get(gtin) ?? '', 'Azienda']);
       }
       for (const g of generated) {
         const origin = g.note ? `${g.service}, ${g.note}` : g.service;
@@ -186,19 +183,10 @@ export class ExportData {
     return { name: EXPORT.sheets.cases, header, rows: data };
   }
 
+  /** Come il modello delle richieste, poi chiave GS1, stato e data. */
   variable(items: VariableRecord[] = this.catalog.variables()): Sheet {
-    const header = ['Chiave GS1', 'Stato', 'Nome', 'Tipo di codice', 'Categoria', 'Marca', 'Tipo di confezione', 'Quantità indicativa', 'Data'];
-    const data = items.map((v) => [
-      v.code ?? 'In attesa',
-      v.status,
-      v.name,
-      VARIABLE_FORM.codeTypeLabel[v.codeType],
-      v.category,
-      v.brand ?? 'Senza marca',
-      v.pack,
-      v.quantity,
-      date(v.date),
-    ]);
+    const header = [...templateColumns('variable'), 'Chiave GS1', 'Stato', 'Data'];
+    const data = items.map((v) => [v.name, v.codeType, v.category, v.brand ?? '', v.pack, v.quantity, v.code ?? 'In attesa', v.status, date(v.date)]);
     return { name: EXPORT.sheets.variable, header, rows: data };
   }
 

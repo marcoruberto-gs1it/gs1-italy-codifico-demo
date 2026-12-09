@@ -3,6 +3,11 @@
  * errori e azioni sono quelli comuni del percorso guidato (ui/form/guided-form.css).
  */
 
+/* Il percorso guidato usa tutta la larghezza: modelli e area di caricamento senza spazio vuoto a destra. */
+.guided-form {
+  max-width: none;
+}
+
 /* Passo 1: un modello per card, con l'azione di download in fondo, allineata in tutte le card. */
 .templates {
   display: grid;

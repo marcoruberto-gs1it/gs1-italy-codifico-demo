@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnDestroy, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BREADCRUMB, Crumb, IMPORT_COMMON, IMPORTS, ImportId, ImportRowError, ImportTemplate, LINK_IMPORT, SECTION_HEADERS } from '../../config';
+import { BREADCRUMB, Crumb, IMPORT_COMMON, IMPORTS, ImportId, ImportRowError, ImportTemplate, LINK_IMPORT, SECTION_HEADERS, VARIABLE_FORM } from '../../config';
 import { CatalogStore } from '../../core/catalog-store';
 import { downloadCsv, readCsv } from '../../core/csv';
 import { buildScenario } from '../../core/dashboard-data';
@@ -78,6 +78,7 @@ export class ImportPage implements OnDestroy {
       brands: [BREADCRUMB.products, BREADCRUMB.brands],
       gln: [BREADCRUMB.gln],
       links: [BREADCRUMB.products, BREADCRUMB.fixed],
+      variable: [BREADCRUMB.products, BREADCRUMB.variable],
     };
     return [BREADCRUMB.home, ...parent[this.importId()], { label: this.importId() === 'links' ? 'Importa link' : 'Importa' }];
   });
@@ -139,8 +140,11 @@ export class ImportPage implements OnDestroy {
       case 'links':
         return this.catalogProducts().flatMap((p) => {
           const { links, defaultLinkId } = this.demo.linksOf(p.gtin);
-          return links.map((l) => [p.gtin, toLinkTypeCode(l.linkType), l.lang, l.url, l.id === defaultLinkId ? 'SI' : 'NO', isActive(l) ? 'SI' : 'NO']);
+          // Solo i link attivi, come nell'esportazione.
+          return links.filter(isActive).map((l) => [p.gtin, toLinkTypeCode(l.linkType), l.lang, l.url, l.id === defaultLinkId ? 'SI' : 'NO', 'SI']);
         });
+      case 'variable':
+        return this.catalog.variables().map((v) => [v.name, v.codeType, v.category, v.brand ?? '', v.pack, v.quantity]);
     }
   }
 
@@ -250,6 +254,10 @@ export class ImportPage implements OnDestroy {
         const e = this.linkRowError(r, header, gtin, seen);
         if (e) errors.push({ row, ...e });
       }
+      if (this.importId() === 'variable' && errors.length === before) {
+        const e = this.variableRowError(r, header);
+        if (e) errors.push({ row, ...e });
+      }
       if (errors.length === before) valid.push(r);
     });
     return { rows: rows.length, errors, example: false, valid, header };
@@ -298,6 +306,42 @@ export class ImportPage implements OnDestroy {
       seen.defaults.add(gtin);
     }
     return null;
+  }
+
+  /** Una richiesta a peso variabile: tipo di codice, categoria dell'elenco, marca registrata. */
+  private variableRowError(r: string[], header: string[]): Omit<ImportRowError, 'row'> | null {
+    const cell = (name: string) => (r[column(header, name)] ?? '').trim();
+    const type = cell('Tipo di codice').toLowerCase();
+    if (!['prezzo', 'peso', 'con il prezzo', 'con il peso'].includes(type)) {
+      return { column: 'Tipo di codice', problem: `Valore non valido («${cell('Tipo di codice')}»)`, fix: 'Scrivi prezzo o peso' };
+    }
+    const category = cell('Categoria');
+    if (!VARIABLE_FORM.categories.some((c) => c.toLowerCase() === category.toLowerCase())) {
+      return { column: 'Categoria', problem: `Categoria non prevista («${category}»)`, fix: 'Usa una categoria dell’elenco, per esempio Gastronomia' };
+    }
+    const brand = cell('Marca');
+    if (brand && !this.catalog.brands().some((b) => b.name.toLowerCase() === brand.toLowerCase())) {
+      return { column: 'Marca', problem: `Marca non registrata («${brand}»)`, fix: 'Registrala in Marche o lascia la cella vuota' };
+    }
+    return null;
+  }
+
+  /** Righe corrette del file del peso variabile: una richiesta ciascuna, «In verifica». */
+  private applyVariable(rows: string[][], header: string[]): number {
+    for (const r of rows) {
+      const cell = (name: string) => (r[column(header, name)] ?? '').trim();
+      const category = VARIABLE_FORM.categories.find((c) => c.toLowerCase() === cell('Categoria').toLowerCase())!;
+      const brand = this.catalog.brands().find((b) => b.name.toLowerCase() === cell('Marca').toLowerCase())?.name ?? null;
+      this.catalog.addVariable({
+        name: cell('Nome del prodotto'),
+        codeType: cell('Tipo di codice').toLowerCase().includes('peso') ? 'peso' : 'prezzo',
+        category,
+        brand,
+        pack: cell('Tipo di confezione') || VARIABLE_FORM.packs[0],
+        quantity: cell('Quantità'),
+      });
+    }
+    return rows.length;
   }
 
   /** Righe corrette del file dei link: nuovi link o aggiornamento di quelli con lo stesso tipo e lingua. */
@@ -356,6 +400,9 @@ export class ImportPage implements OnDestroy {
     if (this.importId() === 'links' && r.valid?.length && r.header) {
       const { created, updated } = this.applyLinks(r.valid, r.header);
       this.toasts.show(LINK_IMPORT.done(created, updated));
+    } else if (this.importId() === 'variable' && r.valid?.length && r.header) {
+      const n = this.applyVariable(r.valid, r.header);
+      this.toasts.show(`${n} ${n === 1 ? 'richiesta inviata' : 'richieste inviate'} a GS1 Italy: le trovi nell’elenco «In verifica»`);
     } else if (this.importId() === 'brands' && r.valid?.length) {
       r.valid.forEach(([name, lang]) => this.catalog.addBrand(name, lang || 'Italiano'));
       this.toasts.show(`${r.valid.length} ${r.valid.length === 1 ? 'marca registrata' : 'marche registrate'}: le trovi nell’elenco`);

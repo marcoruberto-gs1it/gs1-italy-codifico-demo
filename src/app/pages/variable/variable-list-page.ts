@@ -7,6 +7,7 @@ import { ExportData } from '../../core/export-data';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
+import { ExportMenu, ExportMenuItem } from '../../ui/export-menu';
 import { PageHeader } from '../../ui/page-header';
 import { Toasts } from '../../ui/toast';
 
@@ -18,7 +19,7 @@ const CATEGORY_COLORS = ['#2e5eaa', '#018dbd', '#6b4fbb', '#3f8a2a', '#d98a00', 
  */
 @Component({
   selector: 'app-variable-list-page',
-  imports: [RouterLink, Icon, PageHeader, FilterOverview],
+  imports: [RouterLink, Icon, PageHeader, FilterOverview, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './variable-list-page.html',
   styleUrls: ['../products/products-page.css', '../catalog/list.css'],
@@ -27,6 +28,10 @@ export class VariableListPage {
   private store = inject(CatalogStore);
   private exportData = inject(ExportData);
   private toasts = inject(Toasts);
+
+  /** Menu «Esporta»: l'elenco filtrato in Excel; «Altre opzioni» apre la pagina Esporta. */
+  protected readonly exp = EXPORT;
+  protected readonly exportItems: ExportMenuItem[] = [{ id: 'variable', label: 'Prodotti a peso variabile', icon: 'scale' }];
 
   /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
   protected exportXlsx(): void {

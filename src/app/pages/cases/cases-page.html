@@ -2,7 +2,7 @@
 <app-page-header section="cases" [crumbs]="crumbs">
   <div actions class="head-actions">
     <a class="btn btn-outline" routerLink="/imballi/importa"><app-icon name="upload" [size]="15" [stroke]="2" /> Importa</a>
-    <button type="button" class="btn btn-outline" (click)="exportXlsx()"><app-icon name="download" [size]="15" [stroke]="2" /> Esporta</button>
+    <app-export-menu [items]="exportItems" contents="cases" [caption]="exp.menu.filtered(list.filtered().length, ['imballo', 'imballi'])" (picked)="exportXlsx()" />
     <a class="btn btn-primary" routerLink="/imballi/nuovo"><app-icon name="plus" [size]="15" [stroke]="2.2" /> Aggiungi imballo</a>
   </div>
 </app-page-header>

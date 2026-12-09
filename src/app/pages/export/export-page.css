@@ -1,7 +1,61 @@
 /*
- * Esporta: contenuti da scegliere (schede con casella, gli stili .type-card del percorso guidato),
- * opzioni per contenuto, anteprima dei fogli del file Excel; sotto, i codici in un file ZIP.
+ * Esporta: due colonne sugli schermi larghi (scelte a sinistra, il file a destra, sempre visibile),
+ * una colonna su tablet e telefono. Le schede dei contenuti usano gli stili .type-card del percorso
+ * guidato (ui/form/guided-form.css).
  */
+.export-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    'form summary'
+    'zip zip';
+  gap: 24px;
+  align-items: start;
+  /* Margine in fondo: l'ultima azione resta sopra il pulsante fisso del pannello demo. */
+  padding-bottom: 48px;
+}
+
+.export-form {
+  grid-area: form;
+  max-width: none;
+}
+
+.summary {
+  grid-area: summary;
+  position: sticky;
+  top: 16px;
+  max-width: none;
+  padding: 22px 22px 24px;
+}
+
+.zip {
+  grid-area: zip;
+  max-width: none;
+}
+
+@media (max-width: 1199px) {
+  .export-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'form'
+      'summary'
+      'zip';
+  }
+  .summary {
+    position: static;
+  }
+  /* In una colonna il pulsante non attraversa tutta la pagina; sul telefono torna largo. */
+  .summary .summary-btn {
+    width: auto;
+    min-width: 260px;
+  }
+}
+
+@media (max-width: 600px) {
+  .summary .summary-btn {
+    width: 100%;
+  }
+}
 
 /* Passo 1 */
 .pick-head {
@@ -66,13 +120,35 @@
   text-transform: uppercase;
 }
 
-/* Passo 2: un gruppo di opzioni per contenuto. */
+/* Passo 2 e codici: un gruppo di opzioni per contenuto, affiancati se c'è spazio. */
 .option-groups,
 .zip-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px 32px;
-  max-width: 1000px;
+}
+
+/* Codici a barre e QR code, a tutta larghezza: scelte e pulsante sulla stessa riga se c'è spazio. */
+.zip-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 32px;
+}
+
+.zip-body .zip-btn {
+  margin-top: 0;
+}
+
+.zip-body .zip-grid {
+  justify-self: stretch;
+}
+
+@media (max-width: 900px) {
+  .zip-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
 }
 
 .option-group {
@@ -129,97 +205,99 @@
   grid-template-columns: 18px auto;
 }
 
-/* Passo 3: il file e i suoi fogli. */
+/* 3 Il tuo file */
+.summary-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--gs1-blue);
+  font-size: 18px;
+  font-weight: 500;
+}
+
 .file-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin-bottom: 12px;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .file-head app-icon {
+  flex: none;
   color: var(--gs1-blue);
 }
 
 .file-name {
+  min-width: 0;
   color: var(--text-strong);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .file-meta {
+  margin: 4px 0 12px 32px;
   color: var(--muted);
   font-size: 13.5px;
 }
 
-.table-wrap {
-  position: relative;
-  max-width: 1000px;
-  overflow-x: auto;
+.sheet-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
 }
 
-.preview {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-
-.preview th,
-.preview td {
-  padding: 9px 10px;
+.sheet-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--border-soft);
-  text-align: left;
-  vertical-align: top;
 }
 
-.preview thead th {
-  border-bottom-color: var(--rule);
-  color: var(--text-strong);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.preview tbody th {
+.sheet-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--gs1-blue);
+  font-size: 14px;
   font-weight: 600;
+}
+
+.sheet-rows {
+  color: var(--text-strong);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.preview tbody th app-icon {
-  margin-right: 4px;
-  vertical-align: -2px;
-}
-
-.preview .num {
-  width: 80px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.table-wrap:focus-visible {
-  outline: 2px solid var(--gs1-link);
-  outline-offset: 2px;
-}
-
-@media (max-width: 600px) {
-  .preview tbody th {
-    white-space: normal;
-  }
+.sheet-text {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .columns-note {
-  max-width: 860px;
   margin: 12px 0 0;
 }
 
-/* Codici a barre e QR code in un file ZIP */
-/* Margine in fondo: l'ultima azione resta sopra il pulsante fisso del pannello demo. */
-.zip {
-  margin-top: 24px;
-  margin-bottom: 72px;
+.empty-note {
+  margin: 0;
 }
 
+.summary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+}
+
+/* Codici a barre e QR code in un file ZIP */
 .zip-title {
   display: flex;
   align-items: center;

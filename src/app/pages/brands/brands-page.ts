@@ -8,6 +8,7 @@ import { formatNumber } from '../../core/format';
 import { FilterOverview, OverviewGroup } from '../../ui/filter-overview';
 import { Icon } from '../../ui/icon';
 import { ListState } from '../../ui/list-state';
+import { ExportMenu, ExportMenuItem } from '../../ui/export-menu';
 import { PageHeader } from '../../ui/page-header';
 import { Toasts } from '../../ui/toast';
 
@@ -18,7 +19,7 @@ import { Toasts } from '../../ui/toast';
  */
 @Component({
   selector: 'app-brands-page',
-  imports: [RouterLink, Icon, PageHeader, FilterOverview],
+  imports: [RouterLink, Icon, PageHeader, FilterOverview, ExportMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './brands-page.html',
   styleUrls: ['../products/products-page.css', '../catalog/list.css'],
@@ -59,6 +60,10 @@ export class BrandsPage {
   protected duplicate(b: Brand): void {
     void this.router.navigate(['/marche/nuova'], { state: { name: b.name, lang: b.lang } });
   }
+
+  /** Menu «Esporta»: l'elenco filtrato in Excel; «Altre opzioni» apre la pagina Esporta. */
+  protected readonly exp = EXPORT;
+  protected readonly exportItems: ExportMenuItem[] = [{ id: 'brands', label: 'Marche', icon: 'tag' }];
 
   /** "Esporta": l'elenco filtrato in Excel, con le colonne della pagina Esporta. */
   protected exportXlsx(): void {
