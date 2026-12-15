@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { BREADCRUMB, Crumb, EXPORT, ExportContent, ExportId, SECTION_HEADERS } from '../../config';
 import { CatalogStore } from '../../core/catalog-store';
 import { ExportData } from '../../core/export-data';
@@ -41,7 +51,11 @@ export class ExportPage {
   private injector = inject(Injector);
 
   protected readonly e = EXPORT;
-  protected readonly crumbs: Crumb[] = [BREADCRUMB.home, BREADCRUMB.tools, { label: SECTION_HEADERS.exportHub.title }];
+  protected readonly crumbs: Crumb[] = [
+    BREADCRUMB.home,
+    BREADCRUMB.tools,
+    { label: SECTION_HEADERS.exportHub.title },
+  ];
   protected readonly fileName = datedName(EXPORT.file);
 
   /** Contenuti scelti dall'utente; null finché non tocca nulla (vale la preselezione). */
@@ -49,7 +63,9 @@ export class ExportPage {
   protected selected = computed(() => {
     const chosen = this.picked();
     if (chosen) return new Set(chosen);
-    const fromUrl = (this.contenuti() ?? '').split(',').filter((id): id is ExportId => (IDS as string[]).includes(id));
+    const fromUrl = (this.contenuti() ?? '')
+      .split(',')
+      .filter((id): id is ExportId => (IDS as string[]).includes(id));
     return new Set<ExportId>(fromUrl.length ? fromUrl : ['fixed']);
   });
   protected allSelected = computed(() => IDS.every((id) => this.selected().has(id)));
@@ -62,7 +78,9 @@ export class ExportPage {
 
   protected submitted = signal(false);
   protected errorItems = computed(() =>
-    this.submitted() && !this.selected().size ? [{ field: 'exp-fixed', label: 'Contenuti', message: EXPORT.none }] : [],
+    this.submitted() && !this.selected().size
+      ? [{ field: 'exp-fixed', label: 'Contenuti', message: EXPORT.none }]
+      : [],
   );
 
   /** I fogli del file, nell'ordine dei contenuti; «Dettagli» subito dopo i prodotti. */
@@ -71,10 +89,18 @@ export class ExportPage {
     const out: { sheet: Sheet; text: string }[] = [];
     const text = (id: ExportId) => EXPORT.contents.find((c) => c.id === id)!.text;
     if (s.has('fixed')) {
-      out.push({ sheet: this.data.fixed(undefined, { unassigned: this.unassigned() }), text: text('fixed') });
-      if (this.details()) out.push({ sheet: this.data.details(), text: EXPORT.options.details.hint.replace(/^Un foglio in più, «Dettagli»: /, '') });
+      out.push({
+        sheet: this.data.fixed(undefined, { unassigned: this.unassigned() }),
+        text: text('fixed'),
+      });
+      if (this.details())
+        out.push({ sheet: this.data.details(), text: EXPORT.options.details.text });
     }
-    if (s.has('links')) out.push({ sheet: this.data.links(undefined, { generated: this.generatedLinks() }), text: text('links') });
+    if (s.has('links'))
+      out.push({
+        sheet: this.data.links(undefined, { generated: this.generatedLinks() }),
+        text: text('links'),
+      });
     if (s.has('cases')) out.push({ sheet: this.data.cases(), text: text('cases') });
     if (s.has('variable')) out.push({ sheet: this.data.variable(), text: text('variable') });
     if (s.has('brands')) out.push({ sheet: this.data.brands(), text: text('brands') });
@@ -115,10 +141,16 @@ export class ExportPage {
   protected download(): void {
     this.submitted.set(true);
     if (this.errorItems().length) {
-      afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#form-errors')?.focus(), { injector: this.injector });
+      afterNextRender(
+        () => this.host.nativeElement.querySelector<HTMLElement>('#form-errors')?.focus(),
+        { injector: this.injector },
+      );
       return;
     }
-    downloadXlsx(this.fileName, this.sheets().map((x) => x.sheet));
+    downloadXlsx(
+      this.fileName,
+      this.sheets().map((x) => x.sheet),
+    );
     this.toasts.show(EXPORT.done(this.sheets().length, this.totalRows()));
   }
 

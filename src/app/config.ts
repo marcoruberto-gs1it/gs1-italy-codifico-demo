@@ -183,7 +183,8 @@ export const GLN_DASHBOARD = {
   baseDefinition: 'Il GLN che identifica la tua azienda come soggetto giuridico.',
   baseNote: 'Assegnato da GS1 Italy, non modificabile.',
   /** Voce sotto il GLN di base (bozze escluse, come nel resto della dashboard). */
-  othersText: (n: number): string => (n === 1 ? 'Un altro GLN creato' : `Altri ${formatNumber(n)} GLN creati`),
+  othersText: (n: number): string =>
+    n === 1 ? 'Un altro GLN creato' : `Altri ${formatNumber(n)} GLN creati`,
   /** La tab GLN in "Ultimi codici" compare da questo numero di GLN in su (il GLN di base conta). */
   recentTabFrom: 2,
 } as const;
@@ -219,7 +220,8 @@ export const DASHBOARD_LAYOUT = {
     quality: 'Completezza delle schede prodotto',
   } as Record<BoxId, string>,
   customize: 'Personalizza',
-  customizeHint: 'Sposta, compatta o nascondi i riquadri qui sotto. La scelta resta salvata per il tuo utente.',
+  customizeHint:
+    'Sposta, compatta o nascondi i riquadri qui sotto. La scelta resta salvata per il tuo utente.',
   done: 'Fine',
   reset: 'Ripristina layout',
   moveUp: 'Sposta su',
@@ -294,7 +296,8 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   },
   brands: {
     title: 'Marche',
-    description: 'Le marche con cui vendi i tuoi prodotti. Le registri una volta e le scegli quando crei un prodotto.',
+    description:
+      'Le marche con cui vendi i tuoi prodotti. Le registri una volta e le scegli quando crei un prodotto.',
     manual: 'brands',
   },
   gln: {
@@ -322,7 +325,8 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   },
   glnSheet: {
     title: 'Scheda GLN',
-    description: 'I dati del GLN: cosa identifica, dove si trova, di cosa fa parte e se è pubblicato sul registro GS1.',
+    description:
+      'I dati del GLN: cosa identifica, dove si trova, di cosa fa parte e se è pubblicato sul registro GS1.',
     manual: 'gln',
   },
   glnNew: {
@@ -337,7 +341,8 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   },
   productNew: {
     title: 'Nuovo prodotto',
-    description: 'Un prodotto a peso fisso: descrivilo, il GTIN lo assegna Codifico dal prefisso della tua azienda. Imballi e prodotti a peso variabile hanno la loro sezione.',
+    description:
+      'Un prodotto a peso fisso: descrivilo, il GTIN lo assegna Codifico dal prefisso della tua azienda. Imballi e prodotti a peso variabile hanno la loro sezione.',
     manual: 'fixed',
   },
   productEdit: {
@@ -377,7 +382,8 @@ export const SECTION_HEADERS: Record<SectionId, SectionHeader> = {
   },
   variableNew: {
     title: 'Nuovo prodotto a peso variabile',
-    description: 'Richiedi a GS1 Italy il codice per un prodotto fresco venduto a peso: lo assegna dopo una verifica.',
+    description:
+      'Richiedi a GS1 Italy il codice per un prodotto fresco venduto a peso: lo assegna dopo una verifica.',
     manual: 'variable',
   },
   importHub: {
@@ -427,7 +433,13 @@ export const CASE_FORM = {
       text: 'Contiene prodotti diversi, ognuno con il suo GTIN.',
       examples: ['una confezione regalo con pasta, olio e biscotti'],
     },
-  ] as { value: 'omogeneo' | 'misto'; icon: IconName; title: string; text: string; examples: string[] }[],
+  ] as {
+    value: 'omogeneo' | 'misto';
+    icon: IconName;
+    title: string;
+    text: string;
+    examples: string[];
+  }[],
   weightUnits: ['g', 'kg'],
   sizeUnits: ['mm', 'cm'],
   countries: ['Italia', 'Francia', 'Germania', 'Spagna', 'Stati Uniti'],
@@ -457,11 +469,28 @@ export const VARIABLE_FORM = {
       text: 'Per i prodotti destinati alla barriera casse del canale Cash & Carry.',
       examples: [],
     },
-  ] as { value: 'prezzo' | 'peso'; icon: IconName; title: string; text: string; examples: string[] }[],
-  categories: ['Carne', 'Salumi', 'Formaggi', 'Pesce', 'Frutta e verdura', 'Gastronomia', 'Pane e prodotti da forno'],
+  ] as {
+    value: 'prezzo' | 'peso';
+    icon: IconName;
+    title: string;
+    text: string;
+    examples: string[];
+  }[],
+  categories: [
+    'Carne',
+    'Salumi',
+    'Formaggi',
+    'Pesce',
+    'Frutta e verdura',
+    'Gastronomia',
+    'Pane e prodotti da forno',
+  ],
   packs: ['Vaschetta', 'Vassoio', 'Sottovuoto', 'Busta', 'Carta alimentare'],
   noBrand: 'Senza marca',
-  codeTypeLabel: { prezzo: 'Con il prezzo', peso: 'Con il peso' } as Record<'prezzo' | 'peso', string>,
+  codeTypeLabel: { prezzo: 'Con il prezzo', peso: 'Con il peso' } as Record<
+    'prezzo' | 'peso',
+    string
+  >,
 } as const;
 
 /* ---- 4 Percorso guidato: nuovo prodotto a peso fisso ---------------------------------------- */
@@ -544,14 +573,193 @@ export interface ImportTemplate {
   sheet?: string;
   /** Il modello Excel ha anche il foglio «Tipi di link», con i codici da usare. */
   linkTypes?: boolean;
+  /** È il modello prodotti a più fogli (PRODUCT_WORKBOOK), o i dati dell'azienda in quel formato. */
+  workbook?: boolean;
 }
 
 export interface ImportRowError {
+  /** Il foglio del file, quando il file ne ha più di uno (modello prodotti). */
+  sheet?: string;
   row: number;
   column: string;
   problem: string;
   fix: string;
 }
+
+/* ---- Modello prodotti: un solo file, fogli facoltativi ---------------------------------------- */
+
+export type WorkbookSheetId = 'products' | 'cases' | 'details' | 'contents' | 'links';
+
+/** Un foglio del modello prodotti. */
+export interface WorkbookSheet {
+  id: WorkbookSheetId;
+  /** Nome del foglio nel modello. */
+  name: string;
+  /** Altri nomi riconosciuti: i modelli semplice ed esteso di oggi, l'esportazione. */
+  aliases: string[];
+  /** Nei messaggi e nel pulsante: [una riga, più righe]. */
+  noun: [string, string];
+  /** Il foglio «Prodotti» è il solo da compilare; gli altri hanno la linguetta grigia. */
+  optional: boolean;
+  /** Prima riga del foglio nel modello, sopra l'intestazione. */
+  note: string;
+  /** Colonne del modello, con l'asterisco quelle obbligatorie. */
+  columns: string[];
+  /** Altri nomi delle colonne (in minuscolo, senza asterisco né parentesi) → colonna del modello. */
+  columnAliases?: Record<string, string>;
+  /** Colonne informative dell'esportazione: Codifico le riconosce e non le importa. */
+  info?: string[];
+}
+
+/** Colonne del foglio «Prodotti»: le 30 dei modelli semplice ed esteso di Codifico, nello stesso ordine. */
+export const PRODUCT_COLUMNS = [
+  'GTIN',
+  'Categoria GPC*',
+  'Contenuto*',
+  'Unità misura contenuto*',
+  'Lingua',
+  'Marca*',
+  'Sottomarca',
+  'Tipologia di prodotto',
+  'Variante prodotto',
+  'Descrizione prodotto*',
+  'URL dell’immagine',
+  'Sito web',
+  'Peso netto',
+  'Peso lordo',
+  'Unità misura peso',
+  'Peso netto imperiale',
+  'Peso lordo imperiale',
+  'Unità misura peso imperiale',
+  'Profondità',
+  'Larghezza',
+  'Altezza',
+  'Unità misura dimensioni',
+  'Profondità imperiale',
+  'Larghezza imperiale',
+  'Altezza imperiale',
+  'Unità misura dimensioni imperiale',
+  'Tipo confezione',
+  'Paesi di vendita',
+  'Finalizzato',
+  'Stato GTIN',
+];
+
+/** Colonne dei link GS1 Digital Link: foglio del modello prodotti e modello dei soli link. */
+export const LINK_COLUMNS = ['GTIN*', 'Tipo di link*', 'Lingua*', 'URL*', 'Predefinito', 'Attivo'];
+
+/** Colonne del foglio «Dettagli per lingua» (le stesse del foglio «Prodotti», per un'altra lingua). */
+export const DETAIL_COLUMNS = [
+  'GTIN*',
+  'Lingua*',
+  'Marca*',
+  'Sottomarca',
+  'Tipologia di prodotto',
+  'Variante prodotto',
+  'Descrizione prodotto*',
+  'URL dell’immagine',
+  'Sito web',
+];
+
+const OPTIONAL_TAB = 'B1B9C4';
+
+/**
+ * Il modello prodotti: un solo file Excel per tutte le aziende, al posto dei modelli semplice ed
+ * esteso. Il foglio «Prodotti» è identico nei due modelli di oggi; l'esteso aggiunge solo fogli.
+ * Qui tutti i fogli sono nel file e quelli facoltativi, se vuoti, non vengono considerati.
+ * Codifico riconosce fogli e colonne dal nome (anche quelli dei modelli di oggi), non dalla posizione.
+ */
+export const PRODUCT_WORKBOOK = {
+  tabs: { main: '002C6C', optional: OPTIONAL_TAB },
+  sheets: [
+    {
+      id: 'products',
+      name: 'Prodotti',
+      aliases: ['Prodotti a peso fisso'],
+      noun: ['prodotto', 'prodotti'],
+      optional: false,
+      note: 'Una riga per prodotto. Le colonne con l’asterisco sono obbligatorie, le altre puoi lasciarle vuote. Se lasci vuoto il GTIN, lo assegna Codifico.',
+      columns: PRODUCT_COLUMNS,
+      columnAliases: {
+        'classificazione gpc': 'Categoria GPC',
+        'contenuto netto': 'Contenuto',
+        'unità di misura': 'Unità misura contenuto',
+        descrizione: 'Descrizione prodotto',
+        'paese di vendita': 'Paesi di vendita',
+        finalizza: 'Finalizzato',
+      },
+      info: ['Stato', 'Fonte dei dati', 'GS1 Digital Link', 'Data modifica'],
+    },
+    {
+      id: 'cases',
+      name: 'Imballi',
+      aliases: [],
+      noun: ['riga di imballo', 'righe di imballo'],
+      optional: true,
+      note: 'Facoltativo: compila questo foglio solo se crei anche gli imballi, una riga per prodotto contenuto. Se lo lasci vuoto, Codifico non lo considera.',
+      columns: ['GTIN dell’imballo*', 'GTIN del contenuto', 'Quantità'],
+      columnAliases: {
+        'riferimento imballo': 'GTIN dell’imballo',
+        'gtin prodotto contenuto': 'GTIN del contenuto',
+      },
+      info: ['Descrizione prodotto contenuto', 'Stato', 'Data modifica'],
+    },
+    {
+      id: 'details',
+      name: 'Dettagli per lingua',
+      aliases: ['Dettagli'],
+      noun: ['dettaglio per lingua', 'dettagli per lingua'],
+      optional: true,
+      note: 'Facoltativo: compila questo foglio solo se descrivi i prodotti in altre lingue, una riga per prodotto e lingua. La lingua principale sta nel foglio Prodotti. Se lo lasci vuoto, Codifico non lo considera.',
+      columns: DETAIL_COLUMNS,
+    },
+    {
+      id: 'contents',
+      name: 'Contenuti',
+      aliases: [],
+      noun: ['contenuto in più', 'contenuti in più'],
+      optional: true,
+      note: 'Facoltativo: compila questo foglio solo se in etichetta c’è più di un contenuto (ad esempio 500 g e 17,6 oz), una riga per contenuto in più. Se lo lasci vuoto, Codifico non lo considera.',
+      columns: ['GTIN*', 'Contenuto*', 'Unità misura contenuto*'],
+    },
+    {
+      id: 'links',
+      name: 'GS1 Digital Link',
+      aliases: ['Digital Link', 'Link'],
+      noun: ['link', 'link'],
+      optional: true,
+      note: 'Facoltativo: compila questo foglio per collegare i contenuti al QR code dei prodotti, una riga per link. I codici sono nel foglio «Tipi di link». Se lo lasci vuoto, Codifico non lo considera.',
+      columns: LINK_COLUMNS,
+      columnAliases: { indirizzo: 'URL', 'link predefinito': 'Predefinito' },
+      info: ['Nome del tipo di link', 'Descrizione prodotto', 'Origine'],
+    },
+  ] as WorkbookSheet[],
+  linkTypes: {
+    name: 'Tipi di link',
+    note: 'Elenco da consultare: il codice va nella colonna «Tipo di link» del foglio GS1 Digital Link. Questo foglio non si importa.',
+    header: ['Codice', 'Nome', 'Descrizione'],
+  },
+  /** Riepilogo del controllo, foglio per foglio. */
+  summary: {
+    caption: 'Cosa ha letto Codifico, foglio per foglio',
+    rows: (n: number): string => `${n.toLocaleString('it-IT')} ${n === 1 ? 'riga' : 'righe'}`,
+    allOk: 'da importare',
+    split: (ok: number, ko: number): string =>
+      `${ok.toLocaleString('it-IT')} da importare, ${ko.toLocaleString('it-IT')} con errori`,
+    empty: 'Vuoto: non considerato',
+    unknown: 'Foglio non riconosciuto: non viene importato',
+    elsewhere: 'Non si importa da questa pagina: usa Importa prodotti a peso fisso',
+    generated: (n: number): string =>
+      `${n} ${n === 1 ? 'link generato' : 'link generati'} da Brindo o Ecologicamente: ${n === 1 ? 'non si reimporta' : 'non si reimportano'}`,
+    unknownColumn: (column: string, sheet: string): string =>
+      `Colonna «${column}» del foglio «${sheet}» non riconosciuta: non viene importata.`,
+  },
+  /** Pulsante e messaggio finale. */
+  primary: (n: number): string =>
+    n ? `Importa ${n.toLocaleString('it-IT')} ${n === 1 ? 'riga' : 'righe'}` : 'Importa',
+  done: (parts: string[], demoLinks: boolean): string =>
+    `Importati ${parts.join(', ')}. Nella demo l’elenco dei prodotti non cambia${demoLinks ? '; i link dei prodotti della demo li trovi nella tab Digital Link' : ''}.`,
+};
 
 export interface ImportSection {
   /** Sezione da cui prendere guida e breadcrumb. */
@@ -569,17 +777,6 @@ export interface ImportSection {
   done: (n: number) => string;
 }
 
-const FIXED_SIMPLE = [
-  'GTIN (vuoto: lo assegna Codifico)',
-  'Descrizione*',
-  'Marca*',
-  'Contenuto netto*',
-  'Unità di misura*',
-  'Classificazione GPC',
-  'Paese di vendita',
-  'Finalizza (SI/NO)*',
-];
-
 /**
  * Importazione massiva nelle sezioni, con lo stesso percorso guidato dei moduli (4): scarica il
  * modello, compila il file, caricalo e controlla. Codifico controlla ogni riga prima di importarla
@@ -588,11 +785,9 @@ const FIXED_SIMPLE = [
  */
 export const IMPORT_COMMON = {
   steps: ['Scarica il modello', 'Compila il file', 'Carica il file e controlla'],
-  tips: [
-    'Compila le colonne con l’asterisco: sono obbligatorie. Più dati inserisci, più complete sono le schede.',
-    'Non cambiare il nome e l’ordine delle colonne e non aggiungere fogli: Codifico non riconoscerebbe il file.',
-  ],
-  manualTip: 'Hai dubbi? La guida della sezione spiega ogni colonna:',
+  /** Passo 2: poche righe brevi; i dettagli di ogni colonna sono nel manuale della sezione. */
+  tips: ['Compila le colonne con l’asterisco e non cambiare i nomi di colonne e fogli.'],
+  manualTip: 'Ogni colonna è spiegata nel manuale:',
   drop: 'Trascina qui il file Excel o CSV',
   or: 'oppure',
   choose: 'Scegli il file',
@@ -604,13 +799,19 @@ export const IMPORT_COMMON = {
   ok: 'pronte da importare',
   ko: 'con errori',
   allOk: 'Tutte le righe sono corrette: puoi importarle.',
-  someErrors: 'Le righe con errori non vengono importate. Correggile nel file e ricaricalo, oppure importa adesso le righe corrette.',
+  someErrors:
+    'Le righe con errori non vengono importate. Correggile nel file e ricaricalo, oppure importa adesso le righe corrette.',
   report: 'Scarica il report degli errori',
-  demoNote: 'Nella demo i file Excel non vengono letti: il controllo mostra un esempio. I file CSV vengono letti davvero.',
+  /** Note sotto il risultato del controllo, quando non è quello di un file dell'utente. */
+  xlsNote:
+    'Nella demo i file .xls non vengono letti: il controllo mostra un esempio. I file .xlsx e .csv vengono letti davvero.',
+  sampleNote: 'È il controllo di un file di esempio: carica un tuo file per controllarlo.',
   missing: 'Carica il file da importare.',
   nothing: 'Nessuna riga da importare: correggi il file e ricaricalo.',
   tooBig: 'Il file supera i 10 MB: dividilo in più file.',
   wrongType: 'Formato non riconosciuto: carica un file .xlsx, .xls o .csv.',
+  unreadable: 'Il file non si apre: salvalo di nuovo da Excel come .xlsx e ricaricalo.',
+  noSheet: 'Nel file non c’è un foglio da importare: scarica il modello e copia lì i tuoi dati.',
   primary: (n: number, noun: string): string => (n ? `Importa ${n} ${noun}` : 'Importa'),
 } as const;
 
@@ -618,7 +819,8 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
   fixed: {
     section: 'fixed',
     title: 'Importa prodotti a peso fisso',
-    description: 'Carica molti prodotti in una volta: scarica il modello, compilalo e caricalo. Codifico controlla ogni riga prima di importarla.',
+    description:
+      'Carica molti prodotti in una volta: scarica il modello, compilalo e caricalo. Codifico controlla ogni riga prima di importarla.',
     noun: 'prodotti',
     back: '/prodotti',
     templates: [
@@ -626,63 +828,67 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         kind: 'export',
         icon: 'download',
         title: 'Parti dai tuoi codici',
-        text: 'I prodotti che hai già, nel formato del modello.',
-        points: ['Per aggiornare dati già inseriti', 'Le colonne sono già quelle giuste'],
+        text: 'I prodotti che hai già, con le altre lingue e i link GS1 Digital Link, nel formato del modello.',
+        points: ['Per aggiornare dati già inseriti', 'Nel file solo i fogli che hanno dati'],
         button: 'Scarica i tuoi prodotti',
-        columns: FIXED_SIMPLE,
-        file: 'prodotti-a-peso-fisso.csv',
+        columns: PRODUCT_COLUMNS,
+        file: 'prodotti-a-peso-fisso.xlsx',
+        workbook: true,
       },
       {
         kind: 'template',
         icon: 'barcode',
-        title: 'Modello semplice',
-        text: 'Per la maggior parte delle aziende.',
-        points: ['Vendi in un solo paese', 'Usi una sola lingua', 'Ti bastano i dati essenziali'],
-        button: 'Scarica il modello semplice',
-        columns: FIXED_SIMPLE,
-        file: 'modello-prodotti-semplice.csv',
-      },
-      {
-        kind: 'template',
-        icon: 'globe',
-        title: 'Modello esteso',
-        text: 'Per chi vende in più paesi o gestisce più dati.',
-        points: ['Vendi all’estero, in più lingue', 'Mercati diversi per GTIN', 'Pesi e misure del prodotto'],
-        button: 'Scarica il modello esteso',
-        columns: [
-          ...FIXED_SIMPLE,
-          'Lingua',
-          'Descrizione in inglese',
-          'Mercati (codici paese)',
-          'Peso netto',
-          'Peso lordo',
-          'Profondità',
-          'Larghezza',
-          'Altezza',
-          'Unità delle dimensioni',
+        title: 'Modello prodotti',
+        text: 'Un solo file Excel per tutti: compili solo quello che ti serve.',
+        points: [
+          'Foglio «Prodotti»: una riga per prodotto',
+          'Imballi, altre lingue, altri contenuti e GS1 Digital Link in fogli facoltativi',
+          'I fogli lasciati vuoti non vengono considerati',
         ],
-        file: 'modello-prodotti-esteso.csv',
+        button: 'Scarica il modello',
+        columns: PRODUCT_COLUMNS,
+        file: 'modello-prodotti.xlsx',
+        workbook: true,
       },
     ],
     tips: [
-      'Lascia vuota la colonna GTIN: Codifico assegna i codici dal prefisso della tua azienda.',
-      'Per la classificazione GPC usa il Browser GPC di GS1.',
-      'Scrivi SI nella colonna «Finalizza» per avere subito il codice a barre; con NO il prodotto resta in bozza.',
+      'Basta il foglio «Prodotti». Gli altri fogli sono facoltativi: servono ad aggiungere dettagli.',
     ],
+    // Solo per i file .xls, che nella demo non vengono letti: "Prova con un file di esempio" controlla un file vero.
     sample: {
       rows: 24,
       errors: [
-        { row: 7, column: 'Contenuto netto', problem: 'Cella vuota', fix: 'Scrivi il contenuto netto, ad esempio 500' },
-        { row: 12, column: 'GTIN', problem: 'Cifra di controllo errata (8032089001107)', fix: 'Controlla il GTIN o lascia la cella vuota' },
-        { row: 19, column: 'Marca', problem: 'Marca non registrata («Bontà Demo»)', fix: 'Registrala in Marche o usa una marca registrata' },
+        {
+          sheet: 'Prodotti',
+          row: 7,
+          column: 'Contenuto',
+          problem: 'Cella vuota',
+          fix: 'La colonna è obbligatoria: compilala, ad esempio 500',
+        },
+        {
+          sheet: 'Prodotti',
+          row: 12,
+          column: 'GTIN',
+          problem: 'GTIN non valido (8032089001107)',
+          fix: 'Controlla le cifre e la cifra di controllo, o lascia la cella vuota',
+        },
+        {
+          sheet: 'Dettagli per lingua',
+          row: 4,
+          column: 'Lingua',
+          problem: 'È la lingua del foglio Prodotti (Italiano)',
+          fix: 'Togli la riga: i dati della lingua principale stanno nel foglio Prodotti',
+        },
       ],
     },
-    done: (n) => `${n} prodotti importati: i prodotti con «Finalizza» NO sono in bozza. Nella demo l’elenco non cambia.`,
+    done: (n) =>
+      `${n} prodotti importati: quelli con «Finalizzato» No restano in bozza. Nella demo l’elenco non cambia.`,
   },
   cases: {
     section: 'cases',
     title: 'Importa imballi',
-    description: 'Carica molti imballi in una volta, omogenei e misti: scarica il modello, compilalo e caricalo. Codifico controlla ogni riga.',
+    description:
+      'Carica molti imballi in una volta, omogenei e misti: scarica il modello, compilalo e caricalo. Codifico controlla ogni riga.',
     noun: 'imballi',
     back: '/imballi',
     templates: [
@@ -701,7 +907,10 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         icon: 'package',
         title: 'Modello imballi',
         text: 'Imballi omogenei e misti nello stesso file.',
-        points: ['Una riga per ogni prodotto contenuto', 'Stesso riferimento per i prodotti di un imballo misto'],
+        points: [
+          'Una riga per ogni prodotto contenuto',
+          'Stesso riferimento per i prodotti di un imballo misto',
+        ],
         button: 'Scarica il modello',
         columns: [
           'Riferimento imballo*',
@@ -719,13 +928,23 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
     ],
     tips: [
       'Il prodotto contenuto deve essere finalizzato.',
-      'Per un imballo misto usa lo stesso «Riferimento imballo» su più righe, una per prodotto.',
+      'Imballo misto: lo stesso «Riferimento imballo» su più righe.',
     ],
     sample: {
       rows: 9,
       errors: [
-        { row: 4, column: 'GTIN prodotto contenuto', problem: 'Prodotto in bozza (8032089415217)', fix: 'Finalizza il prodotto prima di creare l’imballo' },
-        { row: 7, column: 'Quantità', problem: 'Valore non numerico («dodici»)', fix: 'Scrivi un numero, ad esempio 12' },
+        {
+          row: 4,
+          column: 'GTIN prodotto contenuto',
+          problem: 'Prodotto in bozza (8032089415217)',
+          fix: 'Finalizza il prodotto prima di creare l’imballo',
+        },
+        {
+          row: 7,
+          column: 'Quantità',
+          problem: 'Valore non numerico («dodici»)',
+          fix: 'Scrivi un numero, ad esempio 12',
+        },
       ],
     },
     done: (n) => `${n} imballi importati. Nella demo l’elenco non cambia.`,
@@ -733,7 +952,8 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
   brands: {
     section: 'brands',
     title: 'Importa marche',
-    description: 'Registra molte marche in una volta: scarica il modello, compilalo e caricalo. Codifico segnala le marche che hai già.',
+    description:
+      'Registra molte marche in una volta: scarica il modello, compilalo e caricalo. Codifico segnala le marche che hai già.',
     noun: 'marche',
     back: '/marche',
     templates: [
@@ -758,17 +978,25 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         file: 'modello-marche.csv',
       },
     ],
-    tips: ['Una marca che differisce solo per maiuscole e minuscole da una che hai già non è nuova: la riga viene segnalata.'],
+    tips: ['Maiuscole e minuscole diverse non fanno una marca nuova.'],
     sample: {
       rows: 6,
-      errors: [{ row: 3, column: 'Marca', problem: 'Esiste già («pastificio gs1» in italiano)', fix: 'Togli la riga: maiuscole e minuscole non fanno una marca nuova' }],
+      errors: [
+        {
+          row: 3,
+          column: 'Marca',
+          problem: 'Esiste già («pastificio gs1» in italiano)',
+          fix: 'Togli la riga: maiuscole e minuscole non fanno una marca nuova',
+        },
+      ],
     },
     done: (n) => `${n} marche registrate. Nella demo l’elenco non cambia.`,
   },
   gln: {
     section: 'gln',
     title: 'Importa GLN',
-    description: 'Crea molti GLN in una volta, per esempio tutti i punti vendita: scarica il modello, compilalo e caricalo. Codifico assegna i codici.',
+    description:
+      'Crea molti GLN in una volta, per esempio tutti i punti vendita: scarica il modello, compilalo e caricalo. Codifico assegna i codici.',
     noun: 'GLN',
     back: '/gln',
     templates: [
@@ -789,19 +1017,39 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         text: 'Il tipo decide quali colonne servono.',
         points: ['Una riga per GLN', 'L’indirizzo serve ai luoghi fissi'],
         button: 'Scarica il modello',
-        columns: ['Tipo*', 'Nome*', 'Fa parte di (GLN)', 'Via e numero civico', 'CAP', 'Comune', 'Provincia', 'Nazione', 'Pubblica sul registro (SI/NO)'],
+        columns: [
+          'Tipo*',
+          'Nome*',
+          'Fa parte di (GLN)',
+          'Via e numero civico',
+          'CAP',
+          'Comune',
+          'Provincia',
+          'Nazione',
+          'Pubblica sul registro (SI/NO)',
+        ],
         file: 'modello-gln.csv',
       },
     ],
     tips: [
-      'Nella colonna «Tipo» scrivi Azienda, Reparto o funzione, Luogo fisso o Luogo mobile.',
-      'Per i luoghi fissi l’indirizzo è obbligatorio: via, CAP, comune e provincia.',
+      'Tipo: Azienda, Reparto o funzione, Luogo fisso o Luogo mobile.',
+      'Per i luoghi fissi serve l’indirizzo.',
     ],
     sample: {
       rows: 8,
       errors: [
-        { row: 5, column: 'CAP', problem: 'Il CAP è di 5 cifre («2010»)', fix: 'Scrivi il CAP completo, ad esempio 20100' },
-        { row: 6, column: 'Tipo', problem: 'Tipo non valido («Magazzino»)', fix: 'Per magazzini e punti vendita usa Luogo fisso' },
+        {
+          row: 5,
+          column: 'CAP',
+          problem: 'Il CAP è di 5 cifre («2010»)',
+          fix: 'Scrivi il CAP completo, ad esempio 20100',
+        },
+        {
+          row: 6,
+          column: 'Tipo',
+          problem: 'Tipo non valido («Magazzino»)',
+          fix: 'Per magazzini e punti vendita usa Luogo fisso',
+        },
       ],
     },
     done: (n) => `${n} GLN creati. Nella demo l’elenco non cambia.`,
@@ -819,10 +1067,15 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         icon: 'download',
         title: 'Parti dai tuoi link',
         text: 'I link che hai già, nel formato del modello.',
-        points: ['Per aggiornare o disattivare link già creati', 'Le colonne sono già quelle giuste'],
+        points: [
+          'Per aggiornare o disattivare link già creati',
+          'Le colonne sono già quelle giuste',
+        ],
         button: 'Scarica i tuoi link',
-        columns: [],
-        file: 'gs1-digital-link.csv',
+        columns: LINK_COLUMNS,
+        file: 'gs1-digital-link.xlsx',
+        sheet: 'GS1 Digital Link',
+        linkTypes: true,
       },
       {
         kind: 'template',
@@ -835,28 +1088,48 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
           'Nel foglio «Tipi di link» i codici da usare',
         ],
         button: 'Scarica il modello',
-        columns: ['GTIN*', 'Tipo di link*', 'Lingua*', 'Indirizzo (URL)*', 'Link predefinito (SI/NO)', 'Attivo (SI/NO)'],
+        columns: LINK_COLUMNS,
         file: 'modello-gs1-digital-link.xlsx',
         sheet: 'GS1 Digital Link',
         linkTypes: true,
       },
     ],
     tips: [
-      'Il prodotto deve essere finalizzato: i link si collegano al QR code GS1 Digital Link, che c’è dopo la finalizzazione.',
-      'Nella colonna «Tipo di link» scrivi il codice, per esempio gs1:pip: li trovi nel foglio «Tipi di link» del modello. La lingua va scritta con due lettere (it, en, fr) e l’indirizzo completo, con https://.',
-      'Per ogni prodotto un solo link predefinito: è la destinazione usata quando non ce n’è una più adatta alla lingua o al contenuto richiesto.',
-      'Se un prodotto ha già un link dello stesso tipo e nella stessa lingua, la riga lo aggiorna. Scrivi NO in «Attivo» per disattivarlo.',
+      'Il prodotto deve essere finalizzato.',
+      'Tipo di link: un codice del foglio «Tipi di link», per esempio gs1:pip.',
+      'Un solo link predefinito per prodotto.',
     ],
+    // Solo per i file .xls, che nella demo non vengono letti: "Prova con un file di esempio" controlla un file vero.
     sample: {
       rows: 32,
       errors: [
-        { row: 4, column: 'GTIN', problem: 'Prodotto in bozza (8032089415217)', fix: 'Finalizza il prodotto prima di collegare i contenuti' },
-        { row: 9, column: 'Indirizzo (URL)', problem: 'Manca https:// («www.pastificio.example/ricette»)', fix: 'Scrivi l’indirizzo completo, con https://' },
-        { row: 15, column: 'Tipo di link', problem: 'Tipo non riconosciuto («ricette»)', fix: 'Usa un codice del foglio «Tipi di link» del modello, per esempio gs1:recipeInfo' },
-        { row: 22, column: 'Link predefinito', problem: 'Secondo link predefinito per 8032089002028', fix: 'Lascia SI su una sola riga per prodotto' },
+        {
+          row: 4,
+          column: 'GTIN',
+          problem: 'Prodotto in bozza (8032089415217)',
+          fix: 'Finalizza il prodotto prima di collegare i contenuti',
+        },
+        {
+          row: 9,
+          column: 'URL',
+          problem: 'Manca https:// («www.pastificio.example/ricette»)',
+          fix: 'Scrivi l’URL completo, con https://',
+        },
+        {
+          row: 15,
+          column: 'Tipo di link',
+          problem: 'Tipo non riconosciuto («ricette»)',
+          fix: 'Usa un codice del foglio «Tipi di link» del modello, per esempio gs1:recipeInfo',
+        },
+        {
+          row: 22,
+          column: 'Predefinito',
+          problem: 'Secondo link predefinito per 8032089002028',
+          fix: 'Lascia Sì su una sola riga per prodotto',
+        },
       ],
     },
-    done: (n) => `${n} link importati. Nella demo i link non cambiano: prova con un file CSV.`,
+    done: (n) => `${n} link importati: li trovi nella tab Digital Link dei prodotti.`,
   },
   variable: {
     section: 'variable',
@@ -881,22 +1154,41 @@ export const IMPORTS: Record<ImportId, ImportSection> = {
         icon: 'scale',
         title: 'Modello richieste',
         text: 'Una riga per prodotto: nome, tipo di codice e categoria.',
-        points: ['Con il prezzo: libero servizio e barriera casse', 'Con il peso: canale Cash & Carry'],
+        points: [
+          'Con il prezzo: libero servizio e barriera casse',
+          'Con il peso: canale Cash & Carry',
+        ],
         button: 'Scarica il modello',
-        columns: ['Nome del prodotto*', 'Tipo di codice (prezzo/peso)*', 'Categoria*', 'Marca', 'Tipo di confezione', 'Quantità indicativa'],
+        columns: [
+          'Nome del prodotto*',
+          'Tipo di codice (prezzo/peso)*',
+          'Categoria*',
+          'Marca',
+          'Tipo di confezione',
+          'Quantità indicativa',
+        ],
         file: 'modello-peso-variabile.csv',
       },
     ],
     tips: [
-      'Ogni riga diventa una richiesta: GS1 Italy la verifica e assegna la chiave GS1. Intanto la trovi nell’elenco con lo stato «In verifica».',
-      'Nella colonna «Tipo di codice» scrivi prezzo (prodotti porzionati e prezzati, per il libero servizio e la barriera casse) o peso (per il canale Cash & Carry).',
-      `Categorie: ${VARIABLE_FORM.categories.join(', ')}. La marca deve essere registrata in Marche; lasciala vuota per un prodotto senza marca.`,
+      'Ogni riga è una richiesta: GS1 Italy la verifica e assegna la chiave.',
+      'Tipo di codice: prezzo o peso.',
     ],
     sample: {
       rows: 7,
       errors: [
-        { row: 3, column: 'Tipo di codice', problem: 'Valore non valido («etichetta»)', fix: 'Scrivi prezzo o peso' },
-        { row: 6, column: 'Categoria', problem: 'Categoria non prevista («Dolci»)', fix: 'Usa una categoria dell’elenco, per esempio Gastronomia' },
+        {
+          row: 3,
+          column: 'Tipo di codice',
+          problem: 'Valore non valido («etichetta»)',
+          fix: 'Scrivi prezzo o peso',
+        },
+        {
+          row: 6,
+          column: 'Categoria',
+          problem: 'Categoria non prevista («Dolci»)',
+          fix: 'Usa una categoria dell’elenco, per esempio Gastronomia',
+        },
       ],
     },
     done: (n) => `${n} richieste inviate a GS1 Italy. Nella demo l’elenco non cambia.`,
@@ -947,7 +1239,7 @@ export const EXPORT = {
       id: 'fixed',
       label: 'Prodotti a peso fisso',
       icon: 'barcode',
-      text: 'GTIN, descrizione, marca, contenuto, stato e fonte dei dati.',
+      text: 'Le colonne del modello prodotti (GTIN, categoria GPC, contenuto, marca, descrizioni, pesi, misure, paesi), poi stato e fonte dei dati.',
       noun: ['prodotto', 'prodotti'],
     },
     {
@@ -987,9 +1279,10 @@ export const EXPORT = {
       noun: ['GLN', 'GLN'],
     },
   ] as ExportContent[],
+  /** Prodotti, dettagli e link con i nomi dei fogli del modello prodotti: il file si reimporta così com'è. */
   sheets: {
-    fixed: 'Prodotti a peso fisso',
-    details: 'Dettagli',
+    fixed: 'Prodotti',
+    details: 'Dettagli per lingua',
     links: 'GS1 Digital Link',
     cases: 'Imballi',
     variable: 'Prodotti a peso variabile',
@@ -999,7 +1292,9 @@ export const EXPORT = {
   options: {
     details: {
       label: 'Dettagli per lingua',
-      hint: 'Un foglio in più, «Dettagli»: marca, sottomarca, tipologia, variante, descrizione, immagine e sito web.',
+      hint: 'Un foglio in più, «Dettagli per lingua»: marca, descrizione e gli altri dati della scheda nelle lingue oltre a quella principale.',
+      /** Nell'anteprima dei fogli. */
+      text: 'Marca, descrizione e gli altri dati della scheda nelle lingue oltre a quella principale.',
     },
     unassigned: {
       label: 'Anche i GTIN non ancora attribuiti',
@@ -1020,7 +1315,8 @@ export const EXPORT = {
   done: (sheets: number, rows: number): string =>
     `Scaricato il file Excel: ${sheets} ${sheets === 1 ? 'foglio' : 'fogli'}, ${rows.toLocaleString('it-IT')} righe`,
   /** «Esporta» nelle sezioni: l'elenco filtrato, con le colonne della pagina centrale. */
-  section: (n: number, noun: [string, string], file: string): string => `Esportati ${n} ${n === 1 ? noun[0] : noun[1]} in ${file}`,
+  section: (n: number, noun: [string, string], file: string): string =>
+    `Esportati ${n} ${n === 1 ? noun[0] : noun[1]} in ${file}`,
   /** Menu «Esporta» delle sezioni: l'elenco filtrato e sempre «Altre opzioni di esportazione». */
   menu: {
     label: 'Esporta',
@@ -1028,7 +1324,8 @@ export const EXPORT = {
     links: 'GS1 Digital Link',
     /** Tab Digital Link della scheda: i link del prodotto. */
     product: (n: number): string => `Di questo prodotto · ${n} link`,
-    filtered: (n: number, noun: [string, string]): string => `Dell’elenco filtrato · ${n} ${n === 1 ? noun[0] : noun[1]}`,
+    filtered: (n: number, noun: [string, string]): string =>
+      `Dell’elenco filtrato · ${n} ${n === 1 ? noun[0] : noun[1]}`,
     more: 'Altre opzioni di esportazione',
   },
   zip: {
@@ -1037,7 +1334,11 @@ export const EXPORT = {
     what: 'Cosa vuoi scaricare?',
     kinds: [
       { value: 'barcode', label: 'Codici a barre', hint: 'EAN-13 dei prodotti finalizzati' },
-      { value: 'qr', label: 'QR code GS1 Digital Link', hint: 'Dei prodotti finalizzati con il GS1 Digital Link' },
+      {
+        value: 'qr',
+        label: 'QR code GS1 Digital Link',
+        hint: 'Dei prodotti finalizzati con il GS1 Digital Link',
+      },
     ] as { value: 'barcode' | 'qr'; label: string; hint: string }[],
     format: 'Formato',
     formats: ['EPS', 'PDF'] as const,
@@ -1055,13 +1356,57 @@ export const EXPORT = {
 export const IMPORT_HUB = {
   route: '/strumenti/importa',
   items: [
-    { id: 'fixed', route: '/prodotti/importa', icon: 'barcode', title: 'Prodotti a peso fisso', text: 'Crea o aggiorna molti prodotti: Codifico assegna i GTIN dal tuo prefisso.' },
-    { id: 'links', route: '/prodotti/digital-link/importa', icon: 'link', title: 'GS1 Digital Link', text: 'Collega in una volta i contenuti di molti prodotti: pagina prodotto, allergeni, istruzioni.', isNew: true },
-    { id: 'cases', route: '/imballi/importa', icon: 'package', title: 'Imballi', text: 'Imballi omogenei e misti nello stesso file, con i prodotti contenuti.' },
-    { id: 'variable', route: '/peso-variabile/importa', icon: 'scale', title: 'Prodotti a peso variabile', text: 'Richiedi i codici di molti prodotti venduti a peso: ogni riga è una richiesta che GS1 Italy verifica.' },
-    { id: 'brands', route: '/marche/importa', icon: 'tag', title: 'Marche', text: 'Registra molte marche, in una o più lingue.' },
-    { id: 'gln', route: '/gln/importa', icon: 'map-pin', title: 'GLN', text: 'Crea molti GLN, per esempio tutti i punti vendita.' },
-  ] as { id: string; route: string; icon: IconName; title: string; text: string; isNew?: boolean }[],
+    {
+      id: 'fixed',
+      route: '/prodotti/importa',
+      icon: 'barcode',
+      title: 'Prodotti a peso fisso',
+      text: 'Crea o aggiorna molti prodotti: Codifico assegna i GTIN dal tuo prefisso.',
+    },
+    {
+      id: 'links',
+      route: '/prodotti/digital-link/importa',
+      icon: 'link',
+      title: 'GS1 Digital Link',
+      text: 'Collega in una volta i contenuti di molti prodotti: pagina prodotto, allergeni, istruzioni.',
+      isNew: true,
+    },
+    {
+      id: 'cases',
+      route: '/imballi/importa',
+      icon: 'package',
+      title: 'Imballi',
+      text: 'Imballi omogenei e misti nello stesso file, con i prodotti contenuti.',
+    },
+    {
+      id: 'variable',
+      route: '/peso-variabile/importa',
+      icon: 'scale',
+      title: 'Prodotti a peso variabile',
+      text: 'Richiedi i codici di molti prodotti venduti a peso: ogni riga è una richiesta che GS1 Italy verifica.',
+    },
+    {
+      id: 'brands',
+      route: '/marche/importa',
+      icon: 'tag',
+      title: 'Marche',
+      text: 'Registra molte marche, in una o più lingue.',
+    },
+    {
+      id: 'gln',
+      route: '/gln/importa',
+      icon: 'map-pin',
+      title: 'GLN',
+      text: 'Crea molti GLN, per esempio tutti i punti vendita.',
+    },
+  ] as {
+    id: string;
+    route: string;
+    icon: IconName;
+    title: string;
+    text: string;
+    isNew?: boolean;
+  }[],
   action: 'Importa',
   exportLink: 'Vuoi partire dai dati che hai già? Scaricali da Esporta.',
 } as const;
@@ -1079,7 +1424,8 @@ export const PRODUCT_SHEET = {
   qrTitle: 'QR Code Standard GS1',
   qrPreview: 'Controlla con l’anteprima cosa vedranno i consumatori scansionando il QR code',
   qrDownload: 'Scarica / Configura QR',
-  qrNote: 'Il QR code statico contiene solo questo indirizzo e non cambia: puoi modificare i link senza ristampare l’etichetta.',
+  qrNote:
+    'Il QR code statico contiene solo questo indirizzo e non cambia: puoi modificare i link senza ristampare l’etichetta.',
 } as const;
 
 /* ---- 2.4 Azienda attiva --------------------------------------------------------------------- */
@@ -1177,7 +1523,8 @@ export const DL_NEWS = {
 export const TUTORIAL_ACCESS = {
   homeLink: 'Video tutorial',
   guideLink: 'Guida',
-  dismissedToast: 'Box chiuso. Video tutorial e Guida restano in alto a destra; lo riapri dal pannello Guida.',
+  dismissedToast:
+    'Box chiuso. Video tutorial e Guida restano in alto a destra; lo riapri dal pannello Guida.',
   /** Nel pannello Guida, se l'utente ha chiuso uno dei box della home. */
   restoreBoxes: 'Mostra di nuovo i box chiusi',
   restoreBoxesHint: 'Li ritrovi in cima alla dashboard',

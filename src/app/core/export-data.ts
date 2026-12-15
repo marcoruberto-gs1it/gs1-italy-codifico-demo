@@ -1,12 +1,24 @@
 import { Injectable, inject } from '@angular/core';
-import { EXPORT, IMPORTS, ImportId } from '../config';
+import { DETAIL_COLUMNS, EXPORT, IMPORTS, ImportId } from '../config';
 import { Brand, CaseRecord, VariableRecord } from './catalog-data';
 import { CatalogStore } from './catalog-store';
 import { buildScenario } from './dashboard-data';
 import { generatedLinks } from './demo-data';
 import { DemoControls } from './demo-controls';
 import { DemoStore, generatedLinkId, isActive } from './demo-store';
-import { FIXED_PRODUCTS, FixedProductRow } from './fixed-products';
+import { FIXED_PRODUCTS, FixedProductRow, OTHER_LANGUAGES } from './fixed-products';
+import {
+  CONTENT_UNITS,
+  Coded,
+  DEFAULT_LANGUAGE,
+  NO,
+  SIZE_UNITS,
+  WEIGHT_UNITS,
+  YES,
+  codedText,
+  findPackaging,
+  unitFromDemo,
+} from './product-model';
 import { GlnRecord } from './gln-data';
 import { GlnStore } from './gln-store';
 import { checkDigit } from './gs1';
@@ -24,7 +36,6 @@ export interface LinkOptions {
 }
 
 const UNASSIGNED_PER_PREFIX = 1000;
-const MARKETS: Record<string, string> = { IT: 'Italia', US: 'Stati Uniti' };
 
 /** Le colonne del modello di importazione di una sezione. */
 function templateColumns(id: ImportId): string[] {
@@ -68,20 +79,53 @@ export class ExportData {
 
   /* ---- Prodotti a peso fisso ---- */
 
+  /**
+   * Foglio «Prodotti»: le 30 colonne del modello prodotti, con i dati della lingua principale,
+   * poi le colonne informative. Per i prodotti fuori dalla demo ci sono solo i dati dell'elenco.
+   */
   fixed(rows: FixedProductRow[] = this.fixedRows(), opts: FixedOptions = {}): Sheet {
-    const header = ['GTIN', ...templateColumns('fixed').slice(1), 'Stato', 'Fonte dei dati', 'GS1 Digital Link (link attivi)', 'Data modifica'];
+    const columns = templateColumns('fixed');
+    const header = [
+      'GTIN',
+      ...columns.slice(1),
+      'Stato',
+      'Fonte dei dati',
+      'GS1 Digital Link (link attivi)',
+      'Data modifica',
+    ];
     const data = rows.map((r) => {
       const p = this.demo.find(r.gtin);
-      const [value, unit] = (p?.netContent ?? '').split(' ');
+      const s = p?.summary;
+      const unit = (list: Coded[], u?: string) => {
+        const c = u ? unitFromDemo(list, u) : undefined;
+        return c ? codedText(c) : '';
+      };
+      const values: Record<string, string> = {
+        'Categoria GPC': s?.gpcCode ?? '',
+        Contenuto: s?.netContentValue ?? '',
+        'Unità misura contenuto': unit(CONTENT_UNITS, s?.netContentUnit),
+        Lingua: s?.language ?? (r.description ? DEFAULT_LANGUAGE : ''),
+        Marca: p?.brand ?? '',
+        Sottomarca: s?.subBrand ?? '',
+        'Tipologia di prodotto': s?.productType ?? '',
+        'Variante prodotto': s?.productVariant ?? '',
+        'Descrizione prodotto': r.description,
+        'Sito web': s?.site ?? '',
+        'Peso netto': s?.netWeight?.value ?? '',
+        'Peso lordo': s?.grossWeight?.value ?? '',
+        'Unità misura peso': unit(WEIGHT_UNITS, (s?.netWeight ?? s?.grossWeight)?.unit),
+        Profondità: s?.depth?.value ?? '',
+        Larghezza: s?.width?.value ?? '',
+        Altezza: s?.height?.value ?? '',
+        'Unità misura dimensioni': unit(SIZE_UNITS, (s?.depth ?? s?.width ?? s?.height)?.unit),
+        'Tipo confezione': s ? (findPackaging(s.packagingType) ?? s.packagingType) : '',
+        'Paesi di vendita': r.markets.join(','),
+        Finalizzato: r.status === 'Finalizzato' ? YES : NO,
+        'Stato GTIN': r.status === 'Cancellato' ? 'inactive' : 'active',
+      };
       return [
         r.gtin,
-        r.description,
-        p?.brand ?? '',
-        value ?? '',
-        unit ?? '',
-        p?.category ?? '',
-        r.markets.map((m) => MARKETS[m] ?? m).join(', '),
-        yesNo(r.status === 'Finalizzato'),
+        ...columns.slice(1).map((c) => values[c.replace('*', '')] ?? ''),
         r.status,
         r.source,
         this.activeLinkCount(r.gtin),
@@ -89,21 +133,40 @@ export class ExportData {
       ];
     });
     if (opts.unassigned) {
-      for (const gtin of this.unassignedGtins(rows)) data.push([gtin, '', '', '', '', '', '', '', 'Non attribuito', '', '', '']);
+      for (const gtin of this.unassignedGtins(rows))
+        data.push([gtin, ...columns.slice(1).map(() => ''), 'Non attribuito', '', '', '']);
     }
     return { name: EXPORT.sheets.fixed, header, rows: data };
   }
 
-  /** Foglio «Dettagli»: i dati della scheda per lingua, per i prodotti che li hanno. */
+  /**
+   * Foglio «Dettagli per lingua»: i dati della scheda nelle lingue oltre a quella principale, che
+   * sta nel foglio «Prodotti». Così il file si reimporta senza righe doppie.
+   */
   details(rows: FixedProductRow[] = this.fixedRows()): Sheet {
-    const header = ['GTIN', 'Lingua', 'Marca', 'Sottomarca', 'Tipologia di prodotto', 'Variante prodotto', 'Descrizione prodotto', 'URL dell’immagine', 'Sito web'];
-    const data = rows
-      .filter((r) => r.description)
-      .map((r) => {
-        const p = this.demo.find(r.gtin);
-        return [r.gtin, 'Italiano', p?.brand ?? '', '', p?.category ?? '', '', p?.salesName || r.description, '', ''];
-      });
-    return { name: EXPORT.sheets.details, header, rows: data };
+    const gtins = new Set(rows.map((r) => r.gtin));
+    const data = OTHER_LANGUAGES.filter((d) => gtins.has(d.gtin)).map((d) => [
+      d.gtin,
+      d.lang,
+      d.brand,
+      d.subBrand ?? '',
+      d.productType,
+      d.variant ?? '',
+      d.description,
+      '',
+      d.site ?? '',
+    ]);
+    return { name: EXPORT.sheets.details, header: [...DETAIL_COLUMNS], rows: data };
+  }
+
+  /**
+   * I dati che l'azienda ha già, nel formato del modello prodotti («Parti dai tuoi codici»):
+   * prodotti, altre lingue e link attivi dell'azienda; solo i fogli che hanno righe.
+   */
+  productWorkbook(): Sheet[] {
+    return [this.fixed(), this.details(), this.links(undefined, { generated: false })].filter(
+      (s, i) => i === 0 || s.rows.length,
+    );
   }
 
   /**
@@ -131,8 +194,16 @@ export class ExportData {
 
   /* ---- GS1 Digital Link ---- */
 
-  links(gtins: string[] = this.fixedRows().map((r) => r.gtin), opts: LinkOptions = { generated: true }): Sheet {
-    const header = [...templateColumns('links'), 'Nome del tipo di link', 'Descrizione prodotto', 'Origine'];
+  links(
+    gtins: string[] = this.fixedRows().map((r) => r.gtin),
+    opts: LinkOptions = { generated: true },
+  ): Sheet {
+    const header = [
+      ...templateColumns('links'),
+      'Nome del tipo di link',
+      'Descrizione prodotto',
+      'Origine',
+    ];
     const description = new Map(this.fixedRows().map((r) => [r.gtin, r.description]));
     const data: (string | number)[][] = [];
     for (const gtin of gtins) {
@@ -143,11 +214,31 @@ export class ExportData {
       const onGtin = generated.find((g) => !g.qualifier);
       const def = links.some(isActive) || !onGtin ? defaultLinkId : generatedLinkId(onGtin);
       for (const l of links.filter(isActive)) {
-        data.push([gtin, toLinkTypeCode(l.linkType), l.lang, l.url, yesNo(l.id === def), 'SI', linkTypeLabel(l.linkType), description.get(gtin) ?? '', 'Azienda']);
+        data.push([
+          gtin,
+          toLinkTypeCode(l.linkType),
+          l.lang,
+          l.url,
+          l.id === def ? YES : NO,
+          YES,
+          linkTypeLabel(l.linkType),
+          description.get(gtin) ?? '',
+          'Azienda',
+        ]);
       }
       for (const g of generated) {
         const origin = g.note ? `${g.service}, ${g.note}` : g.service;
-        data.push([gtin, toLinkTypeCode(g.linkType), g.lang, g.url, yesNo(generatedLinkId(g) === def), 'SI', linkTypeLabel(g.linkType), description.get(gtin) ?? '', origin]);
+        data.push([
+          gtin,
+          toLinkTypeCode(g.linkType),
+          g.lang,
+          g.url,
+          generatedLinkId(g) === def ? YES : NO,
+          YES,
+          linkTypeLabel(g.linkType),
+          description.get(gtin) ?? '',
+          origin,
+        ]);
       }
     }
     return { name: EXPORT.sheets.links, header, rows: data };
@@ -163,7 +254,12 @@ export class ExportData {
 
   /** Una riga per prodotto contenuto, come nel modello: gli imballi misti hanno più righe. */
   cases(items: CaseRecord[] = this.catalog.cases()): Sheet {
-    const header = [...templateColumns('cases'), 'Descrizione prodotto contenuto', 'Stato', 'Data modifica'];
+    const header = [
+      ...templateColumns('cases'),
+      'Descrizione prodotto contenuto',
+      'Stato',
+      'Data modifica',
+    ];
     const data = items.flatMap((c) =>
       c.contents.map((x) => [
         c.gtin,
@@ -186,13 +282,27 @@ export class ExportData {
   /** Come il modello delle richieste, poi chiave GS1, stato e data. */
   variable(items: VariableRecord[] = this.catalog.variables()): Sheet {
     const header = [...templateColumns('variable'), 'Chiave GS1', 'Stato', 'Data'];
-    const data = items.map((v) => [v.name, v.codeType, v.category, v.brand ?? '', v.pack, v.quantity, v.code ?? 'In attesa', v.status, date(v.date)]);
+    const data = items.map((v) => [
+      v.name,
+      v.codeType,
+      v.category,
+      v.brand ?? '',
+      v.pack,
+      v.quantity,
+      v.code ?? 'In attesa',
+      v.status,
+      date(v.date),
+    ]);
     return { name: EXPORT.sheets.variable, header, rows: data };
   }
 
   brands(items: Brand[] = this.catalog.brands()): Sheet {
     const header = [...templateColumns('brands'), 'Prodotti in bozza', 'Prodotti finalizzati'];
-    return { name: EXPORT.sheets.brands, header, rows: items.map((b) => [b.name, b.lang, b.drafts, b.finalized]) };
+    return {
+      name: EXPORT.sheets.brands,
+      header,
+      rows: items.map((b) => [b.name, b.lang, b.drafts, b.finalized]),
+    };
   }
 
   glns(items: GlnRecord[] = this.glnStore.all()): Sheet {

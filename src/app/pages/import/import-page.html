@@ -1,5 +1,10 @@
 <!-- 2.7 Intestazione standard con il breadcrumb (2.8); la guida è quella della sezione. -->
-<app-page-header [section]="cfg().section" [crumbs]="crumbs()" [heading]="cfg().title" [description]="cfg().description" />
+<app-page-header
+  [section]="cfg().section"
+  [crumbs]="crumbs()"
+  [heading]="cfg().title"
+  [description]="cfg().description"
+/>
 
 <!-- 4 Percorso guidato: gli stessi componenti dei moduli di creazione e modifica. -->
 <form class="guided-form form-box" novalidate (submit)="$event.preventDefault(); submit()">
@@ -8,7 +13,11 @@
   <app-form-step [n]="1" [legend]="c.steps[0]">
     <div class="templates">
       @for (t of cfg().templates; track t.title) {
-        <section class="template" [class.export]="t.kind === 'export'" [attr.aria-labelledby]="'tpl-' + $index">
+        <section
+          class="template"
+          [class.export]="t.kind === 'export'"
+          [attr.aria-labelledby]="'tpl-' + $index"
+        >
           <span class="tpl-icon"><app-icon [name]="t.icon" [size]="22" [stroke]="1.9" /></span>
           <h3 [id]="'tpl-' + $index">{{ t.title }}</h3>
           <p class="tpl-text">{{ t.text }}</p>
@@ -27,11 +36,11 @@
 
   <app-form-step [n]="2" [legend]="c.steps[1]">
     <ul class="tips">
-      @for (tip of c.tips; track tip) {
-        <li><app-icon name="check-circle" [size]="18" [stroke]="1.9" /> <span>{{ tip }}</span></li>
-      }
-      @for (tip of cfg().tips; track tip) {
-        <li><app-icon name="info" [size]="18" [stroke]="1.9" /> <span>{{ tip }}</span></li>
+      <!-- Poche righe brevi, tutte uguali: prima la regola comune, poi quelle della sezione. -->
+      @for (tip of tips(); track tip) {
+        <li>
+          <app-icon name="check-circle" [size]="18" [stroke]="1.9" /> <span>{{ tip }}</span>
+        </li>
       }
       @if (header().manual; as m) {
         <li class="manual-tip">
@@ -54,13 +63,22 @@
         <app-icon name="upload" [size]="30" [stroke]="1.7" />
         <p class="drop-title">{{ c.drop }}</p>
         <p class="drop-or">{{ c.or }}</p>
-        <input id="imp-file" class="file-input" type="file" accept=".xlsx,.xls,.csv" aria-describedby="imp-formats" (change)="onFile($event)" />
+        <input
+          id="imp-file"
+          class="file-input"
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          aria-describedby="imp-formats"
+          (change)="onFile($event)"
+        />
         <label class="btn btn-secondary" for="imp-file">{{ c.choose }}</label>
         <p class="drop-formats" id="imp-formats">{{ c.formats }}</p>
         <button type="button" class="link-sample" (click)="useSample()">{{ c.sample }}</button>
       </div>
       @if (fileError()) {
-        <p class="field-error" role="alert"><app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ fileError() }}</p>
+        <p class="field-error" role="alert">
+          <app-icon name="alert-circle" [size]="14" [stroke]="2" /> {{ fileError() }}
+        </p>
       }
     } @else {
       <div class="file-row">
@@ -78,19 +96,55 @@
           <div class="progress" aria-hidden="true"><span></span></div>
         } @else if (result(); as r) {
           <ul class="counts">
-            <li><strong>{{ r.rows }}</strong> {{ c.read }}</li>
-            <li class="ok"><app-icon name="check-circle" [size]="18" [stroke]="2" /> <strong>{{ okRows() }}</strong> {{ c.ok }}</li>
+            <li>
+              <strong>{{ r.rows }}</strong> {{ c.read }}
+            </li>
+            <li class="ok">
+              <app-icon name="check-circle" [size]="18" [stroke]="2" />
+              <strong>{{ okRows() }}</strong> {{ c.ok }}
+            </li>
             @if (r.errors.length) {
-              <li class="ko"><app-icon name="alert-circle" [size]="18" [stroke]="2" /> <strong>{{ r.rows - okRows() }}</strong> {{ c.ko }}</li>
+              <li class="ko">
+                <app-icon name="alert-circle" [size]="18" [stroke]="2" />
+                <strong>{{ r.rows - okRows() }}</strong> {{ c.ko }}
+              </li>
             }
           </ul>
+          <!-- Modello prodotti: cosa ha letto Codifico in ogni foglio; i fogli vuoti non vengono considerati. -->
+          @if (r.sheets?.length) {
+            <section class="sheet-summary" aria-labelledby="sheet-summary-title">
+              <h3 id="sheet-summary-title">{{ summary.caption }}</h3>
+              <ul>
+                @for (s of r.sheets; track $index) {
+                  <li
+                    [class]="'sheet-' + s.status"
+                    [class.has-errors]="s.status === 'read' && s.ok < s.rows"
+                  >
+                    <app-icon [name]="sheetIcon(s)" [size]="17" [stroke]="2" />
+                    <span class="sheet-name">{{ s.name }}</span>
+                    <span class="sheet-state">{{ sheetText(s) }}</span>
+                  </li>
+                }
+              </ul>
+              @for (w of r.warnings ?? []; track $index) {
+                <p class="sheet-warning">
+                  <app-icon name="info" [size]="16" [stroke]="2" /> {{ w }}
+                </p>
+              }
+            </section>
+          }
           @if (r.errors.length) {
             <p class="check-note">{{ c.someErrors }}</p>
             <div class="table-wrap">
               <table class="errors">
-                <caption class="visually-hidden">Righe con errori</caption>
+                <caption class="visually-hidden">
+                  Righe con errori
+                </caption>
                 <thead>
                   <tr>
+                    @if (withSheet()) {
+                      <th scope="col">Foglio</th>
+                    }
                     <th scope="col" class="num">Riga</th>
                     <th scope="col">Colonna</th>
                     <th scope="col">Problema</th>
@@ -100,6 +154,9 @@
                 <tbody>
                   @for (e of r.errors.slice(0, 10); track $index) {
                     <tr>
+                      @if (withSheet()) {
+                        <td class="sheet-cell">{{ e.sheet }}</td>
+                      }
                       <td class="num">{{ e.row }}</td>
                       <td>{{ e.column }}</td>
                       <td>{{ e.problem }}</td>
@@ -115,11 +172,15 @@
             <button type="button" class="btn btn-secondary report-btn" (click)="downloadReport()">
               <app-icon name="download" [size]="15" [stroke]="2" /> {{ c.report }}
             </button>
+          } @else if (!r.rows) {
+            @if (noSheet()) {
+              <p class="check-note">{{ c.noSheet }}</p>
+            }
           } @else {
             <p class="check-note ok-note">{{ c.allOk }}</p>
           }
-          @if (r.example) {
-            <p class="hint demo-note">{{ c.demoNote }}</p>
+          @if (r.note) {
+            <p class="hint demo-note">{{ r.note }}</p>
           }
         }
       </div>
