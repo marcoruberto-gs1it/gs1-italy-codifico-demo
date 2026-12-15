@@ -48,6 +48,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 | – | Scheda prodotto: «Altre azioni» e microcopy accanto al QR code | Integrazione |
 | – | Importazione massiva da file in Prodotti, Imballi, Marche e GLN | Integrazione |
 | – | Importazione dei link GS1 Digital Link da file (Excel); via API in futuro | Integrazione |
+| – | Un solo modello prodotti al posto di «semplice» ed «esteso»: fogli facoltativi, fogli e colonne riconosciuti dal nome | Integrazione |
 | – | Esportazione in Excel: prodotti, link GS1 Digital Link e altri contenuti in fogli separati; Esporta in tutte le sezioni | Integrazione |
 | – | Allineamento grafico di campi, card e pulsanti | Integrazione |
 | – | Accessibilità: contrasti WCAG 2.1 AA | Integrazione |
@@ -189,17 +190,17 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - In Prodotti a peso fisso, Prodotti a peso variabile, Imballi, Marche e GLN c’è «Importa» accanto a «Esporta»; negli elenchi vuoti c’è «Importa da file» accanto all’azione principale. Anche il passo «Importa storico» del box di benvenuto porta qui.
 - La pagina usa tutta la larghezza: modelli e area di caricamento senza spazi vuoti a destra.
 - La pagina segue il percorso guidato dei moduli (4), in tre passi:
-  1. **Scarica il modello**: card con i modelli della sezione. Per i prodotti: «Parti dai tuoi codici» (esporta i dati che hai già nel formato del modello), «Modello semplice», «Modello esteso». Le colonne obbligatorie hanno l’asterisco.
-  2. **Compila il file**: le regole comuni (colonne obbligatorie, non cambiare nomi e ordine delle colonne) e quelle della sezione, con il link alla guida.
-  3. **Carica il file e controlla**: si trascina il file o si sceglie con un pulsante, che funziona anche da tastiera. Codifico controlla ogni riga e mostra righe lette, pronte ed errate. Gli errori sono in una tabella (riga, colonna, problema, come correggere) e si scaricano come report.
+  1. **Scarica il modello**: card con i modelli della sezione. Per i prodotti: «Parti dai tuoi codici» (esporta i dati che hai già nel formato del modello) e «Modello prodotti», un solo modello per tutti (vedi «Modello prodotti unico»). Le colonne obbligatorie hanno l’asterisco.
+  2. **Compila il file**: poche righe brevi, una per regola: le colonne con l’asterisco e i nomi di colonne e fogli da non cambiare, poi le due o tre regole essenziali della sezione. I dettagli di ogni colonna sono nel manuale, con il link; il resto lo spiegano i messaggi del controllo.
+  3. **Carica il file e controlla**: si trascina il file o si sceglie con un pulsante, che funziona anche da tastiera. Codifico controlla ogni riga e mostra righe lette, pronte ed errate. Gli errori sono in una tabella (foglio, riga, colonna, problema, come correggere) e si scaricano come report.
 - Si importano solo le righe corrette, e il pulsante lo dice: «Importa 22 prodotti». Senza file, o senza righe corrette, compare il riepilogo degli errori come negli altri moduli.
 - Formati .xlsx, .xls e .csv, al massimo 10 MB.
 - Requisiti per lo sviluppo:
   - il controllo vero è sul server;
   - i messaggi di errore dicono dove correggere, non solo cosa è sbagliato.
 - Nel prototipo:
-  - i file CSV vengono letti davvero, e le marche importate compaiono nell’elenco;
-  - i file Excel non vengono letti: si vede un controllo di esempio, come con «Prova con un file di esempio».
+  - i file .xlsx e .csv vengono letti davvero, e le marche importate compaiono nell’elenco;
+  - i file .xls non vengono letti: si vede un controllo di esempio.
 - **Prodotti a peso variabile** (`/peso-variabile/importa`):
   - ogni riga del file è una richiesta, che GS1 Italy verifica per assegnare la chiave GS1;
   - le colonne sono nome, tipo di codice (prezzo o peso), categoria, marca, confezione e quantità indicativa;
@@ -207,15 +208,48 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - le richieste corrette compaiono subito nell’elenco con lo stato «In verifica».
 - Tutte le importazioni sono raccolte anche in Strumenti › Codifico › Importa (`/strumenti/importa`): sei card, una per importazione, con il link alla sua pagina.
 
+**Modello prodotti unico** (al posto di «Modello semplice» e «Modello esteso»)
+- Perché: nei due modelli di oggi il foglio «Prodotti» è identico, con le stesse 30 colonne da GTIN a Stato GTIN. L’esteso aggiunge solo i fogli «Dettagli», «Contenuti» e «GS1 Digital Link». La scelta fra i due non serve: l’utente non deve sapere prima di quali dati avrà bisogno.
+- Un solo file Excel, «Modello prodotti», con i fogli in ordine d’uso:
+  - «Prodotti», con la linguetta blu: l’unico da compilare;
+  - «Imballi», «Dettagli per lingua», «Contenuti» e «GS1 Digital Link», facoltativi: linguetta grigia e, nella prima riga, una nota («Facoltativo: compila questo foglio solo se… Se lo lasci vuoto, Codifico non lo considera.»);
+  - «Tipi di link», l’elenco da consultare, che non si importa.
+- Nel passo 1 restano due card: «Parti dai tuoi codici» e «Modello prodotti».
+- Codifico riconosce fogli e colonne dal nome, non dalla posizione:
+  - l’ordine delle colonne non conta e le colonne senza asterisco si possono togliere;
+  - i fogli vuoti o tolti non vengono considerati; i fogli nascosti dei menu a tendina («Prodotti_Validation») e «Tipi di link» non si importano;
+  - riconosce anche i nomi dei file di oggi («Dettagli», «Prodotti a peso fisso» e le colonne del prototipo precedente): i file fatti con i modelli semplice ed esteso vanno ancora bene;
+  - un CSV ha un solo foglio: Codifico lo riconosce dalle colonne;
+  - una colonna sconosciuta dà un avviso e non viene importata; se manca una colonna obbligatoria, l’errore è sul foglio.
+- Dati che compaiono in due fogli:
+  - nel foglio «Prodotti» lingua, marca e descrizioni sono quelle della lingua principale (cella vuota: italiano), e il contenuto è quello principale;
+  - «Dettagli per lingua» e «Contenuti» servono solo per le lingue e i contenuti in più. Una riga che ripete la lingua o il contenuto principale è un errore, con la correzione: «Togli la riga: i dati della lingua principale vanno nel foglio Prodotti».
+- Prodotti nuovi e prodotti che ci sono già:
+  - GTIN vuoto: lo assegna Codifico. Negli altri fogli il prodotto si indica con il GTIN, quindi per un prodotto nuovo con link, lingue o imballi il GTIN lo scrive l’utente;
+  - per un prodotto nuovo servono le colonne obbligatorie. Se la sua riga ha errori, il prodotto non viene creato e le sue righe negli altri fogli lo segnalano («Il prodotto ha errori nel foglio Prodotti, riga 7»);
+  - per un prodotto che c’è già una cella vuota lascia il dato com’è: si esporta, si corregge e si reimporta senza dover completare tutto;
+  - link e imballi richiedono un prodotto finalizzato: già in Codifico, o con Sì in «Finalizzato» nel file.
+- Al controllo c’è il riepilogo per foglio: righe lette, da importare e con errori; i fogli vuoti con «Vuoto: non considerato».
+- Il pulsante dice cosa si importa: «Importa 22 prodotti», oppure «Importa 68 righe» se ci sono anche altri fogli. Il messaggio finale elenca cosa è entrato, foglio per foglio.
+- «Parti dai tuoi codici» scarica lo stesso file dell’esportazione: «Prodotti», «Dettagli per lingua» (solo le altre lingue) e «GS1 Digital Link» (i link attivi dell’azienda), solo i fogli con dati. I link generati da Brindo ed Ecologicamente, se sono nel file, non si reimportano.
+- Requisiti per lo sviluppo:
+  - riconoscere fogli e colonne dal nome, con i nomi dei file di oggi;
+  - fogli facoltativi vuoti ignorati, senza errori;
+  - regole su lingua e contenuto principali, prodotti nuovi e prodotti che ci sono già;
+  - le stesse regole nella pagina dei soli link e, in futuro, nell’API.
+- Nel prototipo «Prova con un file di esempio» controlla un file vero: una cantina che aggiunge spumanti, con le schede in inglese e tedesco, i link e gli imballi, e un errore per tipo. Entrano davvero solo i link dei prodotti della demo. Valori ammessi come oggi (unità, lingue, tipi di confezione, Sì/No, active/inactive) in `core/product-model.ts`; il modello vero ha i menu a tendina, quello della demo no.
+- Da decidere: l’importazione imballi (`/imballi/importa`) ha un suo modello a nove colonne (riferimento, tipo, quantità, pesi, dimensioni, paesi), mentre il foglio «Imballi» del modello prodotti ha le tre colonne dei modelli di oggi (GTIN dell’imballo, GTIN del contenuto, quantità). Vanno allineati.
+
 **Importazione dei link GS1 Digital Link**
 - Per chi ha molti prodotti, i link del GS1 Digital Link si creano anche in blocco, da file. Per ora con Excel; in futuro anche via API (vedi «Non implementato»).
 - Si arriva da due punti:
   - in Prodotti a peso fisso, «Importa» apre un menu con «Prodotti a peso fisso» e «GS1 Digital Link»;
   - nella tab Digital Link della scheda prodotto c’è «Hai molti prodotti? Importa i link da file» quando non ci sono link, e «Importa da file» accanto ad «Aggiungi Link» quando ci sono.
 - La pagina «Importa GS1 Digital Link» è la stessa delle altre importazioni (`/prodotti/digital-link/importa`), con due modelli:
-  - «Parti dai tuoi link»: i link attivi che l’azienda ha già, per aggiornarli o disattivarli (con NO in «Attivo»);
-  - «Modello GS1 Digital Link», un file Excel con due fogli. Nel foglio «GS1 Digital Link» si scrive una riga per link: GTIN, tipo di link, lingua, indirizzo, link predefinito (SI/NO), attivo (SI/NO). Il foglio «Tipi di link» ha l’elenco dei tipi di link GS1, con il codice da scrivere (per esempio `gs1:pip`), il nome e la descrizione.
+  - «Parti dai tuoi link»: i link attivi che l’azienda ha già, per aggiornarli o disattivarli (con No in «Attivo»);
+  - «Modello GS1 Digital Link», un file Excel con due fogli. Nel foglio «GS1 Digital Link» si scrive una riga per link, con le colonne del modello esteso di oggi: GTIN, tipo di link, lingua, URL, predefinito (Sì/No), attivo (Sì/No). Il foglio «Tipi di link» ha l’elenco dei tipi di link GS1, con il codice da scrivere (per esempio `gs1:pip`), il nome e la descrizione.
 - L’elenco dei tipi sta solo nel modello: la pagina non ha una scheda a parte.
+- Lo stesso foglio «GS1 Digital Link» è nel modello prodotti: i link si importano anche insieme ai prodotti, con le stesse regole. Da questa pagina si importano solo i link: gli altri fogli del file sono indicati con «Non si importa da questa pagina».
 - Controlli su ogni riga:
   - il GTIN è un prodotto dell’azienda, ed è finalizzato;
   - il tipo di link è nell’elenco;
@@ -223,7 +257,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - l’indirizzo è completo, con https://;
   - nel file c’è una sola riga per tipo e lingua dello stesso prodotto e un solo link predefinito per prodotto.
 - Una riga con lo stesso tipo e la stessa lingua di un link esistente lo aggiorna: indirizzo, stato, predefinito. Reimportare lo stesso file non crea doppioni.
-- Nel prototipo i link di un CSV vengono creati o aggiornati davvero, e si vedono nella tab Digital Link dei prodotti.
+- Nel prototipo i link di un file .xlsx o .csv vengono creati o aggiornati davvero, e si vedono nella tab Digital Link dei prodotti.
 - Requisiti per lo sviluppo:
   - stesse regole del modulo «Aggiungi Link» (tipi ammessi, link predefinito, disattivazione logica e mai cancellazione);
   - importazione parziale: le righe corrette entrano, le altre sono nel report degli errori.
@@ -234,7 +268,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
 - **Pagina Esporta** (`/strumenti/esporta`), con il percorso guidato dei moduli (4):
   1. **Cosa vuoi esportare?**: schede con casella, se ne possono scegliere più di una. I contenuti sono prodotti a peso fisso, link GS1 Digital Link, imballi, prodotti a peso variabile, marche e GLN, ciascuno con il numero di elementi.
   2. **Cosa includere**: le opzioni dei contenuti scelti.
-     - Prodotti: «Dettagli per lingua», un foglio in più come nel download esteso di oggi; «GTIN non ancora attribuiti», per i prefissi a 7 cifre i primi 1.000, come oggi.
+     - Prodotti: «Dettagli per lingua», un foglio in più con le lingue oltre a quella principale, come il foglio «Dettagli» del download esteso di oggi; «GTIN non ancora attribuiti», per i prefissi a 7 cifre i primi 1.000, come oggi. Non c’è più la scelta fra download semplificato ed esteso: il file dei prodotti è uno.
      - Link: «Anche i link generati da Brindo ed Ecologicamente», con l’origine indicata. I link disattivati non si esportano mai.
   3. **Il tuo file**: nome del file e anteprima dei fogli, con il numero di righe, e il pulsante «Scarica il file Excel». Senza contenuti scelti compare il riepilogo degli errori.
 - **Layout**:
@@ -255,6 +289,7 @@ I testi, le etichette, i tooltip e le soglie stanno in un solo file del prototip
   - Il menu resta dentro lo schermo anche sui telefoni.
 - Dall’Accesso rapido della dashboard, «Esporta i tuoi dati (prodotti e GLN)» apre la pagina Esporta con prodotti e GLN già scelti.
 - **Colonne**: in ogni foglio le prime colonne sono quelle del modello di importazione della sezione, nello stesso ordine e con l’asterisco sulle obbligatorie, come nei file di oggi. In fondo ci sono colonne informative (stato, date, numero di link). Così il file si può correggere e reimportare; per il peso variabile ogni riga reimportata è una nuova richiesta.
+- Il foglio «Prodotti» ha le 30 colonne del modello prodotti, e i fogli si chiamano come nel modello («Prodotti», «Dettagli per lingua», «GS1 Digital Link»): il file si reimporta così com’è.
 - Il menu Strumenti › Codifico ha le voci di produzione: Importa, Esporta, Area di Download, Le tue immagini. Il sottomenu si apre al passaggio del mouse, al clic e da tastiera; su tablet e telefono si apre sotto la voce.
 - Nel prototipo i file Excel sono veri: più fogli, intestazione bloccata, filtri, GTIN come testo.
 - Requisiti per lo sviluppo:
@@ -316,7 +351,7 @@ Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 - Dove porta «Prodotti» nel breadcrumb (`BREADCRUMB`).
 - Colori accessibili di pulsanti, link e testi secondari (`src/styles.css`).
 - Nome «Allineo» per la fonte dati oggi chiamata GDSN (`DATA_SOURCES_VARIANT`).
-- Importazione: modelli, colonne, regole e messaggi di errore (`IMPORTS`, `IMPORT_COMMON`), da allineare ai tracciati veri di Codifico.
+- Importazione: modelli, colonne, regole e messaggi di errore (`IMPORTS`, `IMPORT_COMMON`, `PRODUCT_WORKBOOK`). Il modello prodotti è allineato ai modelli semplice ed esteso di oggi; gli altri modelli sono da allineare ai tracciati veri di Codifico.
 - Esportazione: contenuti, nomi dei fogli, opzioni e colonne informative (`EXPORT`). Le colonne seguono i modelli di importazione: cambiano con loro.
 
 ### Come si prova
@@ -324,7 +359,7 @@ Il pulsante «Ripristina box chiusi» svuota le preferenze salvate.
 - Demo online, oppure in locale con `npm start`.
 - Il tag `v1.0-prd-fornitore` è la versione citata nel PRD. C’è un commit per punto, con il numero nel messaggio.
 - Verifiche fatte:
-  - 67 test automatici;
+  - 85 test automatici;
   - build di produzione senza avvisi;
   - TypeScript in modalità strict;
   - audit di accessibilità;

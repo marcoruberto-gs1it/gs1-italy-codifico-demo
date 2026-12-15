@@ -15,7 +15,7 @@ Etichette, microcopy, tooltip e soglie stanno in un solo file: [src/app/config.t
 - elenco delle guide per sezione: `MANUALS`;
 - testi delle intestazioni di sezioni e schede: `SECTION_HEADERS`;
 - nomi delle fonti dei dati: `DATA_SOURCES` (attuale) e `DATA_SOURCES_VARIANT` ("Allineo", variante dal pannello demo);
-- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`; accessi all'importazione dei link in `LINK_IMPORT`; pagina Importa di Strumenti in `IMPORT_HUB`;
+- importazione da file: modelli, colonne, regole e messaggi in `IMPORTS` e `IMPORT_COMMON`; il modello prodotti unico (fogli, note, nomi riconosciuti) in `PRODUCT_WORKBOOK`; accessi all'importazione dei link in `LINK_IMPORT`; pagina Importa di Strumenti in `IMPORT_HUB`;
 - esportazione in Excel: contenuti, fogli, opzioni e testi in `EXPORT`;
 - dashboard personalizzabile, sviluppo futuro: `DASHBOARD_LAYOUT.customizable` (spenta).
 
@@ -26,8 +26,8 @@ Componenti comuni:
 - percorso guidato di creazione e modifica, usato da tutti i moduli: `ui/form/`;
 - tooltip delle sigle: `ui/info-tip.ts`;
 - filtri in alto, come card: `ui/filter-overview.ts`;
-- importazione da file, la stessa per tutte le sezioni: `pages/import/`;
-- esportazione: fogli Excel comuni a pagina Esporta e sezioni `core/export-data.ts`, file .xlsx con più fogli `core/xlsx.ts`;
+- importazione da file, la stessa per tutte le sezioni: `pages/import/`; controllo del modello prodotti, foglio per foglio: `core/product-import.ts`; valori ammessi (unità, lingue, confezioni): `core/product-model.ts`;
+- esportazione: fogli Excel comuni a pagina Esporta e sezioni `core/export-data.ts`, file .xlsx con più fogli, in scrittura e in lettura, `core/xlsx.ts`;
 - stato degli elenchi: `ui/list-state.ts`.
 
 ## Sezioni
